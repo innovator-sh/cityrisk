@@ -274,3 +274,33 @@ def test_msu_attack_above_normal_on_the_real_drop(demo: CityState) -> None:
         labels = np.array([r.label for r in recs])
         p_after = np.array([p.p_after for p in pts])
         assert p_after[labels == 1].mean() > p_after[labels == 0].mean(), file
+
+
+def test_committed_replay_matches_the_drop_and_carries_attribution() -> None:
+    """D-528, D-529: the committed HAI and MSU series are byte-identical to the verified drop
+    (sha256 in models/README.md) and the replay README credits both datasets."""
+    import hashlib
+    import subprocess
+
+    readme = (ROOT / "models" / "README.md").read_text()
+    tracked = subprocess.run(
+        ["git", "ls-files", "data/city/replay"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    parquet = sorted(Path(t).name for t in tracked if t.endswith(".parquet"))
+    assert parquet == [
+        "hai_test4.parquet",
+        "hai_test5.parquet",
+        "msu_data10.parquet",
+        "msu_data4.parquet",
+        "msu_data5.parquet",
+    ]
+    for name in parquet:
+        digest = hashlib.sha256((REAL_REPLAY / name).read_bytes()).hexdigest()
+        assert digest in readme, f"{name} differs from the verified drop"
+    credits = (REAL_REPLAY / "README.md").read_text()
+    assert "CC BY-SA 4.0" in credits and "10.1145/3474718.3474719" in credits  # HAI
+    assert "10.1109/TII.2015.2420951" in credits and "10.1109/TSG.2015.2409775" in credits  # MSU

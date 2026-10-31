@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useAssets, useHealth, useTimeline } from './api/hooks'
+import { PanelBoundary } from './components/PanelBoundary'
 import { ActivityPage } from './layout/ActivityPage'
 import { RecentActivity } from './layout/RecentActivity'
 import { Sidebar } from './layout/Sidebar'
@@ -62,15 +63,23 @@ function useSeedActivity() {
 function Overview() {
   return (
     <>
-      <Finding />
-      <FixFirst />
-      <TryFix />
+      <PanelBoundary name="headline and graph">
+        <Finding />
+      </PanelBoundary>
+      <PanelBoundary name="priority list">
+        <FixFirst />
+      </PanelBoundary>
+      <PanelBoundary name="what-if panel">
+        <TryFix />
+      </PanelBoundary>
       <section id="plan" className="mb-16">
         <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
           Fixing by impact beats fixing by CVSS score
         </h2>
         <div className="mt-2">
-          <PlanChart />
+          <PanelBoundary name="plan chart">
+            <PlanChart />
+          </PanelBoundary>
         </div>
       </section>
       <section id="threat" className="mb-16">
@@ -78,10 +87,14 @@ function Overview() {
           Threat over time
         </h2>
         <div className="mt-2">
-          <ThreatTimeline />
+          <PanelBoundary name="threat panel">
+            <ThreatTimeline />
+          </PanelBoundary>
         </div>
       </section>
-      <UnderTheHood />
+      <PanelBoundary name="assumptions and model section">
+        <UnderTheHood />
+      </PanelBoundary>
       <p className="border-t border-line pt-5 text-[13px] text-ink3">
         Synthetic city. Nothing real was scanned. Probabilities are relative, not forecasts.
       </p>
@@ -112,7 +125,9 @@ function Shell() {
         </main>
         {route === 'overview' ? <RecentActivity /> : null}
       </div>
-      <AssetSheet />
+      <PanelBoundary name="asset details">
+        <AssetSheet />
+      </PanelBoundary>
     </>
   )
 }

@@ -26,7 +26,7 @@ One list of what still needs a decision or handling. IDs point to `docs/phases/d
 
 **Decisions for the project owner**
 1. **Threat level during replays (D-519).** With real data the level never leaves `baseline`: the replay targets (pump WTR-009, substation PWR-015) were already down in the baseline cascade whenever evidence newly compromises them, so city risk cannot rise. The asset's own P does rise about 4x during HAI attacks. Options: (a) keep as is; (b) treat strong evidence as compromise (deviates from §10.4); (c) accumulate evidence across ticks (deviates); (d) level from asset-level evidence (deviates); (e) re-map the replay targets to the control chain (water HMI WTR-002 gives `elevated`, power SCADA PWR-003 gives `high`; §10.4 unchanged, a P1 data decision). Also: show the asset's P in the threat chart so the ML evidence is visible either way (P6).
-2. **Deploying the replay series (D-033, P8).** The archive is out of git and clones fall back to the synthetic replay. Should the deploy image carry the HAI/MSU-derived series (HAI is CC BY-SA 4.0; MSU's licence is unverified)?
+2. **MSU permission (D-529).** Both datasets' scored replay series are now committed with attribution (HAI CC BY-SA 4.0, D-528; MSU with no published licence, committed by the owner's decision, D-529), so every clone and the deploy replay real data. Send the permission request to the MSU/ORNL author (morris@ece.msstate.edu); remove the MSU files if they object. Revisit before the repository is ever made public.
 3. **Organiser questions (D-035).** Offline judging, hardware, time slot. They decide D-406 (offline Swagger assets) and part of D-033.
 4. **Deviations from research.md to sign off:** `entry_weight.ot` 0.0 (D-101); a patch is refused when no vendor fix exists (D-513); 300 requests/minute, not 60 (D-516); compute-size assumption keys read-only through the API and unbounded keys capped at 10x (D-402, D-411); `city_risk`, not "P50" (D-407); the attack-vs-normal test stated per window with a 2 SE margin (D-518).
 
@@ -319,17 +319,34 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Acceptance, in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and the repo venv:
   ```
   npm run lint && npm run format:check && npm run build   -> clean; bundle about 420 kB gzip (< 2 MB); real build ships no mock code
-  npm test                                                -> 64 passed (fixtures validated against the OpenAPI schemas, adapters on real responses,
+  npm test                                                -> 66 passed (fixtures validated against the OpenAPI schemas, adapters on real responses,
                                                              SSE hook, Num, layout, chartData, client, App integration)
   npm run e2e (mock)                                      -> 12 passed (incl. the theme switch)
-  E2E_API=real npm run e2e (make run + dev:real)          -> 11 passed, 0 skipped: GRAPH mark on city risk and the P10-P90 range, FEED mark on a CVE row,
+  E2E_API=real npm run e2e (make run + dev:real)          -> 12 passed, 0 skipped (with the committed real replay data): GRAPH mark on city risk and the P10-P90 range, FEED mark on a CVE row,
                                                              segment what-if -20.4 %, plan chart with both curves, a replay showing the replayed asset,
                                                              every number has a mark, Sources switch, graph views, scenario switch, activity, offline
   ```
 - Produced: typed client and hooks on `types.gen.ts` (generated from `openapi.json`, checked in CI); adapters from wire to view models; scenario per request (D-611); `Num` and the shape provenance mark (D-602); panels (finding, attack path, service impact, map, fix first, try a fix, plan chart, threat over time with the replayed asset, assumptions, model card); asset drawer (Overview, Flaws, Paths, Cascade, Why with reach and loss by sector, Fixes with on-demand comparison, Explain); activity page; mock API recorded from the real API in-process (`python web/mock/record_snapshot.py`, about 100 s).
 - Change in `api/` made from this branch (D-613; the P4 owner is asked to review it): `G_share`, `cvss_max`, `GET /api/actions`.
 - Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI: `npm test` and the generated-types check.
-- Defects: D-601..D-618. **OPEN:** D-609 (KEV markers sit under the chart, not on the replay axis). D-519 (P5's decision: the city threat level stays Baseline on real data) shows in the panel as a flat city-risk line; the replayed asset's probability is what moves.
+- Python on the merged code (Windows laptop): ruff and mypy clean; pytest 650 passed, 19 skipped, 1 failed (D-621: a P5 test that sends SIGINT, which Windows cannot do).
+- Defects: D-601..D-621. **OPEN:** D-609 (KEV markers sit under the chart, not on the replay axis). D-519 (P5's decision: the city threat level stays Baseline on real data) shows in the panel as a flat city-risk line; the replayed asset's probability is what moves.
+- Error boundaries (D-620): each Overview section and the drawer fail on their own, so one panel cannot blank the page.
 - Light theme (D-619): header switch, dark by default, AA contrast enforced by `src/theme.test.ts` in both themes, canvas libraries follow the theme live.
 - Not done: explain and compliance panels (P7; the Explain tab is a template until then); layout checks at 1366x768 and 1920x1080 and a keyboard and screen-reader pass.
-- For P8: run `make run` with one worker; the mock fixtures were recorded on a machine without the real replay files, so re-record them where `make replay-data` has been run if the demo mock should show real HAI scores.
+- For P8: run `make run` with one worker; the mock fixtures were recorded before the real replay data was committed (D-528, D-529), so they hold the synthetic fallback; re-record with `python web/mock/record_snapshot.py` if the demo mock should show real HAI scores.
+
+## P5 — Dynamics and planner — DONE 2026-11-01
+- Commits: P5-3 1388962 (uncertainty), P5-4 d95c23b (planner), P5-5 96ba840 (`/uncertainty`, `/plan`), P5-R1 c2a04b2 and P5-R2..R5 (review fixes, `cumulative_removed`, rate limit, Why chain, D-615), P5-6 819f4aa (dashboard edits), P5-1/P5-2 d09a4ae (replay sources, LR timeline), P5-5 ecbb339 (`/timeline`, `/replay/*`, live level, review fixes), P5-7 b7f1be1 (fixtures re-recorded), P5-8 65dcce6 (empty-timeline panel); merges of `main` (P6, P3 cleaned). Every engine step test-first; two read-only gate reviews; every surviving mutation now fails a test.
+- Acceptance, on the integrated code with the real ML drop: ruff and `mypy --strict engine api` clean; `make test` 650 passed (19 skipped: laptop timings, data-dependent); web lint, build and 51 tests; the dashboard driven on the real API (Overview, plan chart, Why chain, model card with the three real models, a real HAI replay streaming). Startup 8.1 s on an Apple M3 (budget 40 s; 25-28 s on a loaded Windows laptop, D-304). Planner 5.6 s (target 20 s). `/whatif` p95 0.012 s idle, 0.035 s with 4 replays running.
+- Produced:
+  - Uncertainty (P5-3): `GET /api/uncertainty`, P10/P50/P90 for city risk and every asset; 40 draws x 1,000 trials in 3.1 s; cached per input hash in `data/city/cache/<scenario>/uncertainty.json`; `/city` `band` once computed.
+  - Planner (P5-4): `POST /api/plan {budget_hours, scenario?}`; greedy by risk removed per hour vs CVSS-first, OT and no-fix refusals with compensating alternatives; exact (each step equals a full what-if). Synthetic demo city at 40 h: ours 99.9 % of modelled risk, CVSS-first 41.4 %.
+  - Replay and timeline (P5-1, P5-2): real HAI test4/test5 and MSU data4/5/10 (committed with attribution, `data/city/replay/README.md`; D-528, D-529), synthetic fallback only if a file is removed; `GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (SSE, `event: end`), `POST /api/replay/stop`, `GET /api/replay/sources`; live `threat_level` in `/city`. Replay targets: HAI -> WTR-009, MSU -> PWR-015 (`narrative.json`).
+  - Asset detail Why chain (D-517): `reach`, `entry_weight`, `impact_by_sector`.
+  - Threat-level thresholds in effect: `threat_level_ratios` elevated 1.1, high 1.3 (session-overridable).
+  - Env vars added: `CITYRISK_CACHE_DIR`, `CITYRISK_REPLAY_DIR`, `CITYRISK_TIMELINE_CAPACITY` (2000), `CITYRISK_MAX_REPLAYS` (4); `CITYRISK_RATE_LIMIT` default 300/minute.
+- Measured with real data (D-518, D-519): HAI attack ticks lift the pump's P about 4x, normal ticks about 1.5x; MSU attack vs normal 1.2-1.5 SE; city risk flat (17.8742M-17.8745M), so the level stays `baseline` until D-519 is decided.
+- Deviations: D-513 (no-fix refusal), D-514 (precompute scope), D-516 (rate limit), D-518 (test wording).
+- Defects: opened D-501..D-527; all verified except D-519 (decision). Dependencies: none added (pandas already a dependency; mypy override for its missing stubs, D-520).
+- For P6: the routes, shapes and fallback behaviour above; `web/src/api/openapi.json` is current. For P8: `make precompute` should build uncertainty (and plans, D-514); run uvicorn with `--timeout-graceful-shutdown`.
