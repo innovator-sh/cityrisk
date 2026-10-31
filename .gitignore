@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+
+# Datasets are never committed (HAI CC BY-SA 4.0, MSU licence unverified; research.md §4.3)
+data/external/*
+!data/external/.gitkeep
+
+# Dataset-derived replay series and ML scratch output stay local (defects.md D-033)
+data/city/replay/*.parquet
+ml/out/
+
+# Model binaries are git-ignored; the small runtime/contract files are tracked (D-007)
+models/*.joblib
+models/*.json
+!models/lr_table.json
+!models/metrics.json
+!models/cve_model_predictions.json
+!models/splits.json
+!models/ENV.json
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

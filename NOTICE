@@ -1,0 +1,8 @@
+CityRisk
+Copyright 2026 CityRisk contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party data is not redistributed in this repository:
+- HAI Security Dataset (CC BY-SA 4.0), DOI 10.1145/3474718.3474719
+- MSU/ORNL Power System Attack Datasets (licence unverified)

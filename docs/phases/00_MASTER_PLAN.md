@@ -108,7 +108,7 @@ The next session reads the latest block before opening its guide.
 
 | File | Phase |
 |---|---|
-| `CLAUDE.md` | repo rules, copied to repo root in P0 |
+| `CLAUDE.md` | repo rules; moved to the repo root in P0 (D-037) |
 | `defects.md` | discrepancy log, updated at the end of every phase |
 | `phase_0_scaffold.md` | P0 |
 | `phase_1_feeds_generator.md` | P1 |

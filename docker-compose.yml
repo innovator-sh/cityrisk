@@ -1,0 +1,3 @@
+# CityRisk local stack. Filled in P8 (api + web services, offline, no outbound network).
+# Until then this file intentionally defines no services.
+services: {}

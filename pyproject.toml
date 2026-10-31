@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cityrisk"
+version = "0.1.0"
+description = "AI-based cyber-risk prediction and prioritisation for a simulated city (D3COY 1.0, PS 03)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=15",      # parquet replay series (P5)
+    "networkx>=3.2",
+    "scipy>=1.11",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "slowapi>=0.1.9",   # rate limit (P4)
+    "jsonschema>=4.21",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "httpx>=0.27",
+    "types-networkx",
+    "scipy-stubs",
+    "types-PyYAML",
+]
+
+# Flat layout with several top-level packages: setuptools refuses to auto-discover (D-011).
+[tool.setuptools.packages.find]
+include = ["cityrisk*", "generator*", "feeds*", "engine*", "ml*", "api*", "llm*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["web", "docs", "ml_playbook", "claude_usage_docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+# `make lint` runs `mypy engine`; strict applies to engine/ and what it imports.
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+markers = [
+    "smoke: API smoke suite (make smoke, P4)",
+    "docker: needs a running Docker daemon; excluded from make test (P8)",
+]

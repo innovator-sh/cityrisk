@@ -39,5 +39,14 @@ You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at 
 ## Make targets (P0 creates them)
 `make setup` · `make lint` · `make test` · `make seed` · `make feeds` · `make run` · `make web` · `make precompute` · `make bench` · `make smoke` · `make ml-verify`
 
+`make setup` creates `.venv/` (override the interpreter with `PYTHON=...`); every other target runs through `.venv/bin/python`. Single test: `.venv/bin/python -m pytest tests/<file>.py::<test> -q`.
+
+## Branches
+One branch per phase (`phase-<n>-<name>`). Commit per numbered step, message `P<n>-<step>: <what>`.
+
 ## Handoff
 Finish a phase by appending the handoff block from `docs/phases/00_MASTER_PLAN.md §5` to `docs/PHASE_STATUS.md` and updating `docs/phases/defects.md`, then stop.
+
+## Deeper docs (read when relevant; not imported)
+- Agentic workflow, context, hooks, subagents: `claude_usage_docs/SKILL.md`, then only the topic file needed.
+- ML method (for reviewing the ML drop): `ml_playbook/README.md`.
