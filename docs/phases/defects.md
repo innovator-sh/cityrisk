@@ -86,6 +86,13 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-212 | P2, P4, P8 | build | `city` profile (600 assets) misses the startup and what-if budget | VERIFIED (see entry) | no | `make bench-city`; `test_cascade_equivalence.py`; `docs/PERFORMANCE.md` |
 | D-213 | P2 | minor | Tests that proved less than claimed (no-op targets, same-process determinism, oracle %) | VERIFIED d23517c | no | `test_control_lowers_risk`, `test_determinism.py`, `test_fixture_pct.py` |
 | D-214 | P2 | minor | Badge details and architecture-test gaps | VERIFIED d23517c | no | provenance and transitive architecture tests |
+| D-401 | P4 | breaks-test | `/cascade/{id}` needs a per-step down-set series; the engine returns only hours lost | RESOLVED | no | `test_cascade_series_sums_to_hours_lost` |
+| D-402 | P4 | should-fix | `PUT /assumptions` had no rule for which keys a session may change | RESOLVED | no | `test_locked_assumption_keys_are_refused` |
+| D-403 | P4 | minor | Confidence rule (§10.8) silent on KEV-but-internal assets and weakness floors | RESOLVED | no | `test_confidence_rule` |
+| D-404 | P4 | should-fix | Engine memo caches are not thread-safe; FastAPI runs sync routes in a thread pool | RESOLVED | no | `test_concurrent_whatifs_match_serial` |
+| D-405 | P4 | minor | "Applicable controls" for an asset undefined | RESOLVED | no | `test_candidate_actions_each_change_something` |
+| D-406 | P4, P8 | minor | `/api/docs` HTML is local but Swagger UI's JS/CSS load from a CDN in the browser | OPEN | no | P8 decision recorded |
+| D-407 | P4, P5 | minor | `/city` "P50" label before any uncertainty band exists | RESOLVED | no | `/city` schema: `city_risk` + `band: null` |
 
 ---
 
@@ -279,6 +286,20 @@ Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), 
 ### P3 — ML drop / P3-INT
 
 ### P4 — API
+
+**D-401 — cascade time series.** *Where:* phase_4_api.md P4-4 (`/cascade/{id}` returns "down-node sets at each step"), research.md §13. *Problem:* `engine.cascade.cascade` returns only `hours_lost`; the event-skipping implementation (D-212) never materialises the per-step state, and the API must not compute numbers itself. *Resolution:* `engine.cascade.cascade_series(state, down0)` returns the `[steps, V]` down matrix for one compromised set, using the same per-step rule as the reference stepper. Purely additive; `cascade()` is unchanged. *Proof:* `test_cascade_series_sums_to_hours_lost` (series x step equals `cascade()` on all 90 demo singletons and on random graphs).
+
+**D-402 — editable assumption keys.** *Where:* P4-4 (`PUT /api/assumptions` "changes session values"). *Problem:* no key was off limits. `seed` and `profile` would contradict the `X-CityRisk-Seed`/`X-CityRisk-Profile` headers. `horizon_hours`, `cascade_step_hours`, `max_hops`, trial counts, `lr_*`, `uncertainty.*_draws/trials` and `planner.candidate_cap` set the size of the computation, so one request could make the server do arbitrary work (step 0.001 h = 24,000 steps). *Resolution:* those keys are listed with `editable: false` and a PUT that names them gets 422. Every other numeric leaf is editable within its schema bounds, which come from the pydantic model. Session IDs come from `secrets`, not `engine.rng`: they are not outputs, and seeded IDs would be guessable. *Proof:* `test_locked_assumption_keys_are_refused`, `test_assumption_bounds_are_enforced`.
+
+**D-403 — confidence rule.** *Where:* research.md §10.8 ("High = KEV + exposed; Medium = EPSS only; Low = MODEL/SYNTHETIC"), P4-4. *Problem:* the rule does not say what a KEV CVE on an internal asset is, or a `p_local` that comes from a weakness floor (a config value on a synthetic weakness), or `p_local = 0`. *Resolution:* High = any KEV CVE and `exposure_class` in {internet, vendor}. Otherwise Medium when `p_source` is feed-backed (`EPSS` or `KEV_FLOOR`). Otherwise Low (`MODEL`, `WEAKNESS_FLOOR`, or no exploit path). Implemented once, as `engine.likelihood.confidence`. *Proof:* `test_confidence_rule`.
+
+**D-404 — thread safety.** *Where:* `engine/attack_mc.py` `_RUN_CACHE` and `engine/risk.py`'s impact cache (OrderedDicts with LRU eviction); FastAPI runs `def` routes in a thread pool. *Problem:* two concurrent requests could interleave `move_to_end`/`popitem` on the same cache, the same failure class as D-201. *Resolution:* the API serialises every engine call behind one process-wide lock (`api.deps.ENGINE_LOCK`). At demo scale an engine call takes milliseconds, so the lock costs no measurable latency; the event loop stays free. *Proof:* `test_concurrent_whatifs_match_serial`.
+
+**D-405 — applicable controls.** *Where:* P4-4 (`/assets/{id}` "applicable controls (from controls.json)"). *Problem:* `controls.json` maps action -> references, but nothing defines which actions apply to an asset. *Resolution:* `engine.whatif.candidate_actions(state, asset_id)` lists every (action, target) that would change something on that asset, using the same rule as refusal alternatives: patch each CVE, edge actions on edges into the asset, asset actions, and backup upgrades on groups the asset consumes. A patch that the OT rule refuses is listed with its reason. P5's planner can reuse it. *Proof:* `test_candidate_actions_each_change_something`, `test_candidate_patch_on_plc_is_refused`.
+
+**D-406 — Swagger UI assets (OPEN for P8).** *Where:* P4 acceptance ("`/api/docs` renders"). *Problem:* FastAPI's docs page is served locally, but the Swagger UI JavaScript and CSS it references load from cdn.jsdelivr.net in the browser. The server makes no network call; a browser without internet shows a blank docs page. *Resolution (proposed):* P8 vendors the Swagger UI assets into the image if offline judging is confirmed (D-035). Until then the handoff states the caveat. *Proof:* P8 decision recorded here.
+
+**D-407 — "P50" label.** *Where:* P4-4 (`/city` "`city_risk` P50 (+ band if P5 cached, else `band: null`)"), research.md §13. *Problem:* until P5's `/uncertainty` exists, the number is the point estimate at the configured assumptions (the mean over Monte Carlo trials), not the median of outer draws. Labelling it P50 would over-claim. *Resolution:* the field is `city_risk`, with its GRAPH badge and `band: null`. P5 fills `band` with P10/P50/P90 and may add `p50`. *Proof:* the `/city` schema in `web/src/api/openapi.json`.
 
 ### P5 — Dynamics and planner
 

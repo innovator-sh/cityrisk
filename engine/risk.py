@@ -227,3 +227,17 @@ def urgency_bands(g: FloatArray, a: Assumptions) -> list[str]:
         elif rank < top7:
             bands[i] = "7d"
     return bands
+
+
+def gateway_deciles(g: FloatArray) -> FloatArray:
+    """Decile (1-10) of G among assets with G > 0, for sizing graph nodes; 0 where G <= 0.
+
+    Ties share a decile (rank = number of positive values <= G); the largest G is decile 10.
+    """
+    out = np.zeros(len(g))
+    pos = g > 0
+    n = int(pos.sum())
+    if n:
+        ranks = np.searchsorted(np.sort(g[pos]), g[pos], side="right")
+        out[pos] = np.ceil(10.0 * ranks / n)
+    return out

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 from cityrisk.config import Assumptions
 from cityrisk.models import Asset, NetworkEdge, Vulnerability, Weakness
@@ -139,3 +140,22 @@ def edge_factor(edge: NetworkEdge, a: Assumptions) -> float:
 
 def entry_weight(asset: Asset, a: Assumptions) -> float:
     return float(a.entry_weight[asset.exposure_class])
+
+
+Confidence = Literal["High", "Medium", "Low"]
+EXPOSED_CLASSES = ("internet", "vendor")
+FEED_SOURCES = ("EPSS", "KEV_FLOOR")
+
+
+def confidence(asset: Asset, vulns: list[Vulnerability], trace: LikelihoodTrace) -> Confidence:
+    """How much evidence backs an asset's P (research.md §10.8; D-403).
+
+    High: a KEV CVE on an internet- or vendor-exposed asset. Medium: p_local comes from a feed
+    (EPSS or a KEV floor) but not High. Low: from a model, a config floor on a synthetic weakness,
+    or no exploit path at all.
+    """
+    if asset.exposure_class in EXPOSED_CLASSES and any(v.in_kev for v in vulns):
+        return "High"
+    if trace.p_source in FEED_SOURCES:
+        return "Medium"
+    return "Low"
