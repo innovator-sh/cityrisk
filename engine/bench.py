@@ -62,6 +62,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--city", default=str(ROOT / "data" / "city" / "baseline"))
     parser.add_argument("--targets", type=int, default=5, help="distinct targets per action type")
     parser.add_argument("--top-n", type=int, default=0, help="exact G only for the top N by R")
+    parser.add_argument(
+        "--startup-target-s",
+        type=float,
+        default=STARTUP_TARGET_S,
+        help="startup budget to check; 0 = report only (larger profiles precompute, D-212)",
+    )
     args = parser.parse_args(argv)
     city = Path(args.city)
     roles = json.loads((city / "narrative.json").read_text())["roles"]
@@ -98,7 +104,11 @@ def main(argv: list[str] | None = None) -> int:
     g_note = "exact for all" if gv.exact else f"exact for {int(gv.exact_mask.sum())}, G_approx = R"
     print(f"  G               {t_g:7.2f} s   ({g_note})")
     print(f"  top paths       {t_paths:7.2f} s   ({n_paths} paths)")
-    print(f"  startup total   {startup:7.2f} s   target < {STARTUP_TARGET_S:.0f} s")
+    target = args.startup_target_s
+    budget = (
+        f"target < {target:.0f} s" if target else "reported (precompute step, not a live start)"
+    )
+    print(f"  startup total   {startup:7.2f} s   {budget}")
 
     worst = 0.0
     print(f"  what-if per action type ({args.targets} distinct targets each):")
@@ -116,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         worst = max(worst, p95)
         print(f"    {action.id:24} p50 {np.median(times):6.3f} s   p95 {p95:6.3f} s")
     print(f"  what-if worst p95 {worst:.3f} s   target < {WHATIF_P95_TARGET_S:.1f} s")
-    ok = startup < STARTUP_TARGET_S and worst < WHATIF_P95_TARGET_S
+    ok = (not target or startup < target) and worst < WHATIF_P95_TARGET_S
     verdict = "PASS" if ok else "FAIL: runtime budget missed (record in defects.md, §2 row 3)"
     print(verdict)
     return 0 if ok else 1

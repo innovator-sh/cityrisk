@@ -12,8 +12,10 @@ shrink when a probability is lowered.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import TYPE_CHECKING
@@ -138,25 +140,49 @@ def trials_badge(state: CityState, trials: int) -> Badge:
     return Badge("ASSUMPTION", f"mc_trials override ({trials})")
 
 
+_RUN_CACHE: OrderedDict[str, BoolArray] = OrderedDict()
+_RUN_CACHE_SIZE = 8
+
+
+def _run_key(state: CityState, trials: int, seed: int) -> str:
+    h = hashlib.sha256()
+    for arr in (state.p_local, state.entry_w, state.f, state.edge_src, state.edge_dst):
+        h.update(np.ascontiguousarray(arr).tobytes())
+    h.update(f"{trials}:{seed}:{state.assumptions.max_hops}".encode())
+    return h.hexdigest()
+
+
 def run(state: CityState, trials: int | None = None, seed: int | None = None) -> MCResult:
+    """Monte Carlo for ``state``; memoised on the exact inputs, so the baseline of repeated
+    what-ifs is computed once (D-212). The returned arrays are read-only."""
     trials = trials or state.mc_trials or state.assumptions.mc_trials
     seed = state.seed if seed is None else seed
-    comp = percolate(
-        state.p_local,
-        state.entry_w,
-        state.edge_src,
-        state.edge_dst,
-        state.f,
-        trials,
-        seed,
-        state.assumptions.max_hops,
-    )
+    key = _run_key(state, trials, seed)
+    comp = _RUN_CACHE.get(key)
+    if comp is None:
+        comp = percolate(
+            state.p_local,
+            state.entry_w,
+            state.edge_src,
+            state.edge_dst,
+            state.f,
+            trials,
+            seed,
+            state.assumptions.max_hops,
+        )
+        comp.setflags(write=False)
+        _RUN_CACHE[key] = comp
+        while len(_RUN_CACHE) > _RUN_CACHE_SIZE:
+            _RUN_CACHE.popitem(last=False)
+    _RUN_CACHE.move_to_end(key)
     badges = {
         "P": graph_badge(MC_KEYS),
         "trials": trials_badge(state, trials),
         "seed": Badge("ASSUMPTION", "seed"),
     }
-    return MCResult(comp, comp.mean(axis=0), trials, seed, badges)
+    p = comp.mean(axis=0)
+    p.setflags(write=False)
+    return MCResult(comp, p, trials, seed, badges)
 
 
 def tree_check(state: CityState) -> FloatArray:

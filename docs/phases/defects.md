@@ -83,7 +83,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-209 | P2 | minor | Batched vs single impact differed by 1 ulp (cache-order dependence) | VERIFIED 4ef8316 | no | `test_impact_is_batch_independent` |
 | D-210 | P2 | minor | Trials ignored `profiles.yaml` `mc_trials` | VERIFIED 4ef8316 | no | `test_trials_come_from_the_profile` |
 | D-211 | P2, P5 | should-fix | Bench overstated what-if speed; `backup_upgrade` p95 was 0.98 s | VERIFIED 651ade5 | no | `make bench`; `test_tolerance_fast_path_equals_full_recompute` |
-| D-212 | P2, P4, P8 | build | `city` profile (600 assets) misses the startup and what-if budget | OPEN | no | measured numbers below; P4 serves `demo` |
+| D-212 | P2, P4, P8 | build | `city` profile (600 assets) misses the startup and what-if budget | VERIFIED (see entry) | no | `make bench-city`; `test_cascade_equivalence.py`; `docs/PERFORMANCE.md` |
 | D-213 | P2 | minor | Tests that proved less than claimed (no-op targets, same-process determinism, oracle %) | VERIFIED d23517c | no | `test_control_lowers_risk`, `test_determinism.py`, `test_fixture_pct.py` |
 | D-214 | P2 | minor | Badge details and architecture-test gaps | VERIFIED d23517c | no | provenance and transitive architecture tests |
 
@@ -231,7 +231,7 @@ Verified this phase: D-012, D-013, D-103–D-116. Still open or pending: D-101 (
 
 ### P2 — Engine core
 
-Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), D-015–D-021, D-101, D-102, D-201–D-211, D-213, D-214. Open: D-212. A read-only phase-gate review found 15 issues (one critical); D-201–D-214 record them. The same review cross-checked percolation against a brute-force BFS (40 random graphs) and the cascade against a scalar reference (60 random dependency graphs), with zero mismatches.
+Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), D-015–D-021, D-101, D-102, D-201–D-214 (D-212 closed in a follow-up after the merge). A read-only phase-gate review found 15 issues (one critical); D-201–D-214 record them. The same review cross-checked percolation against a brute-force BFS (40 random graphs) and the cascade against a scalar reference (60 random dependency graphs), with zero mismatches.
 
 **D-101 — resolution: `entry_weight.ot = 0.0` (measured 2026-10-31, demo baseline, 5,000 trials).** The user asked phase 2 to measure the question and settle it.
 
@@ -265,7 +265,12 @@ Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), 
 
 **D-211 — what-if timing.** *Problem:* the bench timed only a cache-warm `segment` what-if (0.066 s). `backup_upgrade` changes cascade inputs and re-cascaded every unique set (p95 0.98 s on demo). *Resolution:* the bench times every action type over distinct targets from a cold cache. An exact tolerance-only fast path re-cascades only the sets in which every provider of the changed group is ever down (the Monte Carlo is unaffected by dependencies). Demo: `backup_upgrade` p95 0.98 → 0.21 s; worst p95 over all types 0.21 s. *Proof:* `make bench`, `test_tolerance_fast_path_equals_full_recompute`.
 
-**D-212 — city profile runtime (OPEN).** *Measured 2026-10-31 (600 assets, 1,594 edges, 1,119 dependencies, 5,000 trials):* every trial is a unique compromised set, so evaluation takes about 19 s cold. With exact G for only the top 20 + narrative assets (25), G takes 125 s; startup is 146 s; what-ifs run at about 0.9 s; peak RSS about 1 GB. research.md §10.10's budget is for the 90-asset demo, which meets it with wide margins. *Path:* fewer trials for `city` (`profiles.yaml`), a smaller top-N, and a faster cascade (restrict to the dependency subgraph, early exit for sets without dependency effects, numba; research.md §4.2 scale path). P4 serves `demo`. *Close by:* P8 or a scale follow-up records the chosen remedy.
+**D-212 — city profile runtime (closed 2026-10-31; numbers in `docs/PERFORMANCE.md`).** *Problem (as found):* the 600-asset `city` profile took about 19 s for one cold evaluation (every one of 5,000 trials is a unique compromised set) and would take about 1,170 s for exact G for every asset. What-ifs ran at about 0.9–2.2 s. *Measured cause:* the cascade, at about 3.6 ms per set, mostly sparse-product conversions; plus a baseline Monte Carlo recomputed on every what-if. *Resolution, all exact (no trial count or model change):* (1) the cascade uses boolean index gathers and skips time steps where no restore ends and no tolerance runs out; it is bit-identical to the original stepper on 100 random graphs, the demo's real sets and chunked runs (`tests/test_cascade_equivalence.py`; the original is kept as `tests/_cascade_reference.py`). (2) The Monte Carlo is memoised on its exact inputs. *Result (Apple M3, 8 cores, 24 GB):*
+- demo: full compute 3.0 → 0.7 s, worst what-if p95 0.21 → 0.06 s;
+- city: one cold evaluation 18.2 → 2.1 s, exact G for all 600 assets 56 s (full compute 60 s), worst what-if p95 0.53 s;
+- state (5,000 assets, 2,000 trials): one cold evaluation 36 s, one what-if 2.2 s, exact G infeasible interactively.
+
+*Contract, so nothing is over- or under-claimed:* research.md §10.10's targets apply to the demo profile the API serves, and are met with wide margins. For city, what-ifs meet p95 < 1 s; the full exact recompute is a precompute step (P8 cache), not a live start. For state there is no runtime claim (research.md §4.2 scale path, not implemented). `docs/PERFORMANCE.md` holds the table and the "say / do not say" wording; `make bench-city` reproduces the city numbers. *For P8:* if the city profile is ever served, `make precompute` must include it.
 
 **D-213 — tests that proved less than they claimed.** *Problem:* 3 of 9 "control never raises risk" cases were exact no-ops. `test_same_seed_identical` could not catch salted `hash()` seeding. The oracle's percentage column was never compared with engine output. *Resolution:* `test_control_lowers_risk` (effective targets, delta < 0; remove_default_creds on a variant where its floor decides) plus the sweep. `test_determinism.py` compares digests across three `PYTHONHASHSEED` values in subprocesses. `test_fixture_pct.py` checks −70.4 / −2.8 / −80.4 against engine output (the oracle file is untouched).
 

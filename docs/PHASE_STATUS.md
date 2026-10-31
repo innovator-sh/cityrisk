@@ -124,3 +124,8 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - P5: apply LR-updated priors with `override_p_local`, and re-apply them after any `apply()` (D-204). Copy before jittering tolerances (D-205). `backup_upgrade` what-ifs take the exact fast path, which matters for the planner's dependency candidates.
   - P5: two historian CVEs are CVSS v4.0 in `cvss_base` (D-111); the CVSS-first baseline ranks them with v3.1 scores.
   - P8: LIMITATIONS must state the D-101 default (OT entered only via modelled network paths; insider access via scenario and the assumption slider).
+
+### P2 follow-up — D-212 closed (2026-10-31)
+- Exact speed-ups (cascade gathers + event skipping, memoised Monte Carlo), bit-identical to the previous engine: `tests/test_cascade_equivalence.py`.
+- demo: full compute 0.7 s, worst what-if p95 0.06 s. city (600 assets): exact G for all assets 56 s (precompute), worst what-if p95 0.53 s. state (5,000): no runtime claim.
+- What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
