@@ -47,6 +47,10 @@ RESEARCH_11: dict[str, Any] = {
     "planner": {"budget_hours": 40, "ot_patch_window_max_days": 30},
     "urgency_bands": {"h24": 0.05, "d7": 0.20},
 }
+# Deliberate, logged deviations from the §11 values above (key -> value in config).
+DEVIATIONS: dict[str, Any] = {
+    "entry_weight.ot": 0.0,  # research.md says 0.15; measured and decided in P2 (defects.md D-101)
+}
 # Declared in P0 for later phases (defects.md D-006).
 P0_DECLARED: dict[str, Any] = {
     "planner.candidate_cap": 200,
@@ -93,7 +97,8 @@ def test_every_research_11_key_present_with_its_value() -> None:
     raw = _flatten(_raw_assumptions())
     for key, value in _flatten(RESEARCH_11).items():
         assert key in raw, f"missing §11 key {key}"
-        assert raw[key] == value, f"{key}: {raw[key]!r} != research.md §11 {value!r}"
+        expected = DEVIATIONS.get(key, value)
+        assert raw[key] == expected, f"{key}: {raw[key]!r} != {expected!r} (§11 / D-101)"
 
 
 def test_p0_declared_keys_present() -> None:
