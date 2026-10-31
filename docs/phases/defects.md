@@ -108,6 +108,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-504 | P5 | minor | Budgeted greedy and CVSS-first baseline: tie and does-not-fit rules unstated | RESOLVED | no | `test_plan_respects_budget`, `test_plan_is_deterministic` |
 | D-505 | P5 | minor | Candidate cap heuristic "G of the touched asset" undefined for edges and dependency groups | RESOLVED | no | `test_candidates_capped_by_touched_asset_g` |
 | D-506 | P5, P8 | build | `data/city/cache/` (uncertainty cache) is not git-ignored | RESOLVED | no | `git check-ignore data/city/cache/x` |
+| D-507 | P4, P5 | should-fix | A rejected `NaN` in a request body crashed FastAPI's 422 handler (500) | RESOLVED | no | `test_plan_budget_and_scenario`, `test_validation_errors_never_500` |
 
 ---
 
@@ -347,6 +348,8 @@ Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), 
 **D-505 — candidate cap.** *Where:* P5-4 ("pre-sorting on a cheap heuristic (`G` of the touched asset)"). *Problem:* "touched asset" is undefined for edge and dependency actions. *Resolution:* vuln and asset actions touch their asset, an edge action touches the edge's destination (the asset it protects), and a dependency action touches the group's consumer. Candidates come from `whatif.candidate_actions` (P4), sorted by that asset's G (descending, stable), and capped at `planner.candidate_cap`. OT-refused patches are not candidates; they are reported in `ot_refusals` with alternatives tagged `compensating_for`. *Proof:* `test_candidates_capped_by_touched_asset_g`, `test_ot_no_patch_rule`.
 
 **D-506 — cache directory.** *Where:* D-012 (`data/city/cache/<scenario>/`), `.gitignore`. *Problem:* the uncertainty cache is generated per machine (and by P8's `make precompute`) but would show up as untracked files. *Resolution:* `data/city/cache/` is git-ignored. Whether the deployment image ships a precomputed cache is P8's decision. *Proof:* `git check-ignore`.
+
+**D-507 — NaN in a validation error.** *Where:* FastAPI's default `RequestValidationError` handler (P4 API, found while adding `POST /plan` in P5). *Problem:* Starlette's JSON parser accepts `NaN`/`Infinity`. When a body model rejects one (`PlanIn.budget_hours` has `allow_inf_nan=False`), the default handler echoes the rejected `input` in its 422 body, `JSONResponse` refuses to encode NaN, and the client gets a 500. Any route with a finite-only body field had this. *Resolution:* the app installs its own validation handler that returns the same 422 shape with non-finite numbers in the error replaced by their text (`"nan"`, `"inf"`). `PlanIn.budget_hours` is also a strict number, so `"40"` is rejected rather than coerced. *Proof:* `test_plan_budget_and_scenario` (NaN gives 422), `test_validation_errors_never_500`.
 
 ### P6 — Dashboard
 

@@ -67,15 +67,23 @@ GET_ROUTES: list[tuple[str, type[BaseModel] | None]] = [
     ("/api/scenario/insider_sldc", schemas.CityOut),
     ("/api/assumptions", schemas.AssumptionsOut),
     ("/api/model-card", schemas.ModelCardOut),
+    ("/api/uncertainty", schemas.UncertaintyOut),
 ]
 SEGMENT = {"id": "segment", "target": "PWR-002->WTR-002"}
 PLC_PATCH = {"id": "patch_cve", "target": "WTR-004:CVE-2023-6448"}
 
 
 @pytest.fixture(scope="module")
-def client() -> Iterator[TestClient]:
-    with TestClient(create_app(rate_limit="off")) as c:
-        yield c
+def cache_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return tmp_path_factory.mktemp("cityrisk_cache")
+
+
+@pytest.fixture(scope="module")
+def client(cache_dir: Path) -> Iterator[TestClient]:
+    with pytest.MonkeyPatch.context() as mp:  # P5 caches go to a temp dir, never into the repo
+        mp.setenv("CITYRISK_CACHE_DIR", str(cache_dir))
+        with TestClient(create_app(rate_limit="off")) as c:
+            yield c
 
 
 @pytest.fixture
@@ -145,6 +153,7 @@ def _all_responses(client: TestClient) -> list[tuple[str, Any]]:
         ("PUT /api/assumptions", client.put("/api/assumptions", json={"mfa_factor": 0.2}).json())
     )
     out.append(("DELETE /api/assumptions", client.delete("/api/assumptions").json()))
+    out.append(("POST /api/plan", client.post("/api/plan", json={}).json()))
     session = TestClient(client.app)  # numbers computed under session and request overrides
     session.put("/api/assumptions", json={"mfa_factor": 0.2, "kev_floor": 0.8})
     for url in (
@@ -227,6 +236,7 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
         ("post", "/api/whatif"),
         ("put", "/api/assumptions"),
         ("delete", "/api/assumptions"),
+        ("post", "/api/plan"),
     }
     templates = {
         "/api/assets/{asset_id}": "/api/assets/PWR-001",
@@ -237,7 +247,7 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
     # From the OpenAPI document: FastAPI 0.162 hides included routes from app.routes (D-409).
     paths = client.get("/api/openapi.json").json()["paths"]
     documented = {(m, p) for p, ops in paths.items() for m in ops}
-    assert len(documented) == 13
+    assert len(documented) == 15
     missing = {(m, p) for m, p in documented if (m, templates.get(p, p)) not in covered}
     assert not missing
 
@@ -317,7 +327,7 @@ def test_city_matches_the_engine(client: TestClient) -> None:
     g = gateway_values(st, ev.trials, ev.seed)
     assert c["city_risk"]["value"] == ev.city_risk
     assert c["count"] == 90 and sum(s["count"] for s in c["sectors"]) == 90
-    assert c["band"] is None and c["threat_level"] == "baseline" and c["unit"] == "PHE"
+    assert c["threat_level"] == "baseline" and c["unit"] == "PHE"  # band: P5 tests below
     top = [st.ids[i] for i in np.argsort(-g.G, kind="stable")[:5]]
     assert [t["asset_id"] for t in c["top_gateways"]] == top
     assert c["top_gateways"][0]["asset_id"] == "PWR-001"  # the VPN gateway (D-101)
@@ -745,7 +755,9 @@ def test_health_does_not_wait_for_the_engine() -> None:
             pool.shutdown(wait=True)
 
 
-def test_engine_caches_are_only_touched_under_the_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_engine_caches_are_only_touched_under_the_lock(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """D-404/D-416: every access to the engine's two memo caches happens with ENGINE_LOCK held,
     from startup through every engine-calling route (the concurrency test alone could not tell)."""
     from collections import OrderedDict
@@ -790,6 +802,7 @@ def test_engine_caches_are_only_touched_under_the_lock(monkeypatch: pytest.Monke
 
     monkeypatch.setattr(engine.attack_mc, "_RUN_CACHE", Guarded())
     monkeypatch.setattr(engine.risk, "_IMPACT_CACHE", Guarded())
+    monkeypatch.setenv("CITYRISK_CACHE_DIR", str(tmp_path))
     with TestClient(create_app(rate_limit="off")) as c:
         c.put("/api/assumptions", json={"life_safety_multiplier": 2.5})
         for url in (
@@ -800,8 +813,10 @@ def test_engine_caches_are_only_touched_under_the_lock(monkeypatch: pytest.Monke
             "/api/paths/WTR-009?k=5",
             "/api/cascade/PWR-003",
             "/api/scenario/vendor_compromise",
+            "/api/uncertainty",
         ):
             assert c.get(url).status_code == 200, url
+        assert c.post("/api/plan", json={"budget_hours": 6}).status_code == 200
         for act in (SEGMENT, PLC_PATCH, {"id": "remove_exposure", "target": "PWR-001"}):
             assert c.post("/api/whatif", json={"actions": [act]}).status_code == 200
         groups = [
@@ -818,3 +833,113 @@ def test_engine_caches_are_only_touched_under_the_lock(monkeypatch: pytest.Monke
         )
     assert len(log) > 50  # the guard really saw the engine work
     assert not [op for op in log if op.startswith("UNLOCKED")]
+
+
+# ---- P5: /uncertainty, /plan, /city band -------------------------------------------------------
+
+
+def test_uncertainty_then_city_band(client: TestClient, cache_dir: Path) -> None:
+    u = client.get("/api/uncertainty").json()
+    band = {k: u["city_risk"][k]["value"] for k in ("p10", "p50", "p90")}
+    assert band["p10"] <= band["p50"] <= band["p90"] and len(u["assets"]) == 90
+    for a in u["assets"]:
+        p = [a["P"][k]["value"] for k in ("p10", "p50", "p90")]
+        assert p == sorted(p)
+    assert client.get("/api/uncertainty").json()["cached"] is True
+    city = client.get("/api/city").json()["band"]
+    assert {k: city[k]["value"] for k in band} == band
+    assert (cache_dir / "baseline" / "uncertainty.json").exists()
+    assert client.get("/api/city?scenario=iot_botnet").json()["band"] is None  # never computed
+
+
+def test_uncertainty_under_overrides_is_separate(client: TestClient, cache_dir: Path) -> None:
+    client.get("/api/uncertainty")
+    session = TestClient(client.app)
+    session.put("/api/assumptions", json={"life_safety_multiplier": 3.0})
+    assert session.get("/api/city").json()["band"] is None
+    mine = session.get("/api/uncertainty").json()
+    assert mine["assumptions_overridden"] == ["life_safety_multiplier"]
+    assert (
+        mine["city_risk"]["p50"]["value"]
+        != client.get("/api/uncertainty").json()["city_risk"]["p50"]["value"]
+    )
+    assert (
+        "session overrides: life_safety_multiplier" in mine["city_risk"]["p50"]["badge"]["detail"]
+    )
+    assert sorted(p.name for p in cache_dir.iterdir()) == ["baseline"]  # overrides: memory only
+
+
+def test_uncertainty_cache_survives_a_restart(cache_dir: Path) -> None:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("CITYRISK_CACHE_DIR", str(cache_dir))
+        (cache_dir / "baseline").mkdir(parents=True, exist_ok=True)
+        with TestClient(create_app(rate_limit="off")) as c:
+            if not (cache_dir / "baseline" / "uncertainty.json").exists():
+                c.get("/api/uncertainty")
+        with TestClient(create_app(rate_limit="off")) as c:
+            assert c.get("/api/city").json()["band"] is not None  # loaded at startup
+            assert c.get("/api/uncertainty").json()["cached"] is True
+
+
+def test_plan_route_matches_the_engine(client: TestClient) -> None:
+    from engine.planner import plan as engine_plan
+
+    j = client.post("/api/plan", json={}).json()
+    st = CityState.from_dir(ROOT / "data" / "city" / "baseline", load_assumptions())
+    ref = engine_plan(st)
+    assert [(s["action"]["id"], s["action"]["target"]) for s in j["ours"]] == [
+        (s.action.id, s.action.target) for s in ref.ours
+    ]
+    assert [s["city_risk_after"]["value"] for s in j["ours"]] == [
+        s.city_risk_after for s in ref.ours
+    ]
+    assert j["budget_hours"]["value"] == 40 and j["before"]["value"] == ref.before
+    assert j["ours_curve"][0]["hours"]["value"] == 0.0
+    assert j["ours_curve"][-1]["city_risk"]["value"] < j["baseline_curve"][-1]["city_risk"]["value"]
+    unpatchable = {a.asset_id for a in st.assets if not a.patchable or a.patch_window_days > 30}
+    for s in j["ours"] + j["baseline"]:
+        if s["action"]["id"] == "patch_cve":
+            assert s["action"]["target"].split(":")[0] not in unpatchable
+    for r in j["ot_refusals"]:
+        cve = r["action"]["target"].split(":")[1]
+        assert r["alternatives"] and all(a["compensating_for"] == cve for a in r["alternatives"])
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"budget_hours": 0},
+        {"budget_hours": -5},
+        {"budget_hours": 401},
+        {"budget_hours": "40"},
+        {"scenario": "nope"},
+        {"budget": 40},
+    ],
+)
+def test_plan_rejects_bad_requests(client: TestClient, body: dict[str, Any]) -> None:
+    assert client.post("/api/plan", json=body).status_code in (404, 422)
+
+
+def test_plan_budget_and_scenario(client: TestClient) -> None:
+    small = client.post("/api/plan", json={"budget_hours": 8}).json()
+    assert small["ours"][-1]["cumulative_hours"]["value"] <= 8
+    vc = client.post("/api/plan", json={"scenario": "vendor_compromise"}).json()
+    assert vc["scenario"] == "vendor_compromise"
+    assert vc["before"]["value"] != small["before"]["value"]
+    raw = client.post(
+        "/api/plan", content=b'{"budget_hours": NaN}', headers={"content-type": "application/json"}
+    )
+    assert raw.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "raw", [b'{"budget_hours": NaN}', b'{"budget_hours": Infinity}', b'{"budget_hours": -Infinity}']
+)
+def test_validation_errors_never_500(client: TestClient, raw: bytes) -> None:
+    """D-507: a rejected non-finite number gives 422 with an encodable body, on every route."""
+    r = client.post("/api/plan", content=raw, headers={"content-type": "application/json"})
+    assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "budget_hours"]
+    w = client.post(
+        "/api/whatif", content=b'{"actions": NaN}', headers={"content-type": "application/json"}
+    )
+    assert w.status_code == 422
