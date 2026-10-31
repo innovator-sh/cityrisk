@@ -1,0 +1,4 @@
+# Keep every text file LF on every platform; byte-identical outputs and manifest sha256s depend on it.
+* text=auto eol=lf
+# Cached feeds and generated city files are compared byte-for-byte: never convert them.
+data/** -text
