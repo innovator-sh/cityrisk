@@ -23,6 +23,8 @@ NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 NVD_PATH = FEEDS_DIR / "nvd.json"
 CNA_CVSS_PATH = FEEDS_DIR / "cna_cvss.json"
 NVD_PRIMARY_SOURCE = "nvd@nist.gov"
+# CISA-operated CNA identities seen in NVD records (scores from these are labelled CISA, D-111).
+CISA_SOURCE_SUFFIXES = ("@hq.dhs.gov", "@cisa.dhs.gov")
 # Preference among CVSS versions when picking the single cvss_base for a CVE.
 _VERSION_ORDER = ("cvssMetricV31", "cvssMetricV30", "cvssMetricV40", "cvssMetricV2")
 
@@ -62,11 +64,17 @@ def pick_cvss(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
                 is_primary = r["source"] == NVD_PRIMARY_SOURCE
                 matches = r["metric"] == key and is_primary == want_primary
                 if matches and r["base_score"] is not None:
+                    if is_primary:
+                        kind = "NVD"
+                    elif str(r["source"]).endswith(CISA_SOURCE_SUFFIXES):
+                        kind = "CISA"
+                    else:
+                        kind = "CNA"
                     return {
                         "cvss_base": float(r["base_score"]),
                         "cvss_vector": r["vector"],
                         "cvss_version": r["version"],
-                        "cvss_source": "NVD" if is_primary else "CNA",
+                        "cvss_source": kind,
                         "cvss_source_id": r["source"],
                     }
     return None
@@ -104,6 +112,7 @@ def parse_record(item: dict[str, Any]) -> dict[str, Any]:
         "cwes": cwes,
         "cpe_products": sorted(products),
         "reference_count": len(refs),
+        "reference_tags": sorted(tags),
         "has_patch_ref": "Patch" in tags,
         "has_exploit_ref": "Exploit" in tags,
         "metrics": rows,

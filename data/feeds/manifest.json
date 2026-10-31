@@ -28,12 +28,12 @@
       "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
     },
     "nvd": {
-      "fetched_at": "2026-10-31T12:26:34Z",
+      "fetched_at": "2026-10-31T13:06:26Z",
       "model_version": null,
       "name": "nvd",
       "path": "data/feeds/nvd.json",
       "record_count": 43,
-      "sha256": "cfae9db8f73c637e1065d20c57fe817ce286505ac053e9a761adef2139deeacf",
+      "sha256": "a1c15ab2dd55d44aa04a6cc29f4ab28168e4397a7914ccc59c36544c0b1b0c16",
       "url": "https://services.nvd.nist.gov/rest/json/cves/2.0"
     }
   }

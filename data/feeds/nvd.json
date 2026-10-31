@@ -40,6 +40,12 @@
       ],
       "published": "2019-01-16",
       "reference_count": 6,
+      "reference_tags": [
+        "Exploit",
+        "Release Notes",
+        "Third Party Advisory",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cve@mitre.org",
       "vuln_status": "Modified"
     },
@@ -89,6 +95,14 @@
       ],
       "published": "2016-11-18",
       "reference_count": 9,
+      "reference_tags": [
+        "Broken Link",
+        "Patch",
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cve@mitre.org",
       "vuln_status": "Analyzed"
     },
@@ -140,6 +154,11 @@
       ],
       "published": "2019-06-04",
       "reference_count": 5,
+      "reference_tags": [
+        "Mitigation",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "psirt@fortinet.com",
       "vuln_status": "Analyzed"
     },
@@ -190,6 +209,14 @@
       ],
       "published": "2019-05-22",
       "reference_count": 7,
+      "reference_tags": [
+        "Exploit",
+        "Mailing List",
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Analyzed"
     },
@@ -235,6 +262,11 @@
       ],
       "published": "2019-05-22",
       "reference_count": 4,
+      "reference_tags": [
+        "Exploit",
+        "Third Party Advisory",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -280,6 +312,11 @@
       ],
       "published": "2019-05-22",
       "reference_count": 4,
+      "reference_tags": [
+        "Exploit",
+        "Third Party Advisory",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -323,6 +360,12 @@
       ],
       "published": "2019-05-14",
       "reference_count": 4,
+      "reference_tags": [
+        "Mitigation",
+        "Third Party Advisory",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -375,6 +418,13 @@
       ],
       "published": "2019-12-27",
       "reference_count": 21,
+      "reference_tags": [
+        "Broken Link",
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cve@mitre.org",
       "vuln_status": "Analyzed"
     },
@@ -429,6 +479,12 @@
       ],
       "published": "2019-05-14",
       "reference_count": 6,
+      "reference_tags": [
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -473,6 +529,9 @@
       ],
       "published": "2020-07-14",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -515,6 +574,11 @@
       ],
       "published": "2020-08-14",
       "reference_count": 2,
+      "reference_tags": [
+        "Mitigation",
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -570,6 +634,10 @@
       ],
       "published": "2021-05-28",
       "reference_count": 6,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -613,6 +681,10 @@
       ],
       "published": "2021-01-26",
       "reference_count": 2,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -677,6 +749,9 @@
       ],
       "published": "2020-12-11",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -720,6 +795,13 @@
       ],
       "published": "2020-11-19",
       "reference_count": 4,
+      "reference_tags": [
+        "Patch",
+        "Product",
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -770,6 +852,11 @@
       ],
       "published": "2020-11-19",
       "reference_count": 4,
+      "reference_tags": [
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -822,6 +909,10 @@
       ],
       "published": "2021-03-03",
       "reference_count": 3,
+      "reference_tags": [
+        "Third Party Advisory",
+        "US Government Resource"
+      ],
       "source_identifier": "ics-cert@hq.dhs.gov",
       "vuln_status": "Analyzed"
     },
@@ -865,6 +956,9 @@
       ],
       "published": "2021-05-26",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -909,6 +1003,9 @@
       ],
       "published": "2021-07-21",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -976,6 +1073,12 @@
       ],
       "published": "2021-05-12",
       "reference_count": 6,
+      "reference_tags": [
+        "Patch",
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1020,6 +1123,10 @@
       ],
       "published": "2021-09-14",
       "reference_count": 2,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1117,6 +1224,10 @@
       ],
       "published": "2022-02-09",
       "reference_count": 2,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1168,6 +1279,9 @@
       ],
       "published": "2021-11-09",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1240,6 +1354,9 @@
       ],
       "published": "2022-01-11",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1313,6 +1430,10 @@
       ],
       "published": "2022-04-11",
       "reference_count": 2,
+      "reference_tags": [
+        "Third Party Advisory",
+        "US Government Resource"
+      ],
       "source_identifier": "ics-cert@hq.dhs.gov",
       "vuln_status": "Modified"
     },
@@ -1355,6 +1476,10 @@
       ],
       "published": "2022-07-13",
       "reference_count": 2,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "cybersecurity@se.com",
       "vuln_status": "Modified"
     },
@@ -1399,6 +1524,12 @@
       ],
       "published": "2023-01-02",
       "reference_count": 3,
+      "reference_tags": [
+        "Exploit",
+        "Mitigation",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "psirt@fortinet.com",
       "vuln_status": "Analyzed"
     },
@@ -1474,6 +1605,10 @@
       ],
       "published": "2022-12-13",
       "reference_count": 4,
+      "reference_tags": [
+        "Mitigation",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1518,6 +1653,10 @@
       ],
       "published": "2023-06-13",
       "reference_count": 3,
+      "reference_tags": [
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "psirt@fortinet.com",
       "vuln_status": "Analyzed"
     },
@@ -1590,6 +1729,9 @@
       ],
       "published": "2023-04-11",
       "reference_count": 4,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1635,6 +1777,10 @@
       ],
       "published": "2023-06-13",
       "reference_count": 2,
+      "reference_tags": [
+        "Patch",
+        "Vendor Advisory"
+      ],
       "source_identifier": "productcert@siemens.com",
       "vuln_status": "Modified"
     },
@@ -1688,6 +1834,10 @@
       ],
       "published": "2023-07-12",
       "reference_count": 2,
+      "reference_tags": [
+        "Permissions Required",
+        "Vendor Advisory"
+      ],
       "source_identifier": "PSIRT@rockwellautomation.com",
       "vuln_status": "Modified"
     },
@@ -1731,6 +1881,13 @@
       ],
       "published": "2024-01-12",
       "reference_count": 5,
+      "reference_tags": [
+        "Exploit",
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "support@hackerone.com",
       "vuln_status": "Analyzed"
     },
@@ -1774,6 +1931,12 @@
       ],
       "published": "2023-10-10",
       "reference_count": 5,
+      "reference_tags": [
+        "Third Party Advisory",
+        "US Government Resource",
+        "VDB Entry",
+        "Vendor Advisory"
+      ],
       "source_identifier": "secure@citrix.com",
       "vuln_status": "Analyzed"
     },
@@ -1833,6 +1996,13 @@
       ],
       "published": "2023-12-05",
       "reference_count": 9,
+      "reference_tags": [
+        "Product",
+        "Release Notes",
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "9119a7d8-5eab-497f-8521-727c672e3725",
       "vuln_status": "Analyzed"
     },
@@ -1875,6 +2045,9 @@
       ],
       "published": "2024-03-18",
       "reference_count": 4,
+      "reference_tags": [
+        "Third Party Advisory"
+      ],
       "source_identifier": "cna@cyber.gov.il",
       "vuln_status": "Analyzed"
     },
@@ -1917,6 +2090,9 @@
       ],
       "published": "2024-03-18",
       "reference_count": 4,
+      "reference_tags": [
+        "Third Party Advisory"
+      ],
       "source_identifier": "cna@cyber.gov.il",
       "vuln_status": "Analyzed"
     },
@@ -1960,6 +2136,13 @@
       ],
       "published": "2024-04-12",
       "reference_count": 9,
+      "reference_tags": [
+        "Exploit",
+        "Technical Description",
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "psirt@paloaltonetworks.com",
       "vuln_status": "Analyzed"
     },
@@ -2003,6 +2186,9 @@
       ],
       "published": "2024-05-16",
       "reference_count": 2,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "PSIRT@rockwellautomation.com",
       "vuln_status": "Analyzed"
     },
@@ -2048,6 +2234,13 @@
       ],
       "published": "2025-01-08",
       "reference_count": 7,
+      "reference_tags": [
+        "Exploit",
+        "Technical Description",
+        "Third Party Advisory",
+        "US Government Resource",
+        "Vendor Advisory"
+      ],
       "source_identifier": "3c1d8aa1-5a33-4ea4-8992-aadd6440af75",
       "vuln_status": "Analyzed"
     },
@@ -2080,6 +2273,7 @@
       ],
       "published": "2026-09-01",
       "reference_count": 1,
+      "reference_tags": [],
       "source_identifier": "PSIRT@rockwellautomation.com",
       "vuln_status": "Awaiting Analysis"
     },
@@ -2112,6 +2306,7 @@
       ],
       "published": "2026-06-16",
       "reference_count": 1,
+      "reference_tags": [],
       "source_identifier": "PSIRT@rockwellautomation.com",
       "vuln_status": "Awaiting Analysis"
     },
@@ -2154,6 +2349,9 @@
       ],
       "published": "2025-10-14",
       "reference_count": 1,
+      "reference_tags": [
+        "Vendor Advisory"
+      ],
       "source_identifier": "PSIRT@rockwellautomation.com",
       "vuln_status": "Analyzed"
     }

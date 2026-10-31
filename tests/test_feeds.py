@@ -9,6 +9,7 @@ import pytest
 
 from feeds import fetch_all
 from feeds.cve_list import load_cve_list
+from feeds.fetch_all import stale_feeds
 from feeds.fetch_attack_ics import extract, load_attack_ics
 from feeds.fetch_epss import load_epss, parse_bulk_header
 from feeds.fetch_kev import load_kev, validate_kev
@@ -56,10 +57,22 @@ def test_exactly_one_cvss_10_decoy_mail_cve() -> None:
     assert len(mail) == 1
     assert nvd[mail[0].cve_id]["cvss"]["cvss_base"] == 10.0
     assert mail[0].cve_id not in load_kev()
-    ot_types = {"plc", "hmi", "scada_server", "historian", "rtu", "substation", "pump_station",
-                "treatment_plant", "traction_substation"}
-    ot_tens = [e.cve_id for e in CVES if e.intended_asset_type in ot_types
-               and nvd[e.cve_id]["cvss"]["cvss_base"] == 10.0]
+    ot_types = {
+        "plc",
+        "hmi",
+        "scada_server",
+        "historian",
+        "rtu",
+        "substation",
+        "pump_station",
+        "treatment_plant",
+        "traction_substation",
+    }
+    ot_tens = [
+        e.cve_id
+        for e in CVES
+        if e.intended_asset_type in ot_types and nvd[e.cve_id]["cvss"]["cvss_base"] == 10.0
+    ]
     assert not ot_tens
 
 
@@ -88,6 +101,7 @@ def test_cve_families_are_single_asset_type() -> None:
 
 # ---- parsers, on tiny inline payloads (no network) ----
 
+
 def _nvd_item(metrics: dict[str, list[dict[str, object]]]) -> dict[str, object]:
     return {
         "cve": {
@@ -96,29 +110,60 @@ def _nvd_item(metrics: dict[str, list[dict[str, object]]]) -> dict[str, object]:
             "descriptions": [{"lang": "en", "value": "demo"}],
             "metrics": metrics,
             "weaknesses": [{"description": [{"lang": "en", "value": "CWE-79"}]}],
-            "configurations": [{"nodes": [{"cpeMatch": [
-                {"vulnerable": True, "criteria": "cpe:2.3:a:acme:widget:1.0:*:*:*:*:*:*:*"}]}]}],
+            "configurations": [
+                {
+                    "nodes": [
+                        {
+                            "cpeMatch": [
+                                {
+                                    "vulnerable": True,
+                                    "criteria": "cpe:2.3:a:acme:widget:1.0:*:*:*:*:*:*:*",
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
             "references": [{"url": "u", "tags": ["Patch"]}],
         }
     }
 
 
 def _metric(source: str, kind: str, score: float) -> dict[str, object]:
-    return {"source": source, "type": kind,
-            "cvssData": {"version": "3.1", "baseScore": score, "vectorString": "CVSS:3.1/x"}}
+    return {
+        "source": source,
+        "type": kind,
+        "cvssData": {"version": "3.1", "baseScore": score, "vectorString": "CVSS:3.1/x"},
+    }
 
 
 def test_parse_record_prefers_nvd_primary() -> None:
-    rec = parse_record(_nvd_item({"cvssMetricV31": [
-        _metric("cna@example.com", "Secondary", 9.0), _metric("nvd@nist.gov", "Primary", 7.5)]}))
+    rec = parse_record(
+        _nvd_item(
+            {
+                "cvssMetricV31": [
+                    _metric("cna@example.com", "Secondary", 9.0),
+                    _metric("nvd@nist.gov", "Primary", 7.5),
+                ]
+            }
+        )
+    )
     assert rec["cvss"]["cvss_base"] == 7.5 and rec["cvss"]["cvss_source"] == "NVD"
     assert rec["cwes"] == ["CWE-79"] and rec["cpe_products"] == ["acme:widget"]
     assert rec["has_patch_ref"] is True and rec["published"] == "2020-01-02"
 
 
 def test_pick_cvss_falls_back_to_cna() -> None:
-    rows = [{"metric": "cvssMetricV31", "version": "3.1", "source": "cna@example.com",
-             "type": "Secondary", "base_score": 8.6, "vector": "v"}]
+    rows = [
+        {
+            "metric": "cvssMetricV31",
+            "version": "3.1",
+            "source": "cna@example.com",
+            "type": "Secondary",
+            "base_score": 8.6,
+            "vector": "v",
+        }
+    ]
     picked = pick_cvss(rows)
     assert picked is not None and picked["cvss_source"] == "CNA" and picked["cvss_base"] == 8.6
     assert pick_cvss([]) is None
@@ -135,13 +180,26 @@ def test_validate_kev_rejects_missing_fields() -> None:
 
 
 def test_attack_extract_skips_revoked() -> None:
-    bundle = {"objects": [
-        {"type": "x-mitre-collection", "x_mitre_version": "1.0"},
-        {"type": "attack-pattern", "name": "Live", "external_references": [
-            {"source_name": "mitre-attack", "external_id": "T0001", "url": "u"}]},
-        {"type": "attack-pattern", "name": "Old", "revoked": True, "external_references": [
-            {"source_name": "mitre-attack", "external_id": "T0002", "url": "u"}]},
-    ]}
+    bundle = {
+        "objects": [
+            {"type": "x-mitre-collection", "x_mitre_version": "1.0"},
+            {
+                "type": "attack-pattern",
+                "name": "Live",
+                "external_references": [
+                    {"source_name": "mitre-attack", "external_id": "T0001", "url": "u"}
+                ],
+            },
+            {
+                "type": "attack-pattern",
+                "name": "Old",
+                "revoked": True,
+                "external_references": [
+                    {"source_name": "mitre-attack", "external_id": "T0002", "url": "u"}
+                ],
+            },
+        ]
+    }
     out = extract(bundle)
     assert [t["technique_id"] for t in out["techniques"]] == ["T0001"]
     assert out["collection_version"] == "1.0"
@@ -151,3 +209,31 @@ def test_fetchers_refuse_without_network(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("CITYRISK_ALLOW_NET", raising=False)
     with pytest.raises(NetworkDisabled):
         get_bytes("https://example.com")
+
+
+def test_stale_feeds_detects_new_listed_cves() -> None:
+    have = {name: {} for name in fetch_all.REQUIRED}
+    listed = {e.cve_id for e in CVES}
+    assert stale_feeds(have, listed) == set()
+    assert stale_feeds(have, listed | {"CVE-2099-0001"}) == {"nvd", "epss"}
+    assert stale_feeds({"kev": {}}, listed) >= {"epss", "nvd", "attack_ics"}
+
+
+def test_pick_cvss_labels_cisa_sources() -> None:
+    rows = [
+        {
+            "metric": "cvssMetricV31",
+            "version": "3.1",
+            "source": "ics-cert@hq.dhs.gov",
+            "type": "Secondary",
+            "base_score": 8.1,
+            "vector": "v",
+        }
+    ]
+    picked = pick_cvss(rows)
+    assert picked is not None and picked["cvss_source"] == "CISA"
+
+
+def test_nvd_records_keep_reference_tags() -> None:
+    nvd = load_nvd()
+    assert all(isinstance(nvd[e.cve_id].get("reference_tags"), list) for e in CVES)
