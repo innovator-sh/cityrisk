@@ -125,57 +125,90 @@ def iter_nvd_records(nvd_dir: Path) -> Any:
     paths = sorted(p for p in nvd_dir.rglob("*.json") if p.is_file())
     if not paths:
         raise SystemExit(f"no NVD JSON files under {nvd_dir}")
+    total = 0
     for path in paths:
         payload = json.loads(path.read_text(encoding="utf-8"))
         items = payload.get("vulnerabilities") or payload.get("CVE_Items") or []
         for item in items:
-            record = item.get("cve", item)
-            parsed = _parse_nvd_record(record)
+            parsed = _parse_nvd_record(item)
             if parsed is not None:
+                total += 1
                 yield parsed
+    if total == 0:
+        raise SystemExit(
+            f"parsed 0 usable CVE records from {len(paths)} file(s) under {nvd_dir}. "
+            "Expected the NVD 2.0 layout (vulnerabilities[].cve) or 1.1 (CVE_Items[]); "
+            "check that the download completed and the files are not HTML error pages."
+        )
 
 
-def _parse_nvd_record(record: Any) -> dict[str, Any] | None:
-    """Pull the fields we need out of one NVD record, tolerating both layouts."""
-    cve_id = record.get("id") or record.get("CVE_data_meta", {}).get("ID")
-    published = record.get("published") or record.get("publishedDate")
+def _parse_nvd_record(item: Any) -> dict[str, Any] | None:
+    """Pull the fields we need out of one NVD item, tolerating both bulk layouts.
+
+    The two layouts put things at different levels, which is the whole reason
+    this function takes the *item* rather than the inner ``cve`` object:
+
+    * **2.0** — everything hangs off ``item["cve"]``: ``id``, ``published``,
+      ``metrics``, ``weaknesses``, ``references``, ``configurations``.
+    * **1.1** — ``item["cve"]`` holds only ``CVE_data_meta``, ``problemtype``
+      and ``references``; ``publishedDate``, ``impact`` and ``configurations``
+      sit on the **item**. Reading them off ``cve`` silently yields nothing.
+    """
+    if not isinstance(item, dict):
+        return None
+    cve = item.get("cve", item)
+    if not isinstance(cve, dict):
+        return None
+
+    cve_id = cve.get("id") or cve.get("CVE_data_meta", {}).get("ID")
+    # published: 2.0 on cve; 1.1 on the item.
+    published = cve.get("published") or item.get("publishedDate") or cve.get("publishedDate")
     if not cve_id or not published:
         return None
 
     vector, base_score = "", float("nan")
-    metrics = record.get("metrics") or {}
+    metrics = cve.get("metrics") or item.get("metrics") or {}
     for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
         entries = metrics.get(key) or []
         if entries:
             data = entries[0].get("cvssData", {})
             vector = str(data.get("vectorString", ""))
-            base_score = float(data.get("baseScore", float("nan")))
+            base_score = float(data.get("baseScore", float("nan")) or float("nan"))
             break
-    else:  # 1.1 layout
-        impact = record.get("impact", {}).get("baseMetricV3", {}).get("cvssV3", {})
-        if impact:
-            vector = str(impact.get("vectorString", ""))
-            base_score = float(impact.get("baseScore", float("nan")))
+    if not vector:  # 1.1: impact.baseMetricV3.cvssV3 (or V2), on the item
+        impact = item.get("impact") or cve.get("impact") or {}
+        for outer, inner in (("baseMetricV3", "cvssV3"), ("baseMetricV2", "cvssV2")):
+            data = impact.get(outer, {}).get(inner, {})
+            if data:
+                vector = str(data.get("vectorString", ""))
+                base_score = float(data.get("baseScore", float("nan")) or float("nan"))
+                break
 
+    # weaknesses (2.0) or problemtype.problemtype_data (1.1); both nest `description`.
+    weaknesses = cve.get("weaknesses")
+    if not weaknesses:
+        weaknesses = (cve.get("problemtype") or {}).get("problemtype_data", [])
     cwes = [
         str(desc.get("value", ""))
-        for weakness in (record.get("weaknesses") or record.get("problemtype", {}).get(
-            "problemtype_data", []))
-        for desc in (weakness.get("description") or weakness.get("description", []))
+        for weakness in (weaknesses or [])
+        for desc in (weakness.get("description") or [])
         if str(desc.get("value", "")).startswith("CWE-")
     ]
 
-    refs = [
-        str(ref.get("url", ""))
-        for ref in (record.get("references") or
-                    record.get("references", {}).get("reference_data", []) or [])
-    ]
+    # references: a list (2.0) or {"reference_data": [...]} (1.1).
+    raw_refs = cve.get("references") or item.get("references") or []
+    if isinstance(raw_refs, dict):
+        raw_refs = raw_refs.get("reference_data", [])
+    refs = [str(ref.get("url", "")) for ref in raw_refs if isinstance(ref, dict)]
 
+    # configurations: a list (2.0) or {"nodes": [...]} (1.1); on either level.
+    configurations = cve.get("configurations") or item.get("configurations") or []
     vendors = sorted({
-        str(cpe.get("criteria", cpe.get("cpe23Uri", ""))).split(":")[3]
-        for node in (record.get("configurations") or [])
+        parts[3]
+        for node in (configurations if isinstance(configurations, list) else [configurations])
         for cpe in _iter_cpes(node)
-        if len(str(cpe.get("criteria", cpe.get("cpe23Uri", ""))).split(":")) > 4
+        for parts in [str(cpe.get("criteria") or cpe.get("cpe23Uri") or "").split(":")]
+        if len(parts) > 4 and parts[3]
     })
 
     return {
@@ -190,11 +223,17 @@ def _parse_nvd_record(record: Any) -> dict[str, Any] | None:
 
 
 def _iter_cpes(node: Any) -> Any:
-    """Walk the nested NVD configuration nodes yielding CPE match dicts."""
+    """Walk the nested NVD configuration nodes yielding CPE match dicts.
+
+    ``cpeMatch`` is the 2.0 spelling, ``cpe_match`` the 1.1 one; nodes nest
+    arbitrarily deep under ``nodes`` and ``children`` in both.
+    """
     if isinstance(node, dict):
         yield from node.get("cpeMatch", []) or []
-        for child in node.get("nodes", []) or []:
-            yield from _iter_cpes(child)
+        yield from node.get("cpe_match", []) or []
+        for key in ("nodes", "children"):
+            for child in node.get(key, []) or []:
+                yield from _iter_cpes(child)
     elif isinstance(node, list):
         for child in node:
             yield from _iter_cpes(child)

@@ -95,8 +95,18 @@ class Report:
         print(f"SKIP  {check} — {detail}")
 
 
+def read_text(path: Path) -> str:
+    """Read a text file without ever raising on encoding.
+
+    A drop is produced on someone else's machine; a file written in cp1252
+    rather than UTF-8 is a finding to report, not a reason for the verifier to
+    die with a traceback before it has checked anything else.
+    """
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(read_text(path))
 
 
 def sha256_of(path: Path) -> str:
@@ -124,7 +134,7 @@ def check_readme_hashes(drop: Path, report: Report) -> None:
     if not readme.exists():
         report.fail("README sha256", "models/README.md is missing")
         return
-    text = readme.read_text(encoding="utf-8")
+    text = read_text(readme)
     pairs = re.findall(r"`([^`]+?)`[^`\n]*`([0-9a-f]{64})`", text)
     if not pairs:
         report.fail("README sha256", "no `path` + `sha256` pairs found in models/README.md")
@@ -377,7 +387,7 @@ def check_replay(drop: Path, report: Report) -> None:
 def read_cve_list(path: Path) -> list[str]:
     import yaml
 
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    payload = yaml.safe_load(read_text(path))
     if isinstance(payload, dict):
         for key in ("cves", "cve_list", "ids"):
             if key in payload:
@@ -431,7 +441,7 @@ def check_env_and_card(drop: Path, report: Report) -> None:
 
     card = drop / "models/MODEL_CARD.md"
     if card.exists():
-        text = card.read_text(encoding="utf-8")
+        text = read_text(card)
         if "Not for operational use." not in text:
             report.fail("MODEL_CARD", "the line 'Not for operational use.' is absent (§9.5)")
         else:
