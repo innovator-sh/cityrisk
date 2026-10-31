@@ -1731,6 +1731,11 @@
           "action": {
             "$ref": "#/components/schemas/ActionOut"
           },
+          "asset_id": {
+            "description": "the asset the step protects or patches",
+            "title": "Asset Id",
+            "type": "string"
+          },
           "city_risk_after": {
             "$ref": "#/components/schemas/Number"
           },
@@ -1743,6 +1748,10 @@
           },
           "cumulative_hours": {
             "$ref": "#/components/schemas/Number"
+          },
+          "cumulative_removed": {
+            "$ref": "#/components/schemas/Number",
+            "description": "city risk at plan start minus after this step"
           },
           "delta": {
             "$ref": "#/components/schemas/Number"
@@ -1758,10 +1767,12 @@
         "required": [
           "rank",
           "action",
+          "asset_id",
           "effort_hours",
           "delta",
           "city_risk_after",
           "cumulative_hours",
+          "cumulative_removed",
           "compensating_for"
         ],
         "title": "PlanStepOut",

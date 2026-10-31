@@ -448,10 +448,12 @@ class OTRefusalOut(_Out):
 class PlanStepOut(_Out):
     rank: int
     action: ActionOut
+    asset_id: str = Field(description="the asset the step protects or patches")
     effort_hours: Number
     delta: Number
     city_risk_after: Number
     cumulative_hours: Number
+    cumulative_removed: Number = Field(description="city risk at plan start minus after this step")
     compensating_for: list[str]
 
 

@@ -966,6 +966,10 @@ def test_plan_route_matches_the_engine(client: TestClient) -> None:
         s.city_risk_after for s in ref.ours
     ]
     assert j["budget_hours"]["value"] == 40 and j["before"]["value"] == ref.before
+    assert [s["cumulative_removed"]["value"] for s in j["ours"]] == [
+        s.cumulative_removed for s in ref.ours
+    ]  # D-515
+    assert [s["asset_id"] for s in j["ours"]] == [s.asset_id for s in ref.ours]
     assert j["ours_curve"][0]["hours"]["value"] == 0.0
     assert j["ours_curve"][-1]["city_risk"]["value"] < j["baseline_curve"][-1]["city_risk"]["value"]
     unpatchable = {a.asset_id for a in st.assets if not a.patchable or a.patch_window_days > 30}
