@@ -17,6 +17,9 @@ read from the environment.
 | ``CITYRISK_COOKIE_SECURE`` | ``0`` | ``1`` sets ``Secure`` on the session cookie (HTTPS deploys) |
 | ``CITYRISK_COOKIE_SAMESITE`` | ``lax`` | ``lax``, ``strict`` or ``none`` (``none`` needs Secure) |
 | ``CITYRISK_CACHE_DIR`` | ``<data dir>/cache`` | uncertainty cache files (P5; D-012) |
+| ``CITYRISK_REPLAY_DIR`` | ``<data dir>/replay`` | replay parquet (``make replay-data``) |
+| ``CITYRISK_TIMELINE_CAPACITY`` | ``2000`` | timeline points kept for ``GET /timeline`` |
+| ``CITYRISK_MAX_REPLAYS`` | ``4`` | replays running at once |
 
 Sessions, cached results and the rate limiter live in one process: run a single worker.
 """
@@ -42,6 +45,8 @@ DEFAULTS = {
     "CITYRISK_MAX_BODY_BYTES": "65536",
     "CITYRISK_COOKIE_SECURE": "0",
     "CITYRISK_COOKIE_SAMESITE": "lax",
+    "CITYRISK_TIMELINE_CAPACITY": "2000",
+    "CITYRISK_MAX_REPLAYS": "4",
 }
 SameSite = Literal["lax", "strict", "none"]
 
@@ -75,6 +80,9 @@ class Settings:
     cookie_secure: bool
     cookie_samesite: SameSite
     cache_dir: Path
+    replay_dir: Path
+    timeline_capacity: int
+    max_replays: int
 
     @classmethod
     def from_env(
@@ -105,6 +113,7 @@ class Settings:
             raise ValueError("CITYRISK_COOKIE_SAMESITE=none needs CITYRISK_COOKIE_SECURE=1")
         data = Path(data_dir) if data_dir is not None else Path(_env("CITYRISK_DATA_DIR"))
         cache_env = os.environ.get("CITYRISK_CACHE_DIR")
+        replay_env = os.environ.get("CITYRISK_REPLAY_DIR")
         return cls(
             profile=profile or _env("CITYRISK_PROFILE"),
             scenario=scenario or _env("CITYRISK_SCENARIO"),
@@ -118,4 +127,7 @@ class Settings:
             cookie_secure=secure_raw == "1",
             cookie_samesite=cast(SameSite, samesite),
             cache_dir=Path(cache_env) if cache_env else data / "cache",
+            replay_dir=Path(replay_env) if replay_env else data / "replay",
+            timeline_capacity=_positive_int("CITYRISK_TIMELINE_CAPACITY"),
+            max_replays=_positive_int("CITYRISK_MAX_REPLAYS"),
         )

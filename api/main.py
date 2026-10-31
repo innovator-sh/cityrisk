@@ -8,12 +8,14 @@ only read results. No network access happens at runtime (research.md §0.2).
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import sys
 import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -25,7 +27,7 @@ from fastapi.telemetry import TelemetryConfig
 from limits import parse as parse_limit
 from starlette.middleware.gzip import GZipMiddleware
 
-from api.deps import ResultStore, SessionStore
+from api.deps import ENGINE_LOCK, ResultStore, SessionStore
 from api.dynamics import DynamicsStore
 from api.middleware import (
     BodyLimitMiddleware,
@@ -33,6 +35,7 @@ from api.middleware import (
     ProvenanceMiddleware,
     RateLimitMiddleware,
 )
+from api.replay import ReplayManager, load_lr_table
 from api.routers import (
     actions,
     assets,
@@ -44,12 +47,15 @@ from api.routers import (
     model_card,
     paths,
     plan,
+    replay,
     scenario,
+    timeline,
     uncertainty,
     whatif,
 )
 from api.settings import Settings
 from cityrisk.config import Assumptions, load_assumptions, load_profile
+from engine.timeline import ThreatTimeline
 
 log = logging.getLogger("cityrisk.api")
 
@@ -67,6 +73,8 @@ ROUTERS = (
     model_card,
     uncertainty,
     plan,
+    timeline,
+    replay,
 )
 RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
 GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x
@@ -117,6 +125,15 @@ async def _validation_error(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": _finite(jsonable_encoder(exc.errors()))}, status_code=422)
 
 
+def replay_targets(city_dir: Path) -> dict[str, str]:
+    """Asset each replay source maps to (``narrative.json`` ``replay_targets``, P1)."""
+    path = city_dir / "narrative.json"
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {str(k): str(v) for k, v in data.get("replay_targets", {}).items()}
+
+
 def _assumptions_for(profile: str) -> Assumptions:
     try:
         load_profile(profile)
@@ -150,6 +167,21 @@ def create_app(
         stage_ms = store.load_all()
         dynamics = DynamicsStore(store, settings.cache_dir, settings.result_cache)
         stage_ms[settings.scenario].update(dynamics.warm())  # P5: default plan, cached bands
+        t = time.perf_counter()
+        lr_table = load_lr_table()  # None with models/UNAVAILABLE: synthetic replay only
+        served = store.base[settings.scenario].state
+        with ENGINE_LOCK:
+            timeline = ThreatTimeline(served, lr_table, settings.timeline_capacity)
+        app.state.replays = ReplayManager(
+            timeline,
+            settings.replay_dir,
+            replay_targets(settings.data_dir / settings.scenario),
+            lr_table,
+            served.seed,
+            settings.max_replays,
+            settings.timeline_capacity,
+        )
+        stage_ms[settings.scenario]["timeline_ms"] = 1000 * (time.perf_counter() - t)
         app.state.store = store
         app.state.dynamics = dynamics
         app.state.sessions = SessionStore(settings.session_cap)
@@ -169,6 +201,7 @@ def create_app(
             app.state.startup_ms,
         )
         yield
+        await app.state.replays.shutdown()
 
     app = FastAPI(
         title="CityRisk API",

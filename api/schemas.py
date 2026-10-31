@@ -487,6 +487,85 @@ class PlanOut(_Out):
     assumptions_overridden: list[str]
 
 
+# ---- /timeline, /replay (P5-1, P5-2) ----------------------------------------------------------
+
+ThreatLevelOut = Literal["baseline", "elevated", "high"]
+MAX_REPLAY_SPEED = 1000  # x real time; a HAI test file still takes over a second per 1,000 rows
+
+
+class TimelinePointOut(_Out):
+    ts: str
+    asset_id: str
+    score: Number
+    lr: Number
+    p_before: Number
+    p_after: Number
+    city_risk: Number
+    threat_level: ThreatLevelOut
+    attack: bool = Field(description="the dataset labels this row as an attack")
+    source: str
+
+
+class KevMarkerOut(_Out):
+    cve_id: str
+    asset_id: str
+    date_added: str
+
+
+class ReplayStatusOut(_Out):
+    replay_id: str
+    source: str
+    file: str
+    asset_id: str
+    count: int = Field(description="points produced so far")
+    done: bool
+    stopped: bool
+    error: str | None
+
+
+class TimelineOut(_Out):
+    points: list[TimelinePointOut]
+    kev_markers: list[KevMarkerOut]
+    threat_level: ThreatLevelOut
+    city_risk: Number
+    baseline: Number
+    replays: list[ReplayStatusOut]
+
+
+class ReplayStartIn(_Out):
+    source: Literal["hai", "msu", "synthetic"]
+    file: str | None = Field(
+        None, max_length=64, pattern=r"^[A-Za-z0-9_.-]*$", description="default: first available"
+    )
+    speed: StrictFloat | StrictInt = Field(
+        50, ge=1, le=MAX_REPLAY_SPEED, allow_inf_nan=False, description="x real time (D-523)"
+    )
+
+
+class ReplayStartOut(_Out):
+    replay_id: str
+    source: str = Field(description="the source actually played (synthetic when it stood in)")
+    file: str
+    asset_id: str
+    fallback: str | None = Field(description="why the synthetic stream replaced the request")
+
+
+class ReplayStopIn(_Out):
+    replay_id: str = Field(min_length=1, max_length=64)
+
+
+class ReplayStopOut(_Out):
+    replay_id: str
+    stopped: bool
+
+
+class ReplaySourcesOut(_Out):
+    hai: list[str]
+    msu: list[str]
+    synthetic: list[str]
+    targets: dict[str, str] = Field(description="asset each source's telemetry maps to")
+
+
 # ---- /assumptions ------------------------------------------------------------------------------
 
 

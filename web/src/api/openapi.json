@@ -1354,6 +1354,30 @@
         "title": "HoursLost",
         "type": "object"
       },
+      "KevMarkerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "date_added": {
+            "title": "Date Added",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "asset_id",
+          "date_added"
+        ],
+        "title": "KevMarkerOut",
+        "type": "object"
+      },
       "ModelCardOut": {
         "additionalProperties": false,
         "properties": {
@@ -1878,6 +1902,231 @@
         "title": "RefusalOut",
         "type": "object"
       },
+      "ReplaySourcesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "hai": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hai",
+            "type": "array"
+          },
+          "msu": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Msu",
+            "type": "array"
+          },
+          "synthetic": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Synthetic",
+            "type": "array"
+          },
+          "targets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "asset each source's telemetry maps to",
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "hai",
+          "msu",
+          "synthetic",
+          "targets"
+        ],
+        "title": "ReplaySourcesOut",
+        "type": "object"
+      },
+      "ReplayStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "default: first available",
+            "title": "File"
+          },
+          "source": {
+            "enum": [
+              "hai",
+              "msu",
+              "synthetic"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "default": 50,
+            "description": "x real time (D-523)",
+            "ge": 1,
+            "le": 1000,
+            "title": "Speed"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "ReplayStartIn",
+        "type": "object"
+      },
+      "ReplayStartOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "why the synthetic stream replaced the request",
+            "title": "Fallback"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "the source actually played (synthetic when it stood in)",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replay_id",
+          "source",
+          "file",
+          "asset_id",
+          "fallback"
+        ],
+        "title": "ReplayStartOut",
+        "type": "object"
+      },
+      "ReplayStatusOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "count": {
+            "description": "points produced so far",
+            "title": "Count",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "replay_id",
+          "source",
+          "file",
+          "asset_id",
+          "count",
+          "done",
+          "stopped",
+          "error"
+        ],
+        "title": "ReplayStatusOut",
+        "type": "object"
+      },
+      "ReplayStopIn": {
+        "additionalProperties": false,
+        "properties": {
+          "replay_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Replay Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replay_id"
+        ],
+        "title": "ReplayStopIn",
+        "type": "object"
+      },
+      "ReplayStopOut": {
+        "additionalProperties": false,
+        "properties": {
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "replay_id",
+          "stopped"
+        ],
+        "title": "ReplayStopOut",
+        "type": "object"
+      },
       "SectorCount": {
         "additionalProperties": false,
         "properties": {
@@ -1944,6 +2193,117 @@
           "url"
         ],
         "title": "TechniqueOut",
+        "type": "object"
+      },
+      "TimelineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "kev_markers": {
+            "items": {
+              "$ref": "#/components/schemas/KevMarkerOut"
+            },
+            "title": "Kev Markers",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TimelinePointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "replays": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayStatusOut"
+            },
+            "title": "Replays",
+            "type": "array"
+          },
+          "threat_level": {
+            "enum": [
+              "baseline",
+              "elevated",
+              "high"
+            ],
+            "title": "Threat Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "kev_markers",
+          "threat_level",
+          "city_risk",
+          "baseline",
+          "replays"
+        ],
+        "title": "TimelineOut",
+        "type": "object"
+      },
+      "TimelinePointOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "attack": {
+            "description": "the dataset labels this row as an attack",
+            "title": "Attack",
+            "type": "boolean"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "lr": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "threat_level": {
+            "enum": [
+              "baseline",
+              "elevated",
+              "high"
+            ],
+            "title": "Threat Level",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "asset_id",
+          "score",
+          "lr",
+          "p_before",
+          "p_after",
+          "city_risk",
+          "threat_level",
+          "attack",
+          "source"
+        ],
+        "title": "TimelinePointOut",
         "type": "object"
       },
       "TopDriver": {
@@ -3074,6 +3434,150 @@
         ]
       }
     },
+    "/api/replay/sources": {
+      "get": {
+        "operationId": "replay_sources_api_replay_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaySourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Replay Sources",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/start": {
+      "post": {
+        "operationId": "replay_start_api_replay_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Start",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/stop": {
+      "post": {
+        "operationId": "replay_stop_api_replay_stop_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayStopIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStopOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Stop",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/stream": {
+      "get": {
+        "description": "``text/event-stream``: one ``TimelinePoint`` per message, then ``event: end``.",
+        "operationId": "replay_stream_api_replay_stream_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "replay_id",
+            "required": true,
+            "schema": {
+              "title": "Replay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Stream",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
     "/api/scenario/{name}": {
       "get": {
         "operationId": "scenario_api_scenario__name__get",
@@ -3113,6 +3617,56 @@
         "summary": "Scenario",
         "tags": [
           "scenario"
+        ]
+      }
+    },
+    "/api/timeline": {
+      "get": {
+        "description": "All buffered points, or only those recorded after the point whose ``ts`` is ``since_ts``.\n\nAsync: it runs on the event loop with replay start/stop, so the run list never changes\nunder it; the point buffer is copied in one step (D-522).",
+        "operationId": "get_timeline_api_timeline_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since_ts",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since Ts"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Timeline",
+        "tags": [
+          "timeline"
         ]
       }
     },

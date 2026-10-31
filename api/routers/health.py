@@ -25,7 +25,9 @@ def app_version() -> str:
 
 def models_loaded() -> list[str]:
     """Models in models/metrics.json whose gate passed (none before the ML drop)."""
-    if not METRICS.exists():
+    from api.replay import UNAVAILABLE
+
+    if not METRICS.exists() or UNAVAILABLE.exists():
         return []
     data = json.loads(METRICS.read_text(encoding="utf-8"))
     return sorted(k for k, v in data.items() if isinstance(v, dict) and v.get("gate_passed"))
