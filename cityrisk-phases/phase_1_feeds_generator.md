@@ -2,7 +2,7 @@
 
 **Goal:** real, cached threat-intel for ~40 real CVEs, and a deterministic 90-asset synthetic Mumbai that validates against the P0 schemas and contains the two seeded narratives the demo depends on.
 
-**Owner:** B (M helps with the CVE list). **Budget:** 3 hours. **Spec:** §6.6, §7, §12.1, errata E8, E14, E15.
+**Owner:** B (the CVE list is ours; the external ML collaborator only consumes it, D-001). **Budget:** 3 hours. **Spec:** §6.6, §7, §12.1, errata E8, E14, E15.
 
 ## Prerequisites
 - `docs/PHASE_STATUS.md` shows P0 DONE. `schemas/` and `config/` exist and `make test` is green.
@@ -30,14 +30,14 @@
 `feeds/fetch_attack_ics.py`: download MITRE `attack-stix-data` `ics-attack` bundle; extract `{technique_id, name, url}` → `data/feeds/attack_ics.json`. P2 asserts every tag it uses exists here (§10.3).
 
 ### P1-A6 CVE list (`feeds/cve_list.yaml`)
-About 40 real CVEs across the vendor families in §6.6 (Siemens, Rockwell, Schneider, Unitronics, Fortinet, Palo Alto, Ivanti, Citrix). Each entry: `cve_id, intended_asset_type, note`. **Must include `CVE-2023-6448`** (Unitronics, default admin password; CVSS 9.8; KEV 2023-12-11; ICSA-23-348-15) and **one CVSS 10.0 CVE for the decoy mail server with no OT path**. Choose IDs by looking them up in the fetched KEV/NVD data, not from memory; `tests/test_feeds.py` asserts every listed CVE exists in `kev.json` or `nvd.json`.
+About 40 real CVEs across the vendor families in §6.6 (Siemens, Rockwell, Schneider, Unitronics, Fortinet, Palo Alto, Ivanti, Citrix). Each entry: `cve_id, intended_asset_type, note`. **Must include `CVE-2023-6448`** (Unitronics, default admin password; CVSS 9.8; KEV 2023-12-11; ICSA-23-348-15) and **one CVSS 10.0 CVE for the decoy mail server with no OT path**. Choose IDs by looking them up in the fetched KEV/NVD data, not from memory; `tests/test_feeds.py` asserts every listed CVE exists in `kev.json` or `nvd.json`. When the list is final, send `feeds/cve_list.yaml` to the ML collaborator; they return `models/cve_model_predictions.json` for exactly these IDs (P3 delivery contract).
 
 `feeds/fetch_all.py` runs A2–A5 and writes the manifest. `make feeds` calls it.
 
 ## Part B — Generator (`generator/`)
 
 ### P1-B1 Sector builders (`generator/sectors.py`)
-One function per sector returning assets with the §6.6 `demo` counts (power 20, water 16, telecom 10, health 12, transport 12, iccc_iot 14, it_support 6 = 90). Each builder is seeded from the profile's `rng`. Asset types per sector:
+One function per sector returning assets with the §6.6 `demo` counts (power 20, water 16, telecom 10, health 12, transport 12, iccc_iot 14, it_support 6 = 90). Counts for every profile are read from `profiles.yaml` `sector_counts`, never computed in code (D-005). Each builder is seeded from the profile's `rng`. Asset types per sector:
 - power: scada_server, hmi, rtu, substation (×≥8), vendor vpn_gateway, jump_host, historian
 - water: scada_server, hmi, plc (Unitronics, S7), pump_station (×≥4), treatment_plant
 - telecom: core_exchange, tower_cluster (each with battery `tolerance_hours` 4–8)
@@ -70,7 +70,9 @@ For each asset, pick CVEs from `cve_list.yaml` matching `intended_asset_type`; f
 Fill the three scenario overrides: `vendor_compromise` (vpn_gateway exposure → internet, shared creds on), `iot_botnet` (snmp_misconfig + remote_access_unrestricted on all cctv/traffic nodes), `insider_sldc` (jump_host → power scada edge becomes flat, mfa false). `build_city.py --scenario <name>` applies them after base generation.
 
 ### P1-B8 `generator/build_city.py`
-`--profile demo|city|state --scenario <name> --out data/city/`. Writes `assets.json, dependencies.csv, network_edges.csv, vulnerabilities.csv, vendors.csv, narrative.json, build_meta.json` (seed, profile, scenario, schema version, git sha). Validates every record against `schemas/` and aborts on the first violation. Each asset's `provenance` map marks every field `SYNTHETIC` except CVE-derived fields (`FEED`).
+`--profile demo|city|state --scenario <name> --out data/city/<scenario>/` (default scenario `baseline` = no overrides, D-012). Writes `assets.json, dependencies.csv, network_edges.csv, vulnerabilities.csv, vendors.csv, narrative.json, build_meta.json` (seed, profile, scenario, schema version, `git rev-parse HEAD` plus a `dirty` flag). Validates every record against `schemas/` and aborts on the first violation. Each asset's `provenance` map marks every field `SYNTHETIC` except CVE-derived fields (`FEED`).
+
+Byte-identical output rules (D-013): no timestamps or wall-clock values in any generated file, including `build_meta.json`; JSON written with `sort_keys=True`, `indent=2`, a trailing newline and LF endings; floats rounded to a fixed number of decimals before writing; CSV rows sorted by their key columns. Dict and set iteration order must never decide output order.
 
 ## Tests (`tests/test_feeds.py`, `tests/test_generator.py`)
 - Every CVE in `cve_list.yaml` exists in cache; `CVE-2023-6448` present with `in_kev=true`.
@@ -79,12 +81,12 @@ Fill the three scenario overrides: `vendor_compromise` (vpn_gateway exposure →
 - Both narrative paths exist as network-edge paths and dependency chains.
 - The decoy mail server has `cvss_base == 10.0` and no path into any `ot_*` zone.
 - Two runs with the same seed produce byte-identical outputs (`sha256` of each file).
-- `city` profile generates 600 assets in < 10 s (no narrative assertion required there).
+- `city` profile generates 600 assets with the `profiles.yaml` sector counts in < 10 s (no narrative assertion required there).
 
 ## Acceptance
 - `CITYRISK_ALLOW_NET=1 make feeds` populates `data/feeds/` and the manifest; a second run with net disabled succeeds from cache.
-- `make seed` (offline) produces `data/city/` in < 3 s for `demo`; `make test` green.
+- `make seed` (offline) produces `data/city/baseline/` in < 3 s for `demo`; `make seed SCENARIO=<name>` produces each of the three scenario directories; `make test` green.
 - `git diff --stat` after two consecutive `make seed` runs is empty.
 
 ## Handoff → P2
-Record in `docs/PHASE_STATUS.md`: the narrative asset IDs, the decoy's `asset_id`, the KEV CVE on the vendor VPN, and the exact number of network edges and dependency edges in `demo` (P2 uses them for the runtime budget §10.10).
+Record in `docs/PHASE_STATUS.md`: the narrative asset IDs, the decoy's `asset_id`, the KEV CVE on the vendor VPN, the exact number of network edges and dependency edges in `demo` (P2 uses them for the runtime budget §10.10), and the date `feeds/cve_list.yaml` was sent to the ML collaborator. Update `defects.md`.

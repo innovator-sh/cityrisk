@@ -1,0 +1,154 @@
+# defects.md — CityRisk discrepancy log
+
+One entry for every discrepancy between a phase guide, `research.md`, and reality (data, libraries, arithmetic). Log it **before** working around it. This file is updated at the end of every phase as part of the handoff (master plan §5); the handoff block lists the IDs opened and verified.
+
+## How to use
+
+- **New finding:** add a row to the index and a short entry under the current phase's log, using the next free ID. State where it is (file + §), what breaks, the resolution, and the test that will prove it.
+- **Status:** `OPEN` = needs a decision or work · `RESOLVED` = guide or spec fixed, not yet proven · `VERIFIED` = the named test passed (add the commit sha) · `WONTFIX` = accepted with a reason (user-visible ones also go into `docs/LIMITATIONS.md`).
+- **Severity:** `blocks-demo` · `breaks-test` (a phase's acceptance would fail as written) · `build` (setup, tooling, integration) · `minor`.
+- **Dev? = yes:** the resolution deviates from `research.md`. `research.md` is never edited silently; every deviation is listed here and in the phase handoff block.
+- **At phase end:** flip each proven item to `VERIFIED <sha>`, and log anything new under that phase's section at the bottom.
+
+## Index
+
+| ID | Phase | Severity | Title | Status | Dev? | Proven by |
+|---|---|---|---|---|---|---|
+| D-001 | all | build | ML moved to an external collaborator; integration contract | RESOLVED | no | `make ml-verify` PASS on the first drop |
+| D-002 | P0 | breaks-test | Population-type fields must be `number`, not `integer` | RESOLVED | no | `test_schema_valid`; mini_city loads |
+| D-003 | P0 | build | `asset_id` pattern too narrow for the `state` profile | RESOLVED | yes (§6.1) | `test_schema_valid`; `state` generation |
+| D-004 | P0, P7 | build | `controls.json` shape cannot hold non-action rows | RESOLVED | no | `test_config_loads`, `test_incident_draft_fields_from_config` |
+| D-005 | P0, P1 | build | `city`/`state` profiles had no sector counts | RESOLVED | no | `test_config_loads`; P1 city test |
+| D-006 | P0, P5 | minor | Constants introduced by later phases | RESOLVED | yes (adds keys to §11) | `test_config_loads` |
+| D-007 | P0, P3 | build | `.gitignore` would ignore contract JSON files | RESOLVED | no | `git check-ignore` shows the 5 files tracked |
+| D-008 | P0, P6 | build | `create-vite@latest` scaffolds React 19; pins say React 18 | RESOLVED | no | `npm ls react vite` |
+| D-009 | P0 | minor | Spec says Node 20; dev machine runs Node 24 | RESOLVED | no | CI green on Node 20 |
+| D-010 | P0, P2 | build | `mypy --strict` fails on untyped scipy/networkx | RESOLVED | no | `make lint` |
+| D-011 | P0 | build | setuptools rejects a flat layout with many top-level packages | RESOLVED | no | `make setup` |
+| D-012 | P0, P1, P4, P5, P8 | build | Scenario/cache directory layout inconsistent across phases | RESOLVED | no | P1 acceptance; `/scenario` smoke |
+| D-013 | P1 | breaks-test | Byte-identical outputs need explicit serialisation rules | RESOLVED | no | same-seed sha256 test |
+| D-014 | P3 | minor | MSU LR table calibrated on the rows that are replayed | RESOLVED | no | `ml-verify` calib ∩ replay = ∅ |
+| D-015 | P2 | breaks-test | Fixture needs entry weight 0 for non-entry nodes | RESOLVED | no | `test_fixture.py` P(B) = 0.432 |
+| D-016 | P2 | breaks-test | Cascade tolerance must be `>=`, not `>` | RESOLVED | yes (§10.5 wording) | `test_fixture.py` Impact({B}) = 200 |
+| D-017 | P2 | breaks-test | E1 and two-parent checks impossible through the schema path | RESOLVED | no | `test_propagation.py` |
+| D-018 | P2 | breaks-test | String in numpy seed list crashes | RESOLVED | no | `test_same_seed_identical` |
+| D-019 | P2, P5 | breaks-test | Common random numbers break if actions change array shapes | RESOLVED | no | `test_control_never_raises_risk` |
+| D-020 | P2 | build | P2's MODEL-branch test depended on the ML drop | RESOLVED | no | likelihood MODEL-branch unit test |
+| D-021 | P2, P3 | minor | MODEL badge source: model card vs `metrics.json` | RESOLVED | no | `test_provenance.py` |
+| D-022 | P3, P5 | breaks-test | LR table bins, edges and score orientation underspecified | RESOLVED | no | `test_lr_table.py` rebuild; `ml-verify` |
+| D-023 | P3 | minor | MSU has no gate; smoothing could read the future | OPEN | yes (adds a gate) | collaborator confirms; `ml-verify` |
+| D-024 | P3 | build | ML split tests needed datasets that are never committed | RESOLVED | no | `test_ml_splits.py` in CI |
+| D-025 | P3, P5, P8 | build | joblib/sklearn version skew between environments | RESOLVED | no | API starts without scikit-learn |
+| D-026 | P4 | breaks-test | `httpx.AsyncClient(app=)` removed; lifespan not run | RESOLVED | no | `make smoke` |
+| D-027 | P4 | breaks-test | 60 req/min rate limit throttles the smoke suite | RESOLVED | no | `make smoke`, `test_rate_limit` |
+| D-028 | P4 | breaks-test | Badge walker would fail on run metadata (`seed`, `startup_ms`) | RESOLVED | no | `test_every_number_has_badge` |
+| D-029 | P5 | breaks-test | `engine/timeline.py` importing `ml/` breaks the architecture rule | RESOLVED | no | `test_architecture.py` |
+| D-030 | P7 | minor | Explainer location: research.md `engine/` vs guide `llm/` | RESOLVED | no (reconciled) | `test_architecture.py` |
+| D-031 | P7 | breaks-test | Validator would strip sentences containing CVE/ATT&CK IDs | RESOLVED | no | validator unit tests |
+| D-032 | P8 | build | Docker-based test inside `make test` | RESOLVED | no | CI green without Docker |
+| D-033 | P5, P8 | minor | Licence of dataset-derived replay series (repo, Render) | OPEN | no | decision recorded before P8-3 |
+| D-034 | P8 | build | API image < 400 MB at risk with pandas + scipy + pyarrow | OPEN | no | measured size in P8 handoff |
+| D-035 | all | blocks-demo | Organiser questions (§21) unanswered | OPEN | no | answers recorded here |
+| D-036 | P3 | minor | NVD bulk-feed source for CVE training data unverified | OPEN | no | collaborator names the source |
+
+---
+
+## Pre-P0 review (2026-10-31)
+
+Found by checking every phase guide against the `research.md` §16 arithmetic, the other guides, and current library behaviour.
+
+**D-001 — ML moved to an external collaborator.** *Where:* master plan §2, P1 owner line, P3, P5. *Problem:* the plan assumed an in-team ML owner. With an external collaborator there was no interface definition, and P5 loaded his joblib models directly. *Resolution:* P3 is now his work order plus a **Delivery contract** (zip layout, JSON schemas, score convention, replay files) and our **P3-INT** (contract stub `tests/fixtures/ml_stub/`, `make ml-verify`, swap-in). We own `feeds/cve_list.yaml` and send it to him with the assumptions file. *Proof:* `make ml-verify` PASS on the first real drop.
+
+**D-002 — population fields must be `number`.** *Where:* P0-3. *Problem:* the §16 fixture sets `population_served = 20/24` (loss 20 PHE over 24 h); an `integer` schema rejects it. *Resolution:* `population_served`, `icu_beds`, `txn_per_hr` are `number ≥ 0`. *Proof:* `test_schema_valid`; the mini_city fixture validates.
+
+**D-003 — `asset_id` pattern.** *Where:* P0-3, research.md §6.1 vs §4.2. *Problem:* `^[A-Z]{2,4}-\d{3}$` caps a prefix at 999, but the `state` profile has 1,111 power assets. *Resolution:* `^[A-Z]{2,4}-\d{3,4}$`; `demo` IDs remain 3 digits. Deviates from §6.1. *Proof:* `test_schema_valid`; a `state` build validates.
+
+**D-004 — `controls.json` shape.** *Where:* P0-4, P7-5/6, research.md §12.2. *Problem:* P0 defined `{action_id: [refs]}`, but §12.2 also has asset-inventory, incident-draft and vendor rows, and P7 reads the incident fields and the 6 h window from this file. *Resolution:* `{actions: {...}, topics: {asset_inventory, vendor, incident_draft: {refs, reporting_window_hours, sabotage_window_hours, fields}}}`; the ref whitelist covers both sections. *Proof:* `test_config_loads`, `test_incident_draft_fields_from_config`.
+
+**D-005 — profile sector counts.** *Where:* P0-4, P1-B1. *Problem:* only `demo` listed counts, so the generator would have had to invent a scaling rule in code. *Resolution:* explicit counts by largest-remainder scaling (`city` 600, `state` 5,000, `finance` 0), and `config.py` validates that they sum to `assets`. *Proof:* `test_config_loads`; the P1 city test.
+
+**D-006 — later-phase constants.** *Where:* P5-2 (threat ratios 1.1/1.3, 5-tick LR window), P5-4 (candidate cap 200). *Problem:* these would be literals in code or late edits to frozen config. *Resolution:* declared in P0 `assumptions.yaml` as `threat_level_ratios`, `lr_window_ticks`, `planner.candidate_cap`, each with an `ASSUMPTION` badge. Adds keys to §11; no §11 value changes. *Proof:* `test_config_loads`.
+
+**D-007 — `.gitignore` whitelist.** *Where:* P0-1 vs P3/P5. *Problem:* "`models/*.json` except `lr_table.json`" would ignore `metrics.json` and `cve_model_predictions.json`, which P3 and P5 require to be committed. *Resolution:* whitelist `lr_table`, `metrics`, `cve_model_predictions`, `splits`, `ENV`; also ignore `data/city/replay/*.parquet` and `ml/out/`. *Proof:* `git check-ignore -v` shows the five files tracked.
+
+**D-008 — frontend scaffold pins.** *Where:* P0-5 vs P6 stack. *Problem:* `create-vite@latest` scaffolds React 19, but P6 pins React 18 / Vite 5 and react-leaflet 4 needs React 18. *Resolution:* `npm create vite@5`, then explicit `react@^18.3.1`, `vite@^5.4` pins, plus an acceptance check. *Proof:* `npm ls react vite`.
+
+**D-009 — Node version.** *Where:* P0 prerequisites. *Problem:* spec says Node 20; this machine has Node 24. *Resolution:* Node ≥ 20 locally; CI (`setup-node`) and Docker pin 20; `engines` field set. *Proof:* CI green on Node 20.
+
+**D-010 — mypy stubs.** *Where:* P0-1, P2 acceptance. *Problem:* `mypy --strict engine` fails on untyped scipy/networkx imports. *Resolution:* dev deps `types-networkx`, `scipy-stubs`, `types-PyYAML`; a per-module `ignore_missing_imports` override is the fallback. *Proof:* `make lint`.
+
+**D-011 — setuptools flat layout.** *Where:* P0-1. *Problem:* `pip install -e .` aborts with "Multiple top-level packages discovered in a flat-layout". *Resolution:* explicit `[tool.setuptools.packages.find] include = [...]`. *Proof:* `make setup`.
+
+**D-012 — directory layout.** *Where:* P1-B8, P4-4, P5-3, P8-1. *Problem:* P1 wrote to `data/city/`, P4 expected a directory per scenario, P5 cached to `data/city/cache/uncertainty.json`, and P8 used `data/city/<scenario>/`. *Resolution:* generator output `data/city/<scenario>/` (`baseline` default), caches `data/city/cache/<scenario>/`, replay `data/city/replay/`; `make seed SCENARIO=…`. *Proof:* P1 acceptance; `/api/scenario` smoke test.
+
+**D-013 — byte-identical outputs.** *Where:* P1-B8. *Problem:* a timestamp in `build_meta.json`, dict/set ordering, or float repr would break the same-seed sha256 test. *Resolution:* no timestamps; `sort_keys`; fixed float rounding; sorted CSV rows; LF; git sha plus a `dirty` flag. *Proof:* same-seed sha256 test.
+
+**D-014 — MSU calibration overlaps replay.** *Where:* P3-2 step 6, P5-1. *Problem:* the held-out MSU rows were both the LR calibration set and the replayed files, so the demo replay would run on an LR fitted to those same rows. *Resolution:* LR from out-of-fold scores on the 12 train files; replay uses the 3 held-out files (HAI already separates test1–3 from test4–5). *Proof:* `ml-verify` checks that calibration files and replay files are disjoint.
+
+**D-015 — fixture entry weights.** *Where:* P2-1, research.md §16.1. *Problem:* P(B) = 0.432 and P(X) = 0.381 imply entry weight 0 for B, C, H and X. With the default `ot` weight of 0.15, P(B) = 0.6 × [1 − 0.85 × 0.28] = 0.457. The guide only overrode A. *Resolution:* fixture assumptions `entry_weight: {internet: 1.0, vendor: 1.0, corp_it: 0.0, ot: 0.0}`; B, C, H are `ot`. *Proof:* `test_fixture.py` P(B) row.
+
+**D-016 — cascade tolerance comparison.** *Where:* P2-5, research.md §10.5 and §6.2 ("longer than") vs §16.1. *Problem:* Impact({B}) = 200 with tolerance 0 needs C and H down from t = 0. Strict `>` gives C 23.75 h and H 23.5 h, so the total misses 200. *Resolution:* `lost_duration >= tolerance_hours`, with consumers resolved in the same step by the fixed point. The §16 oracle decides the reading of §10.5's wording. *Proof:* `test_fixture.py` Impact({B}); `test_backup_tolerance` unaffected (8 h vs 6 h peaks at 5.75 h).
+
+**D-017 — E1 and two-parent tests.** *Where:* P2-1. *Problem:* E1 needs parent P·f = 1, but schema edges have f ≤ 0.8. The two-parent node X needs an M→X edge, which would give M an OT path inside mini_city. *Resolution:* both are array-level `CityState` tests in `tests/test_propagation.py`. *Proof:* `test_propagation.py`.
+
+**D-018 — RNG seeding crash.** *Where:* P2-4. *Problem:* `np.random.default_rng([seed, "attack_mc"])` raises `ValueError: unrecognized seed string` (checked on numpy 1.26.4). *Resolution:* `engine/rng.py` `stream(seed, name) = default_rng([seed, zlib.crc32(name.encode())])`; never `hash()`, which is salted per process. *Proof:* `test_same_seed_identical`; no `hash(` in `engine/`.
+
+**D-019 — common-random-number invariants.** *Where:* P2-4/7/8/10, P5. *Problem:* "same seed" is not enough. If an action deletes an edge, the `[T,E]` draw shifts, so every later edge sees different uniforms, Δ becomes noise, and "a control never raises risk" can fail at random. *Resolution:* three named streams (entry, exploit, edge) with fixed shapes; actions change values only; a removed edge gets `f = 0`. *Proof:* `test_control_never_raises_risk`; `test_remove_it_ot_edges`.
+
+**D-020 — P2 independent of the ML drop.** *Where:* P3 interlink ("commit predictions first so P2 can test the MODEL branch"). *Problem:* that put an external dependency on the critical path. *Resolution:* `tests/fixtures/cve_model_predictions.sample.json`. *Proof:* the likelihood MODEL-branch unit test.
+
+**D-021 — MODEL badge source.** *Where:* P2-9 vs P3-5. *Problem:* P2 parsed `MODEL_CARD.md`; P3 defined `metrics.json`. *Resolution:* `metrics.json` only; `gate_passed: false` means no `MODEL` badge. *Proof:* `test_provenance.py`.
+
+**D-022 — LR table specification.** *Where:* P3-4, P5-2, research.md §9.4. *Problem:* "10 quantile bin edges" is ambiguous (9 or 11 values?). The bin-boundary rule, the IsolationForest score orientation and MSU's positive class were also unstated, so the collaborator's build and our lookup could disagree silently. *Resolution:* 9 interior quantiles of normal calibration scores; `searchsorted(side="right")` on both sides; score = `-score_samples`; MSU Attack vs Natural + NoEvent; a model that fails its gate is omitted. *Proof:* `test_lr_table.py` rebuild to 1e-9; `ml-verify`.
+
+**D-023 — MSU gate and causal smoothing (OPEN: confirm with the ML collaborator).** *Where:* P3-2, research.md §9.3. *Problem:* §9 defines no MSU gate, so there is no rule for when its `MODEL` badge may show. A centred rolling mean would leak future rows into the replay. *Resolution (proposed):* gate = Attack-vs-rest PR-AUC of the smoothed score > Attack positive rate on held-out files; trailing `rolling(10, min_periods=1)`. Adds a gate §9 lacks. *Proof:* the collaborator confirms; `metrics.json` carries `gate_passed`.
+
+**D-024 — ML split tests without data.** *Where:* P3 acceptance. *Problem:* `test_ml_splits.py` needed HAI/MSU/NVD data, which is never committed, so CI would fail or skip silently. *Resolution:* the drop includes `models/splits.json`; tests run on it (on the stub before the drop). *Proof:* `test_ml_splits.py` green in CI.
+
+**D-025 — model version skew.** *Where:* P5-1, P8-2. *Problem:* joblib pickles of scikit-learn models break across versions between his environment and ours, and loading them would put scikit-learn in the API image. *Resolution:* he delivers pre-scored replay parquet; our runtime never loads a model; `ENV.json` records his versions for audit. *Proof:* the API starts in an image without scikit-learn.
+
+**D-026 — httpx test client.** *Where:* P4-6. *Problem:* `httpx.AsyncClient(app=...)` was removed in httpx 0.28, and `ASGITransport` skips lifespan events, so the precompute would never run. *Resolution:* `with TestClient(create_app(...)) as client:`. *Proof:* `make smoke`.
+
+**D-027 — rate limit vs tests.** *Where:* P4-2, P4-6. *Problem:* the smoke suite makes more than 60 requests a minute from one client and would get 429s. *Resolution:* `CITYRISK_RATE_LIMIT` env (default `60/minute`, `off` in tests); a dedicated `test_rate_limit`. *Proof:* `make smoke`; `test_rate_limit`.
+
+**D-028 — badge allow-list.** *Where:* P4-3. *Problem:* `/health` returns `seed`, `startup_ms` and `version` as bare numbers, which the walker would fail. *Resolution:* allow-list run-metadata fields; engine-derived numbers (G deciles, edge `f`) stay `Number`. *Proof:* `test_every_number_has_badge`.
+
+**D-029 — engine importing `ml/`.** *Where:* P5-2, P3 handoff. *Problem:* `engine/timeline.py` calling `ml.lr_table.lookup` violates the "engine imports nothing from ml/" rule, which `test_architecture.py` enforces. *Resolution:* `engine/lr.py` (`LRTable.from_json`, `lookup`); `ml/` keeps only the build code. *Proof:* `test_architecture.py`.
+
+**D-030 — explainer location.** *Where:* research.md §1/§5 (`engine/explain.py`) vs P7 (`llm/facts.py`). *Problem:* the two disagreed, and research.md wins conflicts. *Resolution:* facts bundle in `engine/explain.py`; template rendering, validator, provider and compliance in `llm/`. This satisfies both documents. *Proof:* `test_architecture.py`; `test_explain_numbers_grounded`.
+
+**D-031 — validator vs identifiers.** *Where:* P7-3. *Problem:* the number regex matches digits inside `CVE-2023-6448`, `T0883`, `§6.1`, asset IDs and dates, so true sentences would be stripped and the template fallback would fire constantly. *Resolution:* mask identifier patterns first, check them against the facts ID set, then check numbers. *Proof:* validator unit tests (the ID cases are added in P7-3).
+
+**D-032 — Docker test in the suite.** *Where:* P8-2. *Problem:* `test_offline_boot.py` needs Docker and would break `make test` and CI. *Resolution:* `@pytest.mark.docker`, excluded by default and run from the runbook. *Proof:* CI green without Docker.
+
+**D-033 — licence of dataset-derived replay series (OPEN: decision for the user, and the organisers if needed).** *Where:* P3 contract, P5, P8-3. *Problem:* HAI is CC BY-SA 4.0 (share-alike applies to derivatives) and MSU's licence is unverified ("never redistribute"). Committing scored replay series to the public repo, or shipping them in a public Render image, may count as redistribution. *Current default:* git-ignored, local compose only; the Render image ships `SyntheticReplay`. *Close by:* recording the decision before P8-3.
+
+**D-034 — Docker image size (OPEN: measure).** *Where:* P8-2. *Problem:* numpy + scipy + pandas + pyarrow on `python:3.11-slim` is close to the 400 MB target. *Close by:* recording the measured size in the P8 handoff; if over, drop pandas from the API image (pyarrow alone can read the parquet) or relax the target with a reason.
+
+**D-035 — organiser questions (OPEN: user).** *Where:* research.md §21. *Problem:* unknown venue internet, cloud-LLM permission, pitch length, rubric and licence confirmation. Defaults assume no internet, LLM off, 4 min + 2 min cut, Apache-2.0. *Close by:* recording the answers here.
+
+**D-036 — CVE training data source (OPEN: ML collaborator).** *Where:* P3-3, research.md §7. *Problem:* the "NVD bulk JSON feeds" for 2019–2024 are not verified (NVD retired the 1.1 feeds), so the collaborator must name and verify the actual source (NVD 2.0 feeds, the API, or the CVE List V5 repository). *Fallback:* cut-list item 3, CVE model → EPSS/KEV only. *Close by:* the source URL recorded in `MODEL_CARD.md`.
+
+---
+
+## Phase logs (append findings here at the end of each phase)
+
+Template: `**D-NNN — title.** *Where:* … *Problem:* … *Resolution:* … *Proof:* …`
+
+### P0 — Scaffold
+
+### P1 — Feeds and generator
+
+### P2 — Engine core
+
+### P3 — ML drop / P3-INT
+
+### P4 — API
+
+### P5 — Dynamics and planner
+
+### P6 — Dashboard
+
+### P7 — Explainer and compliance
+
+### P8 — Ship

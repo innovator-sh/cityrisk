@@ -13,7 +13,7 @@
 **Out:** any risk computation in the browser (the UI never derives a number; it displays `Number.value` with its badge). Styling beyond a clean, legible default.
 
 ## Stack (pinned in `web/package.json`)
-React 18, Vite 5, TypeScript strict, TanStack Query 5, `react-leaflet` 4 + Leaflet 1.9, Cytoscape 3 + `react-cytoscapejs`, Recharts 2, Tailwind 3, `openapi-typescript` (client types), `msw` (mock server), Playwright (e2e), `eslint` + `prettier`.
+Node ≥ 20 (CI pins 20). React 18, Vite 5 (both pinned at the P0 scaffold because `create-vite@latest` now produces React 19, D-008), TypeScript strict, TanStack Query 5, `react-leaflet` 4 + Leaflet 1.9, Cytoscape 3 + `react-cytoscapejs`, Recharts 2, Tailwind 3, `openapi-typescript` (client types), `msw` (mock server), Playwright (e2e), `eslint` + `prettier`.
 
 ## Steps
 
@@ -67,4 +67,4 @@ With `make run` up: loads `/`, header shows a `GRAPH` badge on city risk; clicki
 - Works with Wi-Fi off (no tile, font or CDN requests; verify in the network tab).
 
 ## Handoff → P7, P8
-Record: the `Explain` tab's expected JSON shape (`{summary, why[], fix, grounding: {stripped: n, template_used: bool}}`) so P7 matches it; the build command and env vars for P8's Docker image; the Playwright command for the P8 runbook.
+Record: the `Explain` tab's expected JSON shape (`{summary, why[], fix, grounding: {stripped: n, template_used: bool}}`) so P7 matches it; the build command and env vars for P8's Docker image; the Playwright command for the P8 runbook. Update `defects.md`.
