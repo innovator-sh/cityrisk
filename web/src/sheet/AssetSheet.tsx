@@ -509,7 +509,7 @@ export function AssetSheet() {
   const a = asset.data
   return (
     <>
-      <div className="fixed inset-0 z-[70] bg-black/50" onClick={close} aria-hidden />
+      <div className="fixed inset-0 z-[70] bg-scrim" onClick={close} aria-hidden />
       <aside
         role="dialog"
         aria-modal="true"

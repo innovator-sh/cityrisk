@@ -80,6 +80,22 @@ test.describe('overview', () => {
     }
   })
 
+  test('the light theme changes the colours, keeps every number marked and is remembered', async ({
+    page,
+  }) => {
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    const dark = await background()
+    await page.getByRole('button', { name: 'Switch to the light theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    expect(await background()).not.toBe(dark)
+    expect(await bareNumbers(page)).toEqual([])
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByRole('button', { name: 'Switch to the dark theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    expect(await background()).toBe(dark)
+  })
+
   test('the Sources switch shows the word next to each mark', async ({ page }) => {
     const mark = page.locator('#path .mark-label').first()
     await expect(mark).toBeHidden()

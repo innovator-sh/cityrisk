@@ -10,7 +10,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
-| P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; explain and compliance panels wait for P7; light theme not built |
+| P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; light theme added 2026-11-01; explain and compliance panels wait for P7 |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
@@ -319,9 +319,9 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Acceptance, in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and the repo venv:
   ```
   npm run lint && npm run format:check && npm run build   -> clean; bundle about 420 kB gzip (< 2 MB); real build ships no mock code
-  npm test                                                -> 55 passed (fixtures validated against the OpenAPI schemas, adapters on real responses,
+  npm test                                                -> 64 passed (fixtures validated against the OpenAPI schemas, adapters on real responses,
                                                              SSE hook, Num, layout, chartData, client, App integration)
-  npm run e2e (mock)                                      -> 11 passed
+  npm run e2e (mock)                                      -> 12 passed (incl. the theme switch)
   E2E_API=real npm run e2e (make run + dev:real)          -> 11 passed, 0 skipped: GRAPH mark on city risk and the P10-P90 range, FEED mark on a CVE row,
                                                              segment what-if -20.4 %, plan chart with both curves, a replay showing the replayed asset,
                                                              every number has a mark, Sources switch, graph views, scenario switch, activity, offline
@@ -330,5 +330,6 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Change in `api/` made from this branch (D-613; the P4 owner is asked to review it): `G_share`, `cvss_max`, `GET /api/actions`.
 - Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI: `npm test` and the generated-types check.
 - Defects: D-601..D-618. **OPEN:** D-609 (KEV markers sit under the chart, not on the replay axis). D-519 (P5's decision: the city threat level stays Baseline on real data) shows in the panel as a flat city-risk line; the replayed asset's probability is what moves.
-- Not done: explain and compliance panels (P7; the Explain tab is a template until then); light theme (colours are CSS variables); layout checks at 1366x768 and 1920x1080 and an accessibility pass since the real-API changes.
+- Light theme (D-619): header switch, dark by default, AA contrast enforced by `src/theme.test.ts` in both themes, canvas libraries follow the theme live.
+- Not done: explain and compliance panels (P7; the Explain tab is a template until then); layout checks at 1366x768 and 1920x1080 and a keyboard and screen-reader pass.
 - For P8: run `make run` with one worker; the mock fixtures were recorded on a machine without the real replay files, so re-record them where `make replay-data` has been run if the demo mock should show real HAI scores.

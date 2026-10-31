@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CityRisk</title>
+    <script>
+      // Apply the saved theme before the first paint (src/state/theme.ts keeps it in step).
+      try {
+        if (localStorage.getItem('cityrisk.theme') === 'light')
+          document.documentElement.dataset.theme = 'light'
+      } catch (e) {
+        /* private mode: dark */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
