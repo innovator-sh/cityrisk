@@ -259,6 +259,26 @@ def load_controls() -> Controls:
     return Controls.model_validate(raw)
 
 
+class AttackMap(_Cfg):
+    """config/attack_map.yaml: ATT&CK for ICS technique IDs per hop feature (P2-4)."""
+
+    entry_exposure: dict[str, list[str]]
+    lateral: list[str]
+    vulnerability: list[str]
+    weakness: dict[str, list[str]]
+    asset_type: dict[str, list[str]]
+
+    def all_ids(self) -> set[str]:
+        ids = set(self.lateral) | set(self.vulnerability)
+        for group in (self.entry_exposure, self.weakness, self.asset_type):
+            ids |= {t for ts in group.values() for t in ts}
+        return ids
+
+
+def load_attack_map() -> AttackMap:
+    return AttackMap.model_validate(_yaml(config_dir() / "attack_map.yaml"))
+
+
 def load_scenarios() -> dict[str, list[dict[str, Any]]]:
     raw = _yaml(config_dir() / "scenarios.yaml") or {}
     bad = RESERVED_SCENARIOS & set(raw)
