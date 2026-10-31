@@ -865,6 +865,60 @@
         "title": "CityOut",
         "type": "object"
       },
+      "ComplianceGroup": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "an action id from config/actions.json, or a controls.json topic",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "action",
+              "topic"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/TaggedRefOut"
+            },
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "refs"
+        ],
+        "title": "ComplianceGroup",
+        "type": "object"
+      },
+      "ComplianceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ComplianceGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "groups"
+        ],
+        "title": "ComplianceOut",
+        "type": "object"
+      },
       "ContributionOut": {
         "additionalProperties": false,
         "properties": {
@@ -1139,6 +1193,51 @@
         "title": "Elements",
         "type": "object"
       },
+      "ExplainOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "grounding": {
+            "$ref": "#/components/schemas/Grounding"
+          },
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Badge"
+            },
+            "description": "provenance of the facts the text is built from; every number in the text is one of these facts, formatted as the dashboard formats it (D-705)",
+            "title": "Sources",
+            "type": "object"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "summary",
+          "why",
+          "fix",
+          "grounding",
+          "sources"
+        ],
+        "title": "ExplainOut",
+        "type": "object"
+      },
       "FeedOut": {
         "additionalProperties": false,
         "properties": {
@@ -1188,6 +1287,26 @@
           "elements"
         ],
         "title": "GraphOut",
+        "type": "object"
+      },
+      "Grounding": {
+        "additionalProperties": false,
+        "properties": {
+          "stripped": {
+            "description": "sentences the validator removed; run metadata (D-701)",
+            "title": "Stripped",
+            "type": "integer"
+          },
+          "template_used": {
+            "title": "Template Used",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stripped",
+          "template_used"
+        ],
+        "title": "Grounding",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1352,6 +1471,90 @@
           "hours"
         ],
         "title": "HoursLost",
+        "type": "object"
+      },
+      "IncidentClock": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "not tracked: always null"
+          },
+          "reporting_window_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "sabotage_window_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "power assets: CEA 2026 sabotage"
+          }
+        },
+        "required": [
+          "reporting_window_hours",
+          "sabotage_window_hours",
+          "elapsed"
+        ],
+        "title": "IncidentClock",
+        "type": "object"
+      },
+      "IncidentDraftOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/IncidentClock"
+          },
+          "fields": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "topics.incident_draft.fields, in order",
+            "title": "Fields",
+            "type": "object"
+          },
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/TaggedRefOut"
+            },
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "fields",
+          "clock",
+          "refs",
+          "footer"
+        ],
+        "title": "IncidentDraftOut",
         "type": "object"
       },
       "KevMarkerOut": {
@@ -2162,6 +2365,75 @@
           "impact"
         ],
         "title": "SectorImpact",
+        "type": "object"
+      },
+      "TaggedRefOut": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "const": "UNVERIFIED",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "set when controls.json has verified false",
+            "title": "Tag"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "note",
+          "url",
+          "verified",
+          "tag"
+        ],
+        "title": "TaggedRefOut",
         "type": "object"
       },
       "TechniqueOut": {
@@ -3212,6 +3484,126 @@
         ]
       }
     },
+    "/api/compliance/{asset_id}": {
+      "get": {
+        "operationId": "get_compliance_api_compliance__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Compliance",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
+    "/api/explain/{asset_id}": {
+      "get": {
+        "operationId": "get_explain_api_explain__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Explain",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
     "/api/graph": {
       "get": {
         "operationId": "graph_api_graph_get",
@@ -3575,6 +3967,66 @@
         "summary": "Replay Stream",
         "tags": [
           "replay"
+        ]
+      }
+    },
+    "/api/report/incident-draft/{asset_id}": {
+      "get": {
+        "operationId": "get_incident_draft_api_report_incident_draft__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Incident Draft",
+        "tags": [
+          "explain"
         ]
       }
     },

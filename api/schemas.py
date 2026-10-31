@@ -611,3 +611,54 @@ class ModelCardOut(_Out):
     status: Literal["stub", "loaded"]
     markdown: str
     metrics: list[ModelMetric]
+
+
+# ---- /explain, /compliance, /report/incident-draft (P7) ----------------------------------------
+
+
+class Grounding(_Out):
+    stripped: int = Field(description="sentences the validator removed; run metadata (D-701)")
+    template_used: bool
+
+
+class ExplainOut(_Out):
+    asset_id: str
+    summary: str
+    why: list[str]
+    fix: str
+    grounding: Grounding
+    sources: dict[str, Badge] = Field(
+        description="provenance of the facts the text is built from; every number in the text is "
+        "one of these facts, formatted as the dashboard formats it (D-705)"
+    )
+
+
+class TaggedRefOut(RefOut):
+    tag: Literal["UNVERIFIED"] | None = Field(
+        description="set when controls.json has verified false"
+    )
+
+
+class ComplianceGroup(_Out):
+    kind: Literal["action", "topic"]
+    key: str = Field(description="an action id from config/actions.json, or a controls.json topic")
+    refs: list[TaggedRefOut]
+
+
+class ComplianceOut(_Out):
+    asset_id: str
+    groups: list[ComplianceGroup]
+
+
+class IncidentClock(_Out):
+    reporting_window_hours: Number
+    sabotage_window_hours: Number | None = Field(description="power assets: CEA 2026 sabotage")
+    elapsed: Number | None = Field(description="not tracked: always null")
+
+
+class IncidentDraftOut(_Out):
+    asset_id: str
+    fields: dict[str, str | None] = Field(description="topics.incident_draft.fields, in order")
+    clock: IncidentClock
+    refs: list[TaggedRefOut]
+    footer: str

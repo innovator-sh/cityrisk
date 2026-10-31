@@ -47,6 +47,7 @@ ALLOWED_BARE = {
     "version",
     "schema_version",
     "trials",
+    "stripped",  # /explain grounding: sentences the validator removed (D-701)
 }
 
 GET_ROUTES: list[tuple[str, type[BaseModel] | None]] = [
@@ -72,6 +73,12 @@ GET_ROUTES: list[tuple[str, type[BaseModel] | None]] = [
     ("/api/uncertainty", schemas.UncertaintyOut),
     ("/api/timeline", schemas.TimelineOut),
     ("/api/replay/sources", schemas.ReplaySourcesOut),
+    ("/api/explain/WTR-004", schemas.ExplainOut),
+    ("/api/explain/ITS-001", schemas.ExplainOut),
+    ("/api/compliance/PWR-003", schemas.ComplianceOut),
+    ("/api/compliance/WTR-004", schemas.ComplianceOut),
+    ("/api/report/incident-draft/PWR-003", schemas.IncidentDraftOut),
+    ("/api/report/incident-draft/WTR-004", schemas.IncidentDraftOut),
 ]
 # P5 acceptance: startup including the planner precompute < 40 s (D-304: 8 s on an M3,
 # 25-28 s on a loaded Windows laptop).
@@ -200,6 +207,7 @@ ASSUMPTION_PREFIXES = (
     "mc_trials override",
     "validation bound of ",
     "API bound: ",
+    "config/controls.json: ",
 )
 
 
@@ -256,11 +264,16 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
         "/api/paths/{asset_id}": "/api/paths/WTR-009",
         "/api/cascade/{asset_id}": "/api/cascade/PWR-003",
         "/api/scenario/{name}": "/api/scenario/vendor_compromise",
+        "/api/explain/{asset_id}": "/api/explain/WTR-004",
+        "/api/compliance/{asset_id}": "/api/compliance/WTR-004",
+        "/api/report/incident-draft/{asset_id}": "/api/report/incident-draft/WTR-004",
     }
     # From the OpenAPI document: FastAPI 0.162 hides included routes from app.routes (D-409).
     paths = client.get("/api/openapi.json").json()["paths"]
     documented = {(m, p) for p, ops in paths.items() for m in ops}
-    assert len(documented) == 21  # P4 13, P6 /actions, P5 /uncertainty /plan /timeline /replay*4
+    # P4 13, P6 /actions, P5 /uncertainty /plan /timeline /replay*4, P7 /explain /compliance
+    # /report/incident-draft
+    assert len(documented) == 24
     missing = {(m, p) for m, p in documented if (m, templates.get(p, p)) not in covered}
     assert not missing
 
