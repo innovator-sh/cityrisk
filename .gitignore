@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+# Collaborator-only venv: scikit-learn/xgboost for the P3 trainers. The runtime
+# venv deliberately lacks them, so the API starts without scikit-learn (D-025).
+.venv-ml/
 *.egg-info/
 build/
 dist/
@@ -42,3 +45,13 @@ web/dist/
 
 # P5: uncertainty/plan caches are generated per machine (defects.md D-506, D-012)
 data/city/cache/
+
+# Kaggle run artefacts dropped in the repo root (ML drops, result bundles).
+# They are inputs to `make ml-verify`, never repository content, and a raw NVD
+# bundle is far over GitHub's 100 MB limit.
+/results*.zip
+/cityrisk_ml_drop*.zip
+/cityrisk_cve_drop*.zip
+/cityrisk_repo_*.zip
+/nvd_json/
+/kev.json

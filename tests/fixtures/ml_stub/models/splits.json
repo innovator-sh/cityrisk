@@ -1,0 +1,70 @@
+{
+  "hai": {
+    "fit": [
+      "train1",
+      "train2",
+      "train3"
+    ],
+    "calib": [
+      "test1",
+      "test2",
+      "test3"
+    ],
+    "test": [
+      "test4",
+      "test5"
+    ],
+    "n_tags_loaded": 78,
+    "feature_tags": [
+      "P3_STUB_01",
+      "P3_STUB_02",
+      "P4_STUB_01"
+    ]
+  },
+  "msu": {
+    "train_files": [
+      "stub04",
+      "stub05",
+      "stub06",
+      "stub07",
+      "stub08",
+      "stub09",
+      "stub10",
+      "stub11",
+      "stub12",
+      "stub13",
+      "stub14",
+      "stub15"
+    ],
+    "test_files": [
+      "stub01",
+      "stub02",
+      "stub03"
+    ],
+    "marker_values": [
+      "Attack",
+      "Natural",
+      "NoEvent"
+    ],
+    "marker_map": {
+      "Attack": "Attack",
+      "Natural": "Natural",
+      "NoEvent": "NoEvent"
+    }
+  },
+  "cve": {
+    "train_published_max": "2022-12-31",
+    "val_years": [
+      2023
+    ],
+    "test_published_min": "2024-01-01",
+    "label": "in KEV within 365 days of publication",
+    "base_rate": 0.0055,
+    "features": [
+      "cvss_AV_N",
+      "base_score",
+      "age_days",
+      "vendor_other"
+    ]
+  }
+}

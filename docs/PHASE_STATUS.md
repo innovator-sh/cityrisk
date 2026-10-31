@@ -7,7 +7,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P0 Scaffold | `phase-0-scaffold` | DONE 2026-10-31 |
 | P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
-| P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
+| P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | PARTIAL 2026-11-01: P5-3 uncertainty, P5-4 planner, `/uncertainty`, `/plan` merged; P5-1/P5-2 (replay, timeline) wait for P3-INT (D-501) |
 | P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode, the real P4 API and P5's `/plan` and `/uncertainty` done 2026-11-01; replay, timeline (P5-1/P5-2) and P7 routes pending |
@@ -74,6 +74,9 @@ One list of everything that still needs a decision or handling. IDs point to `do
   - Environment: Python 3.11.0, numpy 2.4.6, pandas **3.1.0** (copy-on-write and string dtype defaults), scipy 1.17.1, pydantic 2.14.2, fastapi 0.162.0, httpx 0.28.1, mypy 2.4.1, ruff 0.17.3, pytest 9.2.0.
   - D-009 stays open until GitHub Actions shows a green run on Node 20.
 
+---
+
+
 ## P1 — Feed cache and synthetic city generator — DONE 2026-10-31
 - Commit: b0b5dc1. Steps: P1-A1 e04f3e4 … P1-A6 0bdb2ea, P1-B1 1695740 … P1-B8 2a7a896. Phase-gate review fixes: P1-R1 6962ef7, P1-R2 fdad5f9, P1-R3 b0b5dc1.
 - Acceptance: all green, run from a fresh clone of the branch:
@@ -116,6 +119,9 @@ One list of everything that still needs a decision or handling. IDs point to `do
   - Editing `config/assumptions.yaml`, `profiles.yaml` or `actions.json` does not touch `data/city/` (D-114). Changing any generator input requires `make seed` for all four scenarios and committing the result.
   - GitHub Actions status is still unconfirmed (D-009); the repo is private.
 
+---
+
+
 ## P2 — Engine core (test-first against the §16 oracle) — DONE 2026-10-31
 - Commit: d23517c. Steps: P2-1 5df6401 (oracle tests, written first and failing with ModuleNotFoundError) … P2-10 dcfbeae. Phase-gate review fixes: P2-R1 4ef8316, P2-R2 651ade5, P2-R3 d23517c.
 - Acceptance: all green, run from a fresh clone of the branch:
@@ -155,6 +161,125 @@ One list of everything that still needs a decision or handling. IDs point to `do
 - Exact speed-ups (cascade gathers + event skipping, memoised Monte Carlo), bit-identical to the previous engine: `tests/test_cascade_equivalence.py`.
 - demo: full compute 0.7 s, worst what-if p95 0.06 s. city (600 assets): exact G for all assets 56 s (precompute), worst what-if p95 0.53 s. state (5,000): no runtime claim.
 - What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
+
+---
+
+
+## P3 — ML: trainers, LR table, stub, verifier — CODE DONE 2026-10-31 (drop pending)
+
+**Status nuance.** P3 splits in two. **P3-INT (our side) is DONE and proven**: stub, verifier,
+`engine.lr`, tests, CI. **P3-1…P3-5 (the collaborator work order) is written and exercised, but
+not yet *run on the real datasets***: the code is verified end-to-end on synthetic fixtures of the
+right shape, because HAI, MSU and NVD are not available locally. Until the Kaggle notebooks are
+run and a drop is verified, **no `MODEL` badge may appear anywhere** — the committed stub reports
+`gate_passed: false` for all three models, which enforces that by construction.
+
+- Commits: 56604e3 (engine.lr), 5b29741 (ml.lr_table), f55a7d9 (ml.common), e97f9b7 (P3-1 HAI),
+  903ae20 (P3-2 MSU), 1b79b33 (P3-3 CVE), 48659d9 (P3-INT-1 stub), ad50df3 (P3-INT-2 verifier),
+  f19d7aa (P3-INT-3 tests), 0ceb5d6 (P3-5 notebooks + model card)
+- Acceptance, run from this branch:
+  ```
+  make lint                        -> All checks passed! | Success: no issues found in 4 source files
+  make test                        -> 124 passed  (79 from P0 + 45 new)
+  make ml-verify DROP=tests/fixtures/ml_stub
+                                   -> 11/11 checks passed, 1 skipped
+                                      drop matches the delivery contract.
+  pytest tests/test_ml_splits.py tests/test_lr_table.py -q  -> 45 passed
+  mypy --strict cityrisk engine    -> no issues in 7 source files
+  ```
+- Produced:
+  - `engine/lr.py` — **the lookup P5 calls**: `lookup(table, model, score) -> lr`, plus
+    `bin_index`, `validate_table`. Pure Python + numpy, imports nothing from `api/`, `web/`,
+    `llm/` or `ml/` (D-029). An absent model raises `KeyError` rather than returning a neutral LR.
+  - `ml/lr_table.py` — the builder, importing its binning from `engine.lr` so build time and
+    lookup time cannot drift (D-022).
+  - `ml/common/{windows,splits}.py`; `ml/{hai_anomaly,msu_classifier,cve_model}/train.py`;
+    `ml/notebooks/p3_{1,2,3}_*.ipynb`.
+  - `scripts/make_ml_stub.py` + the committed `tests/fixtures/ml_stub/` (14 files, 167K);
+    `scripts/verify_ml_artifacts.py` behind `make ml-verify`.
+  - `tests/test_lr_table.py` (22), `tests/test_ml_splits.py` (23) — including the two tests the
+    guide names, `test_msu_group_split` and `test_time_split_no_leak`.
+  - `models/MODEL_CARD.md` (§9.5 structure, all three models); CI step verifying the stub.
+- Deviations from research.md: §9.4's "10 quantile bin edges" is implemented as **9 interior
+  edges / 10 bins** per the contract and D-022 — logged as D-302, research.md left unedited.
+  The MSU gate (D-023) is an addition §9 lacks.
+- Defects: opened D-301, D-302; verified D-022, D-023, D-024, D-301, D-302.
+  D-001, D-014, D-025 stay RESOLVED until the real drop passes `make ml-verify`.
+  D-033 unchanged — replay parquet is still git-ignored; the committed stub is generated, not
+  dataset-derived, so the licence question does not touch it.
+- **Open for the next phase (P5 especially):**
+  - Call `engine.lr.lookup(table, model, score)`; never re-implement the binning, and never load
+    a joblib model (D-025). A model missing from the table failed its gate — hide its badge.
+  - Until the drop lands, point P5 at `tests/fixtures/ml_stub/`: `models/lr_table.json` and five
+    replay parquet files, every one carrying `provenance = "SYNTHETIC"`.
+  - Replay schemas are fixed: HAI `ts, score, label, label_any`; MSU `row, p_attack_raw, score,
+    marker, label`. The stub adds `provenance`; the real drop will not, so read columns by name.
+  - `make ml-verify DROP=<dir>` is ready for the real drop today. On arrival: unpack at the repo
+    root, `make ml-verify && make test && make smoke`, then commit only the "In git = yes" files
+    as `P3-INT: ML drop <date>`.
+- **Still to do before P3 is fully DONE (needs Kaggle + the datasets):**
+  1. Run the three notebooks on Kaggle with HAI 21.03, the MSU mirror and the NVD/KEV feeds.
+  2. In `p3_1`, fill `P4_FEEDERS` from the HAI README (the only value the code deliberately
+     leaves blank, so the tag choice is recorded rather than guessed).
+  3. Re-run `p3_3` with `feeds/cve_list.yaml` once P1-A6 lands, to emit
+     `models/cve_model_predictions.json`.
+  4. Verify the drop, then record here: measured metrics, which models passed their gate, the HAI
+     tag list, the MSU `marker` strings, the drop date and its `models/README.md` hashes.
+
+---
+
+---
+
+
+## P3-INT — ML drop verified and swapped in — DONE 2026-11-01
+
+- Commit: this commit (drop produced on Kaggle 2026-10-31, seed 42)
+- Acceptance:
+  ```
+  make ml-verify DROP=.                  -> 12/12 checks passed
+                                            drop matches the delivery contract.
+  make ml-verify DROP=tests/fixtures/ml_stub -> 12/12 checks passed
+  make test                              -> 400 passed
+  make lint                              -> clean | mypy engine -> 13 files, no issues
+  ```
+- **Measured results** (full record, with limitations, in `docs/RESULTS_P3_ML.md`):
+
+  | Model | Metric | Value | Baseline | Lift | Gate |
+  |---|---|---|---|---|---|
+  | `hai_if` | PR-AUC on `test4-5` | 0.217184 | positive rate 0.007961 | 27.3x | PASSED |
+  | `msu_rf` | macro-F1 on 3 held-out files | 0.594942 | — | — | PASSED |
+  | `msu_rf` | Attack-vs-rest PR-AUC | 0.828287 | Attack rate 0.690623 | 1.20x | PASSED |
+  | `cve_xgb` | PR-AUC on 2024 | 0.348142 | base rate 0.002678 | 130x | PASSED |
+
+  All three gates passed, so all three may carry a `MODEL` badge. LR tables exist for `hai_if`
+  and `msu_rf` (the CVE model feeds `likelihood.py` directly, not the LR path).
+- Committed from the drop (the contract's "In git = yes"): `models/lr_table.json`,
+  `metrics.json`, `splits.json`, `ENV.json`, `cve_model_predictions.json` (all 43 CVEs in
+  `feeds/cve_list.yaml`), `README.md` (sha256 of all 21 artefacts) and `MODEL_CARD.md` stamped
+  with the measured numbers. Replay parquet, calibration parquet and `cve_xgb.json` stay
+  git-ignored (D-033).
+- HAI tag list used: `P3_FIT01`, `P3_LCP01D`, `P3_LCV01D`, `P3_LH`, `P3_LIT01`, `P3_LL`,
+  `P3_PIT01` (7 tags; `P4_FEEDERS` was left empty this run).
+- MSU `marker` strings found: `Attack`, `Natural` — **no `NoEvent`** in this mirror, so macro-F1
+  is a three-class metric over two classes and the Attack-vs-rest PR-AUC is the figure that
+  reflects use. Held-out files: `data4`, `data5`, `data10`.
+- Environment: python 3.13.15, numpy 2.1.3, pandas 2.3.3, scikit-learn 1.6.1, xgboost 3.4.1,
+  joblib 1.6.0, shap 0.52.0, Linux-6.18.55+, seed 42.
+- Defects: opened and verified D-303 (HAI mirror reports 79 tags; the exact-count assertions
+  hard-failed a good drop). D-001 now proven — `make ml-verify` PASSes on the first real drop.
+- Open for P5:
+  - `engine.lr.lookup(table, model, score)` is the only entry point; never re-implement the
+    binning and never load a joblib model (D-025).
+  - Replay series are **not in git**: unpack them from the drop, or run against
+    `tests/fixtures/ml_stub/`. HAI replay files are `hai_test4`/`hai_test5`; MSU are
+    `msu_data4`/`msu_data5`/`msu_data10`.
+  - Mean LR the tables apply on held-out data: HAI 3.18-4.04 on attack rows vs 1.18-1.23 on
+    normal; MSU 1.62-1.78 vs 1.02-1.05. Both rebuild from their calibration files to 0.0.
+  - D-033 is still open: the licence decision for shipping dataset-derived replay series is due
+    before P8-3.
+
+---
+
 
 ## P4 — FastAPI surface with provenance on every number — DONE 2026-10-31
 - Commit: 6ad4ee1 (+ this handoff). Steps: P4-1 48ea865 (engine helpers, tests written first and failing on import), P4-1..P4-5 c21d831 (app factory, middleware, badged models, routes, OpenAPI export: one commit, because the routes, the stub removal and the OpenAPI sync test only pass together), P4-6 2b0b313 (CI + API import rule). Gate-review fixes: P4-R1 fbd11e7, P4-R2 6ad4ee1.

@@ -1,0 +1,27 @@
+{
+  "hai_if": {
+    "metric": "PR-AUC",
+    "value": 0.217184,
+    "split": "test4-5",
+    "positive_rate": 0.007961,
+    "recall_at_precision_0.5": 0.171429,
+    "gate_passed": true
+  },
+  "msu_rf": {
+    "metric": "macro-F1",
+    "value": 0.594942,
+    "split": "held-out files data10, data4, data5",
+    "attack_pr_auc": 0.828287,
+    "attack_positive_rate": 0.690623,
+    "gate_passed": true
+  },
+  "cve_xgb": {
+    "metric": "PR-AUC",
+    "value": 0.348142,
+    "split": "2024",
+    "base_rate": 0.002678,
+    "recall_at_precision_0.5": 0.174312,
+    "gate_passed": true,
+    "selected_model": "xgboost"
+  }
+}
