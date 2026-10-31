@@ -5,8 +5,8 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | Phase | Branch | Status |
 |---|---|---|
 | P0 Scaffold | `phase-0-scaffold` | DONE 2026-10-31 |
-| P1 Feeds + generator | `phase-1-feeds-generator` | not started |
-| P2 Engine core | `phase-2-engine-core` | not started |
+| P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
+| P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | CODE DONE 2026-10-31; awaiting the Kaggle run (see the P3 block) |
 | P4 API | `phase-4-api` | not started |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
@@ -47,6 +47,88 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - `load_assumptions(path)` accepts the fixture-only file P2 needs (D-015).
   - Environment: Python 3.11.0, numpy 2.4.6, pandas **3.1.0** (copy-on-write and string dtype defaults), scipy 1.17.1, pydantic 2.14.2, fastapi 0.162.0, httpx 0.28.1, mypy 2.4.1, ruff 0.17.3, pytest 9.2.0.
   - D-009 stays open until GitHub Actions shows a green run on Node 20.
+
+## P1 — Feed cache and synthetic city generator — DONE 2026-10-31
+- Commit: b0b5dc1. Steps: P1-A1 e04f3e4 … P1-A6 0bdb2ea, P1-B1 1695740 … P1-B8 2a7a896. Phase-gate review fixes: P1-R1 6962ef7, P1-R2 fdad5f9, P1-R3 b0b5dc1.
+- Acceptance: all green, run from a fresh clone of the branch:
+  ```
+  CITYRISK_ALLOW_NET=1 make feeds -> kev 1766 (catalog 2026.10.30), attack_ics 104 (collection 20.0),
+                                     epss 43 (model v2026.06.15, scores 2026-10-30), nvd 43
+  make feeds (offline; also with outbound network denied by sandbox-exec) -> cache verified against manifest
+  make seed (demo, cold process)   -> 0.22 s wall (build 0.07 s); same for all four scenarios
+  git status after make seed for every scenario -> clean (no diff)
+  make lint -> clean | make test -> 146 passed (also with network denied)
+  PYTHONHASHSEED 0 / 1 / 12345    -> byte-identical to the committed data
+  city profile  -> 600 assets, 1,594 edges, 1,119 dependencies (0.2 s)
+  state profile -> 5,000 assets, 13,127 edges, 9,387 dependencies (about 3 s)
+  ```
+- Produced:
+  - `data/feeds/`: `kev.json`, `epss.json`, `nvd.json` (with reference tags), `attack_ics.json`, `cna_cvss.json` (empty fallback), `manifest.json`; `feeds/cve_list.yaml` (43 CVEs, 24 product families).
+  - `data/city/{baseline,vendor_compromise,iot_botnet,insider_sldc}/`: `assets.json, dependencies.csv, network_edges.csv, vulnerabilities.csv, vendors.csv, narrative.json, build_meta.json`.
+  - Loaders: `feeds.fetch_kev.load_kev()`, `feeds.fetch_nvd.load_nvd()`, `feeds.fetch_epss.load_epss()`, `feeds.fetch_attack_ics.load_attack_ics()`, `feeds.manifest.read_manifest()`.
+  - Helpers: `cityrisk.io.read_csv(path, model)` (typed for the strict models), `read_json`; `cityrisk.rng.stream(seed, name)`.
+  - Build entry point: `generator.build_city.build(profile, scenario="baseline", seed=None)`.
+  - Design config: `config/city_design.yaml`.
+- Narrative and anchor IDs (demo baseline; machine-readable in `data/city/baseline/narrative.json`):
+  - **Vendor VPN `PWR-001`** (FortiOS family): KEV CVE-2018-13379, CVE-2022-42475, CVE-2023-27997, all ransomware "Known"; `shared_vendor_creds`.
+  - **Path 1:** `PWR-001` → `PWR-002` jump host → `WTR-002` water HMI → `WTR-004` Unitronics PLC (CVE-2023-6448, `default_creds`, unpatchable) → `WTR-009` "Water Pump Stn-2" → hospitals `HLT-001`, `HLT-004`, `HLT-006` (single-fed).
+  - **Path 2:** `PWR-001` → `PWR-003` power SCADA → 9 substations. A SCADA compromise reaches exchanges `TEL-002`, `TEL-003` and traffic controllers `ICC-007, ICC-009, ICC-010, ICC-011, ICC-012`.
+  - **Segment edge:** `PWR-002` → `WTR-002`.
+  - **Decoy `ITS-001`:** CVE-2015-9280 (MailEnable), CVSS 10.0, EPSS 0.018, not in KEV, no path into OT.
+  - **Replay targets:** HAI → `WTR-009`; MSU → `PWR-015` "Substation-07".
+  - **Anchors:** dual-fed hospital `HLT-002`; diesel hospital `HLT-008` fed by `PWR-018` (restore 6 h, diesel 8 h).
+- Demo counts for the runtime budget (§10.10 estimated ~260 edges / ~150 dependencies): 90 assets, **161 network edges, 168 dependencies**, 32 vulnerabilities.
+- `feeds/cve_list.yaml` sent to the ML collaborator: **not yet**. Send it with `config/assumptions.yaml` (seed, lr_bins, lr_clip); the P3 contract needs both.
+- Deviations from research.md: D-105 (ATT&CK T0812 absent from collection 20.0), D-113 ("single-fed" read as single power and single water feed). D-101 is open (the §16.2 "≤ 1 %" threshold; decision at P2).
+- Defects: opened D-101…D-116; verified D-012, D-013, D-103…D-116; D-102 RESOLVED (P2 completes it); D-101 OPEN.
+- Open for next phase (P2):
+  - **D-101 needs your decision before P2's ranking tests.** The OT entry weight 0.15 makes "remove IT→OT edges → OT loss ≤ 1 %" impossible and weakens the "segment jump host → HMI" demo beat (approximate review numbers in D-101).
+  - `engine/rng.py` re-exports `cityrisk.rng.stream` (D-102). Load CSVs with `cityrisk.io.read_csv`, then the models.
+  - ATT&CK IDs come from `data/feeds/attack_ics.json`. T0812 is absent, so map default credentials to T0859 (D-105).
+  - Assets with neither CVEs nor floor weaknesses (hospitals, directory/file servers, signal controllers) have p_local 0 and fail only through cascades.
+  - Two historian CVEs carry CVSS v4.0 scores in `cvss_base` (vector shows the version, D-111).
+  - Editing `config/assumptions.yaml`, `profiles.yaml` or `actions.json` does not touch `data/city/` (D-114). Changing any generator input requires `make seed` for all four scenarios and committing the result.
+  - GitHub Actions status is still unconfirmed (D-009); the repo is private.
+
+## P2 — Engine core (test-first against the §16 oracle) — DONE 2026-10-31
+- Commit: d23517c. Steps: P2-1 5df6401 (oracle tests, written first and failing with ModuleNotFoundError) … P2-10 dcfbeae. Phase-gate review fixes: P2-R1 4ef8316, P2-R2 651ade5, P2-R3 d23517c.
+- Acceptance: all green, run from a fresh clone of the branch:
+  ```
+  pytest tests/test_fixture.py        -> every §16.1 row: analytic exact, Monte Carlo within 3 SE
+     MC on mini_city: P(A,B,M) 0.906/0.434/0.299; city risk 107.9 ± 1.4 (107.4); G(A,B,M) 104.9/86.8/3.0;
+     segment -70.3 % (-70.4), patch M -2.8 %, unidirectional -80.4 %
+  pytest tests/test_ranking_demo.py   -> green on demo (KEV VPN G about 230,000x the CVSS-10 decoy)
+  make bench (demo, cold)             -> startup 3.0 s (target < 20 s); worst what-if p95 0.21 s
+                                         (target < 1.0 s); G exact for all 90 assets
+  mypy --strict engine cityrisk       -> clean | make lint -> clean
+  make test                           -> 221 passed (also with outbound network denied)
+  engine/ imports nothing from api/web/llm/ml/feeds/generator, transitively (test_architecture.py)
+  make seed after P2                  -> no diff in data/city (P2's assumptions change does not touch it, D-114)
+  ```
+- Produced (P4 wraps exactly these):
+  - `state.CityState.from_dir(path, assumptions, predictions=None) -> CityState`. Overrides: `override_p_local(asset_id, v)`, `override_edge_factor(edge_index, v)`. `trace(asset_id) -> LikelihoodTrace`; `mc_trials` comes from profiles.yaml.
+  - `attack_mc.run(state, trials=None, seed=None) -> MCResult(compromised, P, trials, seed, badges)`; `attack_mc.top_paths(state, target, k=3) -> list[AttackPath(hops[Hop(asset_id, p_local, f_in, attack_ids)], prob)]`.
+  - `cascade.cascade(state, down0[U,V]) -> hours_lost[U,V]`; `impact.impact(state, hours_lost) -> [U]`.
+  - `risk.evaluate(state, trials=None, seed=None) -> RiskResult(city_risk, city_risk_se, P, impact_single, R, trials, seed, badges)`; `risk.city_risk(...) -> float`.
+  - `risk.gateway_values(state, trials=None, seed=None, assets=None) -> GatewayResult(G, G_se, exact_mask, computed, badges)`; `risk.ranked_gateway_values(state, risk_result, top_n, must_include=None)`; `risk.urgency_bands(G, assumptions) -> list['24h'|'7d'|'30d']`.
+  - `whatif.ActionInstance(id, target)` with targets `ASSET:CVE`, `SRC->DST`, `ASSET` or group id. `whatif.apply(state, actions) -> (CityState, [Refusal(action, reason, alternatives)])`; `whatif.run_whatif(state, actions, trials=None, seed=None) -> WhatIfResult(before, after, delta, delta_se, delta_pct, changed_assets, refusals, badges)`. `delta = after - before` (negative means risk removed).
+  - `provenance.Badge(kind, detail)`; every result dataclass has `badges: dict[field, Badge]`; `unbadged_numeric_fields(obj)` for P4's badge walker.
+  - `config/attack_map.yaml` (ATT&CK IDs, all checked against the cache; T0859 instead of the absent T0812).
+- Fixture: seed 42, 5,000 trials (profiles.demo), report checks at 20,000 trials (`tests/test_propagation.py`).
+- G is exact for all 90 demo assets; the top-N fallback (`ranked_gateway_values`) exists for larger profiles.
+- Deviations from research.md: **`entry_weight.ot` 0.15 → 0.0** (D-101, measured; table in defects.md); cascade recovery rule (D-208); §16.2 test as resolved in D-101; attack map uses T0859 for default credentials (D-105).
+- Defects: opened D-201…D-214. Verified D-009 (user confirmed GitHub Actions green), D-015–D-021, D-101, D-102, D-201–D-211, D-213, D-214. **D-212 OPEN:** the city profile (600 assets) misses the runtime budget: startup 146 s with top-25 G, what-ifs about 0.9 s.
+- Open for next phases:
+  - P4: serve the `demo` profile (D-212). `/whatif` p95 must be measured per action type (the slow type is `backup_upgrade`, now 0.21 s p95). Keep one process-wide `CityState` per scenario; the impact cache is process-local.
+  - P4/P7: `CityState.trace(asset_id)` gives the "why" trace (contributions with FEED/MODEL/ASSUMPTION badges, floors, EDR). Refusals carry only alternatives that would change something.
+  - P5: apply LR-updated priors with `override_p_local`, and re-apply them after any `apply()` (D-204). Copy before jittering tolerances (D-205). `backup_upgrade` what-ifs take the exact fast path, which matters for the planner's dependency candidates.
+  - P5: two historian CVEs are CVSS v4.0 in `cvss_base` (D-111); the CVSS-first baseline ranks them with v3.1 scores.
+  - P8: LIMITATIONS must state the D-101 default (OT entered only via modelled network paths; insider access via scenario and the assumption slider).
+
+### P2 follow-up — D-212 closed (2026-10-31)
+- Exact speed-ups (cascade gathers + event skipping, memoised Monte Carlo), bit-identical to the previous engine: `tests/test_cascade_equivalence.py`.
+- demo: full compute 0.7 s, worst what-if p95 0.06 s. city (600 assets): exact G for all assets 56 s (precompute), worst what-if p95 0.53 s. state (5,000): no runtime claim.
+- What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
 
 ---
 

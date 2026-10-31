@@ -1,0 +1,55 @@
+# mini_city fixture assumptions (research.md §16.1; defects.md D-015).
+# Identical to config/assumptions.yaml except entry_weight: B, C, H must not be entry points,
+# and A (vendor) and M (internet) enter with weight 1.0. tests/test_fixture.py checks the rest match.
+seed: 42
+profile: demo
+horizon_hours: 24
+cascade_step_hours: 0.25
+mc_trials: 5000
+mc_trials_report: 20000
+max_hops: 12
+kev_floor: 0.85
+kev_ransomware_floor: 0.95
+weakness_floor:
+  default_creds: 0.6
+  snmp_misconfig: 0.6
+  remote_access_unrestricted: 0.5
+  shared_vendor_creds: 0.6
+edr_factor: 0.8
+entry_weight:
+  internet: 1.0
+  vendor: 1.0
+  corp_it: 0.0
+  ot: 0.0
+seg_base:
+  flat: 0.8
+  vlan: 0.5
+  firewalled: 0.1
+  unidirectional: 0.0
+mfa_factor: 0.3
+monitored_factor: 0.7
+life_safety_multiplier: 2.0
+icu_weight: 3.0
+econ_weight: 0.01
+lr_bins: 10
+lr_clip:
+- 0.5
+- 20
+uncertainty:
+  outer_draws: 40
+  inner_trials: 1000
+  beta_concentration: 20
+  backup_jitter:
+  - 0.7
+  - 1.3
+planner:
+  budget_hours: 40
+  ot_patch_window_max_days: 30
+  candidate_cap: 200
+urgency_bands:
+  h24: 0.05
+  d7: 0.2
+threat_level_ratios:
+  elevated: 1.1
+  high: 1.3
+lr_window_ticks: 5

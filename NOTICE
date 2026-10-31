@@ -6,3 +6,10 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 Third-party data is not redistributed in this repository:
 - HAI Security Dataset (CC BY-SA 4.0), DOI 10.1145/3474718.3474719
 - MSU/ORNL Power System Attack Datasets (licence unverified)
+
+Threat-intelligence feeds cached under data/feeds/ (fetched once at development time):
+- CISA Known Exploited Vulnerabilities Catalog, https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- FIRST Exploit Prediction Scoring System (EPSS), https://www.first.org/epss
+- This product uses data from the NVD API but is not endorsed or certified by the NVD.
+- MITRE ATT&CK for ICS: © The MITRE Corporation. This work is reproduced and distributed with the
+  permission of The MITRE Corporation. ATT&CK® is a registered trademark of The MITRE Corporation.

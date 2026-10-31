@@ -1,0 +1,20 @@
+# ATT&CK for ICS tags for attack-path hops (P2-4; research.md §10.3). IDs only; names and URLs are
+# read from data/feeds/attack_ics.json, and a test fails if any ID here is missing from that cache.
+# Candidates: research.md §10.3 minus T0812, which is absent from collection 20.0 (defects.md D-105).
+entry_exposure:            # first hop, when entered from outside
+  internet: [T0883]        # Internet Accessible Device
+  vendor: [T0883]
+lateral: [T0886]           # any hop reached over a network edge (Remote Services)
+vulnerability: [T0866]     # hop with at least one CVE (Exploitation of Remote Services)
+weakness:
+  default_creds: [T0859]           # Valid Accounts (replaces T0812, D-105)
+  shared_vendor_creds: [T0859]
+  remote_access_unrestricted: [T0886]
+asset_type:                # controllers where the attacker can act on the process
+  plc: [T0831]             # Manipulation of Control
+  rtu: [T0831]
+  substation: [T0831]
+  pump_station: [T0831]
+  treatment_plant: [T0831]
+  traction_substation: [T0831]
+  signal_controller: [T0831]

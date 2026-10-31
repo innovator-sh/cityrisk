@@ -1,0 +1,163 @@
+# Synthetic city design for the generator (P1-B). Every value here is a SYNTHETIC design choice,
+# not a fact about Mumbai or any real utility. Sizes come from profiles.yaml; this file says how a
+# sector is composed and wired (defects.md D-108). Changing a value changes the generated city.
+
+id_prefix: {power: PWR, water: WTR, telecom: TEL, health: HLT, transport: TRN, iccc_iot: ICC, it_support: ITS, finance: FIN}
+
+# Mumbai-like bounding box (research.md §6.6, P1-B5) and per-sector cluster centres (lat, lon) + spread (deg).
+bbox: {lat: [18.90, 19.30], lon: [72.78, 72.98]}
+clusters:
+  power:      {centre: [19.03, 72.90], spread: 0.045}
+  water:      {centre: [19.12, 72.88], spread: 0.040}
+  telecom:    {centre: [19.07, 72.86], spread: 0.050}
+  health:     {centre: [19.02, 72.84], spread: 0.050}
+  transport:  {centre: [19.08, 72.85], spread: 0.055}
+  iccc_iot:   {centre: [19.00, 72.83], spread: 0.035}
+  it_support: {centre: [18.98, 72.83], spread: 0.020}
+  finance:    {centre: [18.93, 72.83], spread: 0.010}
+
+# Demo composition per sector (asset type -> count). Other profiles scale these by largest remainder,
+# keeping at least one of each type, to match profiles.yaml sector_counts exactly.
+composition:
+  power:      {vpn_gateway: 1, jump_host: 1, scada_server: 1, hmi: 1, historian: 1, rtu: 3, substation: 12}
+  water:      {scada_server: 1, hmi: 2, plc: 4, pump_station: 6, treatment_plant: 3}
+  telecom:    {core_exchange: 3, tower_cluster: 7}
+  health:     {hospital: 12}
+  transport:  {signalling_server: 2, signal_controller: 6, traction_substation: 4}
+  iccc_iot:   {iccc_server: 2, cctv_vms: 4, traffic_controller: 6, smart_meter_headend: 2}
+  it_support: {mail_server: 1, ad_server: 2, file_server: 3}
+  finance:    {}
+
+# Per asset type. restore/population/icu/txn are [lo, hi] uniform ranges; cves = [lo, hi] count drawn
+# from one product family (feeds/cve_list.yaml); weaknesses = probability per weakness (CERT-In §2.3).
+asset_types:
+  vpn_gateway:         {zone: dmz,     exposure: vendor,   edr: false, patchable: true,  patch_window_days: 7,   restore: [4, 8],   population: [0, 0],           life_safety: 0, cves: [2, 3], protocol: ssl_vpn,   name: "Vendor Remote Access Gateway {n}"}
+  jump_host:           {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 14,  restore: [4, 8],   population: [0, 0],           life_safety: 0, cves: [0, 0], protocol: rdp,       name: "Engineering Jump Host {n}"}
+  scada_server:        {zone: ot_l3,   exposure: ot,       edr: false, patchable: true,  patch_window_days: 30,  restore: [24, 48], population: [0, 0],           life_safety: 0, cves: [1, 2], protocol: opc_ua,    name: "{sector_title} SCADA Server {n}"}
+  hmi:                 {zone: ot_l2,   exposure: ot,       edr: false, patchable: true,  patch_window_days: 60,  restore: [8, 24],  population: [0, 0],           life_safety: 0, cves: [1, 2], protocol: opc_ua,    name: "{sector_title} HMI {n}"}
+  historian:           {zone: ot_l3,   exposure: ot,       edr: true,  patchable: true,  patch_window_days: 30,  restore: [8, 24],  population: [0, 0],           life_safety: 0, cves: [1, 2], protocol: opc_ua,    name: "{sector_title} Historian {n}"}
+  rtu:                 {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [12, 24], population: [0, 0],           life_safety: 0, cves: [0, 1], protocol: iec104,    name: "Grid RTU {n}"}
+  substation:          {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [8, 18],  population: [40000, 160000],  life_safety: 1, cves: [0, 1], protocol: iec61850,  name: "Substation-{n:02d}", weaknesses: {snmp_misconfig: 0.1}}
+  plc:                 {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [12, 48], population: [0, 0],           life_safety: 0, cves: [1, 2], protocol: modbus,    name: "Water PLC {n}"}
+  pump_station:        {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [12, 24], population: [30000, 120000],  life_safety: 1, cves: [0, 1], protocol: modbus,    name: "Water Pump Stn-{n}"}
+  treatment_plant:     {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [24, 48], population: [200000, 600000], life_safety: 1, cves: [0, 1], protocol: modbus,    name: "Water Treatment Plant {n}"}
+  core_exchange:       {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 30,  restore: [6, 12],  population: [300000, 900000], life_safety: 1, cves: [0, 0], protocol: snmp,      name: "Telecom Core Exchange {n}", weaknesses: {snmp_misconfig: 0.4}}
+  tower_cluster:       {zone: ot_l1,   exposure: ot,       edr: false, patchable: true,  patch_window_days: 30,  restore: [4, 8],   population: [20000, 80000],   life_safety: 0, cves: [0, 0], protocol: snmp,      name: "Cell Tower Cluster {n}", weaknesses: {snmp_misconfig: 0.5}}
+  hospital:            {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 14,  restore: [12, 24], population: [800, 4000],      life_safety: 3, cves: [0, 0], protocol: https,     name: "Hospital {n:02d}", icu: [10, 60], weaknesses: {legacy_os: 0.3}}
+  signalling_server:   {zone: ot_l3,   exposure: ot,       edr: false, patchable: true,  patch_window_days: 45,  restore: [12, 24], population: [0, 0],           life_safety: 0, cves: [0, 0], protocol: opc_ua,    name: "Rail Signalling Server {n}", weaknesses: {remote_access_unrestricted: 0.5}}
+  signal_controller:   {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [6, 12],  population: [20000, 60000],   life_safety: 2, cves: [0, 0], protocol: modbus,    name: "Rail Signal Controller {n}"}
+  traction_substation: {zone: ot_l1,   exposure: ot,       edr: false, patchable: false, patch_window_days: 365, restore: [8, 16],  population: [50000, 150000],  life_safety: 1, cves: [0, 1], protocol: iec61850,  name: "Traction Substation {n}"}
+  iccc_server:         {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 30,  restore: [8, 24],  population: [50000, 150000],  life_safety: 1, cves: [0, 1], protocol: https,     name: "ICCC Server {n}", weaknesses: {remote_access_unrestricted: 0.5}}
+  cctv_vms:            {zone: corp_it, exposure: corp_it,  edr: false, patchable: true,  patch_window_days: 60,  restore: [4, 12],  population: [5000, 20000],    life_safety: 0, cves: [0, 0], protocol: rtsp,      name: "CCTV VMS {n}", weaknesses: {snmp_misconfig: 0.4, remote_access_unrestricted: 0.4}}
+  traffic_controller:  {zone: corp_it, exposure: corp_it,  edr: false, patchable: true,  patch_window_days: 60,  restore: [4, 12],  population: [10000, 40000],   life_safety: 1, cves: [0, 0], protocol: ntcip,     name: "Traffic Signal Controller {n}", weaknesses: {snmp_misconfig: 0.3, remote_access_unrestricted: 0.3}}
+  smart_meter_headend: {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 30,  restore: [6, 12],  population: [1000, 5000],     life_safety: 0, cves: [0, 0], protocol: https,     name: "Smart Meter Head-End {n}", txn: [20000, 80000], weaknesses: {remote_access_unrestricted: 0.3}}
+  mail_server:         {zone: dmz,     exposure: internet, edr: true,  patchable: true,  patch_window_days: 14,  restore: [4, 8],   population: [200, 800],       life_safety: 0, cves: [1, 1], protocol: smtp,      name: "Corporate Mail Server {n}"}
+  ad_server:           {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 14,  restore: [6, 12],  population: [200, 800],       life_safety: 0, cves: [0, 0], protocol: ldap,      name: "Directory Server {n}"}
+  file_server:         {zone: corp_it, exposure: corp_it,  edr: true,  patchable: true,  patch_window_days: 14,  restore: [6, 12],  population: [100, 500],       life_safety: 0, cves: [0, 0], protocol: smb,       name: "File Server {n}"}
+
+purdue_by_zone: {internet: 5, dmz: 4, corp_it: 4, ot_l3: 3, ot_l2: 2, ot_l1: 1}
+
+# cpe_list on an asset: NVD `vendor:product` pairs of its CVEs, sorted, at most this many (FEED).
+cpe_list_max: 5
+
+# Vendors (fictional). Assets of a sector are serviced by that sector's vendor.
+vendors:
+  - {vendor_id: VND-01, name: "Synthetic Grid Automation Services", remote_access: true,  shared_creds: true,  sbom_format: none,      sectors: [power]}
+  - {vendor_id: VND-02, name: "Synthetic Water Controls Integrator", remote_access: true,  shared_creds: false, sbom_format: none,      sectors: [water]}
+  - {vendor_id: VND-03, name: "Synthetic Telecom Field Services",    remote_access: true,  shared_creds: false, sbom_format: SPDX,      sectors: [telecom]}
+  - {vendor_id: VND-04, name: "Synthetic Rail Systems Maintainer",   remote_access: false, shared_creds: false, sbom_format: CycloneDX, sectors: [transport]}
+  - {vendor_id: VND-05, name: "Synthetic Smart City Integrator",     remote_access: true,  shared_creds: false, sbom_format: none,      sectors: [iccc_iot]}
+  - {vendor_id: VND-06, name: "Synthetic Managed IT Services",       remote_access: true,  shared_creds: false, sbom_format: SPDX,      sectors: [it_support, health, finance]}
+
+# Network edges (attacker movement src -> dst). crosses_zone = zones differ. Default segmentation:
+# crosses_zone -> firewalled (P1-B3); same zone -> flat with p_flat, else vlan. Narrative edges are flat.
+edges:
+  p_flat_same_zone: 0.6
+  p_mfa_crossing: 0.5
+  p_monitored: 0.4
+  max_fan_in: 3          # 'all' rules: at most 3 sources per destination (D-109)
+  rules:   # mode all = every src->every dst; mode one = each dst gets one src (round-robin); both = add reverse
+    - {src: scada_server,      dst: hmi,                 scope: sector, mode: all, both: true}
+    - {src: scada_server,      dst: historian,           scope: sector, mode: all, both: true}
+    - {src: scada_server,      dst: rtu,                 scope: sector, mode: all}
+    - {src: rtu,               dst: substation,          scope: sector, mode: one}
+    - {src: hmi,               dst: plc,                 scope: sector, mode: all}
+    - {src: scada_server,      dst: plc,                 scope: sector, mode: all}
+    - {src: plc,               dst: pump_station,        scope: sector, mode: one}
+    - {src: plc,               dst: treatment_plant,     scope: sector, mode: one}
+    - {src: core_exchange,     dst: core_exchange,       scope: sector, mode: all}
+    - {src: core_exchange,     dst: tower_cluster,       scope: sector, mode: one}
+    - {src: core_exchange,     dst: iccc_server,         scope: any,    mode: all}
+    - {src: core_exchange,     dst: signalling_server,   scope: any,    mode: one}
+    - {src: signalling_server, dst: signalling_server,   scope: sector, mode: all}
+    - {src: signalling_server, dst: signal_controller,   scope: sector, mode: all}
+    - {src: signalling_server, dst: traction_substation, scope: sector, mode: all}
+    - {src: iccc_server,       dst: iccc_server,         scope: sector, mode: all}
+    - {src: iccc_server,       dst: cctv_vms,            scope: sector, mode: all, both: true}
+    - {src: iccc_server,       dst: traffic_controller,  scope: sector, mode: all}
+    - {src: iccc_server,       dst: smart_meter_headend, scope: sector, mode: all}
+    - {src: traffic_controller, dst: signal_controller,  scope: any,    mode: one}
+    - {src: ad_server,         dst: ad_server,           scope: sector, mode: all}
+    - {src: ad_server,         dst: file_server,         scope: sector, mode: all, both: true}
+    - {src: ad_server,         dst: mail_server,         scope: sector, mode: all}
+    - {src: ad_server,         dst: jump_host,           scope: any,    mode: all}
+    - {src: jump_host,         dst: historian,           scope: any,    mode: all}
+    - {src: jump_host,         dst: scada_server,        scope: any,    mode: all}
+
+# Dependencies (provider -> consumer). tolerance in hours; [lo, hi] = uniform integer hours.
+dependencies:
+  power:   # substations feed these consumer types
+    dual_fed_share: {hospital: 0.5, core_exchange: 1.0}
+    tolerance:
+      hospital: {dual: 24, single: [4, 12]}
+      core_exchange: {dual: 8, single: [8, 12]}
+      tower_cluster: [4, 8]
+      pump_station: 0
+      treatment_plant: 2
+      plc: 1
+      scada_server: 4
+      hmi: 4
+      traction_substation: 0
+      signal_controller: 1
+      signalling_server: 4
+      iccc_server: 4
+      cctv_vms: 1
+      traffic_controller: 0
+      smart_meter_headend: 2
+      mail_server: 4
+      ad_server: 4
+      file_server: 4
+    consumers_exclude_sectors: [power]   # power control assets run on station batteries
+  water:
+    treatment_to_pump_tolerance: 6
+    hospital: {dual_share: 0.5, tolerance: 4, narrative_tolerance: 2}
+  telecom:
+    tower_tolerance: 0
+    consumers: {hospital: 12, iccc_server: 2, signalling_server: 1, smart_meter_headend: 4}
+  control:  # attacker-induced loss of control; tolerance 0
+    max_redundant_providers: 2   # redundant control groups use at most 2 providers (D-109)
+    scada_controls_share: 0.67          # share of a sector's substations under the SCADA server
+    rules:
+      - {src: rtu,               dst: substation}
+      - {src: plc,               dst: pump_station}
+      - {src: plc,               dst: treatment_plant}
+      - {src: signalling_server, dst: signal_controller, redundant: true}
+
+# Seeded narratives (P1-B4). Weaknesses forced onto narrative assets; tolerances for test anchors.
+narrative:
+  vpn_family: fortinet_fortios
+  plc_family: unitronics_vision
+  pump_family: schneider_modicon_m2xx
+  substation_family: siemens_siprotec
+  path1_hospitals: 3
+  path2_min_substations: 6
+  path2_consumers: {core_exchange: 1, traffic_controller: 2}   # minimum reached by a SCADA compromise
+  weaknesses:
+    vpn_gateway: [shared_vendor_creds]
+    jump_host: [shared_vendor_creds]
+    hmi: [remote_access_unrestricted]
+    plc: [default_creds]
+  anchors:
+    dual_fed_tolerance: 24
+    diesel_hospital_tolerance: 8
+    diesel_provider_restore: 6

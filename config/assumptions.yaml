@@ -16,7 +16,7 @@ weakness_floor:            # Minimum local exploit probability implied by a conf
   remote_access_unrestricted: 0.5  # CERT-In 20-city study (west/central/north)
   shared_vendor_creds: 0.6         # Shared vendor credentials (§10.2)
 edr_factor: 0.8            # Multiplier on p_local when EDR is present; unsourced, less credit to controls (§2 row 5)
-entry_weight: {internet: 1.0, vendor: 0.7, corp_it: 0.4, ot: 0.15}  # Probability an attacker can attempt entry, by exposure class (§10.3)
+entry_weight: {internet: 1.0, vendor: 0.7, corp_it: 0.4, ot: 0.0}  # Probability an attacker can attempt entry, by exposure class (§10.3; ot 0.0 not 0.15, measured in P2: D-101)
 seg_base: {flat: 0.8, vlan: 0.5, firewalled: 0.1, unidirectional: 0.0}  # Base edge traversal factor by segmentation (§10.3)
 mfa_factor: 0.3            # Edge factor multiplier when MFA is enforced (§10.3)
 monitored_factor: 0.7      # Edge factor multiplier when the conduit is monitored (§10.3)

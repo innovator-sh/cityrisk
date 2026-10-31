@@ -62,6 +62,22 @@ def stream(seed: int, name: str) -> np.random.Generator:
     return np.random.default_rng([seed, int.from_bytes(digest[:8], "big")])
 
 
+def read_cve_ids(path: Path) -> list[str]:
+    """CVE IDs from ``feeds/cve_list.yaml`` (P1-A6 writes ``cve_id:`` keys)."""
+    import re
+
+    import yaml
+
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    rows = payload.get("cves", payload) if isinstance(payload, dict) else payload
+    ids: list[str] = []
+    for row in rows or []:
+        value = row.get("cve_id", row.get("id")) if isinstance(row, dict) else row
+        if value and re.fullmatch(r"CVE-\d{4}-\d{4,}", str(value)):
+            ids.append(str(value))
+    return ids
+
+
 def load_seed() -> int:
     """Read ``seed`` from ``config/assumptions.yaml`` (falling back to 42)."""
     try:
@@ -252,9 +268,21 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
 
+    # A prediction for every CVE in feeds/cve_list.yaml, so the stub satisfies the
+    # same completeness check the real drop must pass. Values are seeded noise, and
+    # metrics.json records cve_xgb as having failed its gate, so nothing here can
+    # raise a MODEL badge. Before P1-A6 lands the list is absent and the file is
+    # empty, which the verifier skips.
+    predictions: dict[str, float] = {}
+    cve_list = REPO_ROOT / "feeds/cve_list.yaml"
+    if cve_list.exists():
+        rng = stream(seed, "ml_stub/cve_predictions")
+        for cve_id in sorted(read_cve_ids(cve_list)):
+            predictions[cve_id] = round(float(rng.uniform(0.001, 0.05)), 6)
     (models / "cve_model_predictions.json").write_text(
-        json.dumps({}, indent=2) + "\n", encoding="utf-8"
+        json.dumps(predictions, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+    print(f"cve_model_predictions.json: {len(predictions)} SYNTHETIC prediction(s)")
 
     (models / "MODEL_CARD.md").write_text(
         "# Model card — SYNTHETIC STUB\n\n"

@@ -1,9 +1,17 @@
 # Named scenarios: overrides the generator applies after base generation (`--scenario <name>`).
 # `baseline` is implicit (no overrides). `baseline`, `cache` and `replay` are reserved names (D-012).
-# P0 declares the keys only; P1-B7 fills the override lists:
-#   vendor_compromise: vpn_gateway exposure -> internet, shared creds on
-#   iot_botnet:        snmp_misconfig + remote_access_unrestricted on all cctv/traffic nodes
-#   insider_sldc:      jump_host -> power scada edge becomes flat, mfa false
-vendor_compromise: []
-iot_botnet: []
-insider_sldc: []
+# Override format and selectors: generator/scenarios.py. Roles come from narrative.json.
+
+# Vendor compromise: the vendor VPN becomes internet-reachable and the vendor's shared credentials
+# (VND-01 already has shared_creds=true in baseline) extend to every asset it maintains remotely.
+vendor_compromise:
+  - {target: assets, select: {role: vpn_gateway}, set: {exposure_class: internet}}
+  - {target: assets, select: {vendor_of_role: vpn_gateway, types: [jump_host, scada_server, hmi, historian]}, add_weaknesses: [shared_vendor_creds]}
+
+# IoT botnet: CERT-In §2.3 findings on every CCTV and traffic node.
+iot_botnet:
+  - {target: assets, select: {asset_type: [cctv_vms, traffic_controller]}, add_weaknesses: [snmp_misconfig, remote_access_unrestricted]}
+
+# Insider at the state load dispatch centre: the jump host's conduit to the power SCADA is flat, no MFA.
+insider_sldc:
+  - {target: edges, select: {src_role: jump_host, dst_type: scada_server, dst_sector: power}, set: {segmentation: flat, mfa: false}}

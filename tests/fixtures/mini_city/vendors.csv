@@ -1,0 +1,2 @@
+vendor_id,name,remote_access,shared_creds,sbom_format
+VND-01,mini_city vendor,true,false,none

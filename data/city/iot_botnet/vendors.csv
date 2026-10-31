@@ -1,0 +1,7 @@
+vendor_id,name,remote_access,shared_creds,sbom_format
+VND-01,Synthetic Grid Automation Services,true,true,none
+VND-02,Synthetic Water Controls Integrator,true,false,none
+VND-03,Synthetic Telecom Field Services,true,false,SPDX
+VND-04,Synthetic Rail Systems Maintainer,false,false,CycloneDX
+VND-05,Synthetic Smart City Integrator,true,false,none
+VND-06,Synthetic Managed IT Services,true,false,SPDX
