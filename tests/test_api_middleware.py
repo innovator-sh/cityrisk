@@ -91,6 +91,8 @@ def test_rate_limit() -> None:
         limited = c.get("/api/assets")  # one budget per client across all routes
         assert limited.status_code == 429 and _has_provenance(limited)
         assert int(limited.headers["retry-after"]) >= 1
+        ui = c.get("/api/city", headers={"Origin": UI})  # the UI can read Retry-After (D-414)
+        assert "retry-after" in ui.headers["access-control-expose-headers"].lower()
         assert all(c.get("/api/health").status_code == 200 for _ in range(5))  # exempt
 
 
@@ -180,3 +182,54 @@ def test_missing_scenario_directory_fails_clearly() -> None:
         TestClient(create_app(scenario="nope", rate_limit="off")),
     ):
         pass
+
+
+def test_log_lines_cannot_be_forged(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    """D-413: an encoded newline in the path stays encoded in the access line."""
+    from api.middleware import _REQUEST_ID
+
+    forged = "/api/cascade/PWR-003%0a2026-10-31 INFO cityrisk.api request_id=FORGED status=200"
+    with caplog.at_level(logging.INFO, logger="cityrisk.api"):
+        assert client.get(forged).status_code == 404
+    lines = [r.getMessage() for r in caplog.records if "PWR-003" in r.getMessage()]
+    assert lines and all("\n" not in m for m in lines) and "%0a" in lines[0]
+    assert _REQUEST_ID.fullmatch("abc\n") is None
+
+
+def test_500_is_readable_by_the_ui() -> None:
+    """D-414: an unhandled error answers JSON with the request ID, inside the CORS layer."""
+    app = create_app(rate_limit="off")
+
+    def boom() -> None:
+        raise RuntimeError("boom")
+
+    app.add_api_route("/api/_boom", boom)
+    c = TestClient(app, raise_server_exceptions=False)  # no lifespan needed for this route
+    r = c.get("/api/_boom", headers={"Origin": UI, "X-Request-ID": "err-1"})
+    assert r.status_code == 500 and r.json() == {"detail": "internal error", "request_id": "err-1"}
+    assert r.headers["access-control-allow-origin"] == UI and _has_provenance(r)
+    assert "boom" not in r.text
+
+
+def test_body_limit(client: TestClient) -> None:
+    big = {"actions": [{"id": "segment", "target": "x" * 20}] * 1000}  # about 55 KB: under 64 KiB
+    huge = {"actions": [{"id": "segment", "target": "x" * 20}] * 2000}  # about 110 KB: over
+    assert client.post("/api/whatif", json=big).status_code == 422  # parsed, then rejected
+    r = client.post("/api/whatif", json=huge)
+    assert r.status_code == 413 and _has_provenance(r)
+    assert client.post(
+        "/api/whatif", json={"actions": [{"id": "segment", "target": "PWR-002->WTR-002"}]}
+    ).is_success
+
+
+def test_cookie_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CITYRISK_COOKIE_SECURE", "1")
+    monkeypatch.setenv("CITYRISK_COOKIE_SAMESITE", "none")
+    s = create_app(rate_limit="off").state.settings
+    assert (s.cookie_secure, s.cookie_samesite) == (True, "none")
+    monkeypatch.setenv("CITYRISK_COOKIE_SECURE", "0")
+    with pytest.raises(ValueError, match="needs CITYRISK_COOKIE_SECURE=1"):
+        create_app(rate_limit="off")
+    monkeypatch.setenv("CITYRISK_COOKIE_SAMESITE", "sometimes")
+    with pytest.raises(ValueError):
+        create_app(rate_limit="off")

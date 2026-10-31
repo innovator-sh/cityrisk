@@ -18,7 +18,7 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -27,9 +27,11 @@ import numpy.typing as npt
 from fastapi import Depends, HTTPException, Query, Request
 
 from api.overrides import apply_overrides
+from api.schemas import Badge
 from cityrisk.config import Assumptions, load_profile, load_scenarios
 from engine.attack_mc import AttackPath, top_paths
 from engine.likelihood import Confidence, confidence
+from engine.provenance import Badge as EngineBadge
 from engine.risk import (
     GatewayResult,
     RiskResult,
@@ -62,8 +64,9 @@ class Results:
     urgency: list[str]
     deciles: npt.NDArray[np.float64]
     confidence: list[Confidence]
-    paths: dict[str, list[AttackPath]]  # top DEFAULT_PATHS_K per asset
     timings_ms: dict[str, float]
+    overridden: tuple[str, ...] = ()  # session assumption overrides behind these numbers
+    _paths: dict[str, list[AttackPath]] = field(default_factory=dict)  # top DEFAULT_PATHS_K
 
     def index(self, asset_id: str) -> int:
         try:
@@ -71,9 +74,39 @@ class Results:
         except KeyError:
             raise HTTPException(404, f"unknown asset {asset_id!r}") from None
 
+    def paths(self, asset_id: str) -> list[AttackPath]:
+        """Top paths to ``asset_id``: precomputed for the served scenarios, else on first use."""
+        found = self._paths.get(asset_id)
+        if found is None:
+            with ENGINE_LOCK:
+                found = self._paths.get(asset_id)
+                if found is None:
+                    found = top_paths(self.state, asset_id, DEFAULT_PATHS_K)
+                    self._paths[asset_id] = found
+        return found
 
-def compute_results(scenario: str, state: CityState) -> Results:
-    """Run the P2 engine on ``state``: MC + cascade (evaluate), exact G, bands, paths."""
+    def b(self, eb: EngineBadge) -> Badge:
+        return annotate(eb, self.overridden, "session")
+
+
+def annotate(eb: EngineBadge, overridden: tuple[str, ...] | list[str], who: str) -> Badge:
+    """An engine badge, saying which assumption overrides the number was computed under (D-415).
+
+    GRAPH numbers list every override; an ASSUMPTION number is marked when its own key is one.
+    """
+    detail = eb.detail
+    if overridden and eb.kind == "GRAPH":
+        detail += f"; {who} overrides: {', '.join(sorted(overridden))}"
+    elif eb.kind == "ASSUMPTION" and eb.detail in overridden:
+        detail += f" ({who} override)"
+    return Badge(kind=eb.kind, detail=detail)
+
+
+def compute_results(
+    scenario: str, state: CityState, overridden: tuple[str, ...] = (), all_paths: bool = True
+) -> Results:
+    """Run the P2 engine on ``state``: MC + cascade (evaluate), exact G, bands, and attack paths
+    for every asset when ``all_paths`` (startup; under session overrides they are lazy, D-412)."""
     timings: dict[str, float] = {}
     with ENGINE_LOCK:
         t = time.perf_counter()
@@ -83,7 +116,9 @@ def compute_results(scenario: str, state: CityState) -> Results:
         gateway = gateway_values(state, risk.trials, risk.seed)
         timings["gateway_ms"] = 1000 * (time.perf_counter() - t)
         t = time.perf_counter()
-        paths = {aid: top_paths(state, aid, DEFAULT_PATHS_K) for aid in state.ids}
+        paths = (
+            {aid: top_paths(state, aid, DEFAULT_PATHS_K) for aid in state.ids} if all_paths else {}
+        )
         timings["paths_ms"] = 1000 * (time.perf_counter() - t)
         conf = [
             confidence(a, state.vulns[a.asset_id], state.traces[i])
@@ -97,8 +132,9 @@ def compute_results(scenario: str, state: CityState) -> Results:
         urgency=urgency_bands(gateway.G, state.assumptions),
         deciles=gateway_deciles(gateway.G),
         confidence=conf,
-        paths=paths,
         timings_ms=timings,
+        overridden=overridden,
+        _paths=paths,
     )
 
 
@@ -177,17 +213,28 @@ class ResultStore:
         if not overrides:
             return self.base[scenario]
         key = (scenario, overrides_key(overrides))
+        hit = self._lookup(key)
+        if hit is not None:
+            return hit
+        with ENGINE_LOCK:  # re-check under the lock: identical misses compute once (D-412)
+            hit = self._lookup(key)
+            if hit is not None:
+                return hit
+            res = compute_results(
+                scenario, self.state(scenario, overrides), tuple(sorted(overrides)), False
+            )
+            with self._lock:
+                self._cache[key] = res
+                while len(self._cache) > self.cache_size:
+                    self._cache.popitem(last=False)
+        return res
+
+    def _lookup(self, key: tuple[str, str]) -> Results | None:
         with self._lock:
             hit = self._cache.get(key)
             if hit is not None:
                 self._cache.move_to_end(key)
-                return hit
-        res = compute_results(scenario, self.state(scenario, overrides))
-        with self._lock:
-            self._cache[key] = res
-            while len(self._cache) > self.cache_size:
-                self._cache.popitem(last=False)
-        return res
+            return hit
 
 
 class SessionStore:
@@ -247,7 +294,7 @@ def resolve_scenario(store: ResultStore, scenario: str | None) -> str:
     name = scenario or store.default
     if name not in store.base:
         raise HTTPException(
-            404, f"unknown scenario {name!r}; available: {', '.join(store.scenarios)}"
+            404, f"unknown scenario {name[:64]!r}; available: {', '.join(store.scenarios)}"
         )
     return name
 

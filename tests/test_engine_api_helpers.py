@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from _cascade_reference import cascade_reference
 from test_cascade_equivalence import _random_state
 
 from cityrisk.config import load_actions, load_assumptions
@@ -42,6 +43,37 @@ def test_cascade_series_sums_to_hours_lost(demo: CityState) -> None:
         series = cascade_series(demo, singles[i])
         assert series.shape == (round(demo.assumptions.horizon_hours / step), demo.V)
         np.testing.assert_array_equal(series.sum(axis=0) * step, hours[i])
+
+
+def _per_step_reference(st: CityState, down0: np.ndarray) -> np.ndarray:
+    """Down state per step from the verbatim reference stepper: hours over the first k steps,
+    differenced (a series that is right in total but shifted in time fails this)."""
+    a = st.assumptions
+    step = a.cascade_step_hours
+    n = round(a.horizon_hours / step)
+    prev = np.zeros(down0.shape)
+    rows = []
+    for k in range(1, n + 1):
+        st_k = st.with_assumptions(a.model_copy(update={"horizon_hours": k * step}))
+        cum = cascade_reference(st_k, down0)
+        rows.append((cum - prev) / step > 0.5)
+        prev = cum
+    return np.stack(rows, axis=1)  # [sets, steps, V]
+
+
+def test_cascade_series_matches_reference_step_by_step(demo: CityState) -> None:
+    singles = np.eye(demo.V, dtype=bool)
+    ref = _per_step_reference(demo, singles)
+    for i in range(demo.V):
+        np.testing.assert_array_equal(cascade_series(demo, singles[i]), ref[i])
+    for seed in range(5):
+        rng = np.random.default_rng(900 + seed)
+        n = int(rng.integers(5, 25))
+        st = _random_state(seed, n, int(rng.integers(1, 3 * n)))
+        sets = rng.random((4, n)) < 0.3
+        ref = _per_step_reference(st, sets)
+        for j in range(len(sets)):
+            np.testing.assert_array_equal(cascade_series(st, sets[j]), ref[j])
 
 
 @pytest.mark.parametrize("seed", range(20))

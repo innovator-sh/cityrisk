@@ -21,7 +21,12 @@ from limits import parse as parse_limit
 from starlette.middleware.gzip import GZipMiddleware
 
 from api.deps import ResultStore, SessionStore
-from api.middleware import ProvenanceMiddleware, RateLimitMiddleware
+from api.middleware import (
+    BodyLimitMiddleware,
+    ErrorJSONMiddleware,
+    ProvenanceMiddleware,
+    RateLimitMiddleware,
+)
 from api.routers import (
     assets,
     assumptions,
@@ -42,7 +47,13 @@ log = logging.getLogger("cityrisk.api")
 ROUTERS = (health, city, assets, graph, paths, cascade, whatif, scenario, assumptions, model_card)
 RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
 GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x
-EXPOSED_HEADERS = ["X-Data-Provenance", "X-CityRisk-Profile", "X-CityRisk-Seed", "X-Request-ID"]
+EXPOSED_HEADERS = [
+    "X-Data-Provenance",
+    "X-CityRisk-Profile",
+    "X-CityRisk-Seed",
+    "X-Request-ID",
+    "Retry-After",
+]
 # FastAPI's built-in OpenTelemetry can add OTLP exporters from environment variables; the API makes
 # no network calls at runtime (research.md §0.2), so every part of it is off (defects.md D-408).
 TELEMETRY_OFF: TelemetryConfig = {
@@ -131,7 +142,10 @@ def create_app(
     for module in ROUTERS:
         app.include_router(module.router, prefix="/api")
 
-    # Added innermost first: provenance headers wrap CORS, gzip, then the rate limiter.
+    # Added innermost first. Outermost to innermost: provenance headers, CORS, gzip, rate limit,
+    # body limit, JSON 500s (inside CORS so the UI can read them, D-414).
+    app.add_middleware(ErrorJSONMiddleware)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
     if settings.rate_limit is not None:
         parse_limit(settings.rate_limit)  # middleware is built lazily: fail at startup instead
         app.add_middleware(RateLimitMiddleware, rate=settings.rate_limit, exempt=RATE_EXEMPT)

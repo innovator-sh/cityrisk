@@ -183,6 +183,7 @@
             "type": "string"
           },
           "rank": {
+            "description": "position in this response, after the sector filter and sort",
             "title": "Rank",
             "type": "integer"
           },
@@ -1937,6 +1938,14 @@
           "after": {
             "$ref": "#/components/schemas/Number"
           },
+          "assumptions_overridden": {
+            "description": "session and request override keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
           "before": {
             "$ref": "#/components/schemas/Number"
           },
@@ -1986,7 +1995,8 @@
           "changed_assets",
           "refusals",
           "trials",
-          "seed"
+          "seed",
+          "assumptions_overridden"
         ],
         "title": "WhatIfOut",
         "type": "object"
@@ -2441,6 +2451,7 @@
     },
     "/api/health": {
       "get": {
+        "description": "async: answered on the event loop, never queued behind engine work (D-412).",
         "operationId": "health_api_health_get",
         "responses": {
           "200": {

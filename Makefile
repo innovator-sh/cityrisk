@@ -14,7 +14,7 @@ lint:       ; $(PY) -m ruff check . && $(PY) -m mypy engine api
 test:       ; $(PY) -m pytest -q -m "not docker"
 seed:       ; $(PY) -m generator.build_city --profile $(PROFILE) --scenario $(SCENARIO) --out data/city/$(SCENARIO)/
 feeds:      ; $(PY) -m feeds.fetch_all
-run:        ; $(PY) -m api.openapi_export && $(PY) -m uvicorn api.main:app --reload --port 8000
+run:        ; $(PY) -m api.openapi_export && $(PY) -m uvicorn api.main:app --reload --port 8000 --no-access-log
 web:        ; cd web && npm run dev
 precompute: ; $(PY) -m engine.precompute
 bench:      ; $(PY) -m engine.bench

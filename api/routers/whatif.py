@@ -4,9 +4,18 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
 
-from api.deps import ENGINE_LOCK, get_overrides, get_store, resolve_scenario
+from api.deps import ENGINE_LOCK, annotate, get_overrides, get_store, resolve_scenario
 from api.overrides import OverrideError
-from api.schemas import ActionOut, ChangedAssetOut, RefusalOut, WhatIfIn, WhatIfOut, num
+from api.schemas import (
+    ActionOut,
+    Badge,
+    ChangedAssetOut,
+    RefusalOut,
+    WhatIfIn,
+    WhatIfOut,
+    num,
+)
+from engine.provenance import Badge as EngineBadge
 from engine.whatif import ActionInstance, run_whatif
 
 router = APIRouter(tags=["whatif"])
@@ -34,7 +43,17 @@ def whatif(body: WhatIfIn, request: Request) -> WhatIfOut:
             r = run_whatif(state, actions)
         except ValueError as exc:  # unknown action, malformed or unknown target
             raise HTTPException(422, str(exc)) from None
-    b = r.badges
+    session = sorted(get_overrides(request))
+    request_keys = sorted(body.assumption_overrides or {})
+
+    def badge(eb: EngineBadge) -> Badge:
+        """Name the overrides this what-if ran under, session and request (D-415)."""
+        out = annotate(eb, session, "session")
+        if request_keys:
+            out = annotate(EngineBadge(out.kind, out.detail), request_keys, "request")
+        return out
+
+    b = {k: badge(v) for k, v in r.badges.items()}
     return WhatIfOut(
         scenario=scenario,
         before=num(r.before, b["before"]),
@@ -45,8 +64,8 @@ def whatif(body: WhatIfIn, request: Request) -> WhatIfOut:
         changed_assets=[
             ChangedAssetOut(
                 asset_id=c.asset_id,
-                p_before=num(c.p_before, c.badges["p_before"]),
-                p_after=num(c.p_after, c.badges["p_after"]),
+                p_before=num(c.p_before, badge(c.badges["p_before"])),
+                p_after=num(c.p_after, badge(c.badges["p_after"])),
             )
             for c in r.changed_assets
         ],
@@ -60,4 +79,5 @@ def whatif(body: WhatIfIn, request: Request) -> WhatIfOut:
         ],
         trials=store.base[scenario].risk.trials,
         seed=state.seed,
+        assumptions_overridden=sorted(overrides),
     )

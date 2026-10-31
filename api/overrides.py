@@ -2,12 +2,15 @@
 
 Keys are dotted paths to numeric leaves of ``config/assumptions.yaml`` (``mfa_factor``,
 ``entry_weight.ot``, ``lr_clip.1``). Bounds come from the pydantic model's JSON schema, so the
-table can never disagree with validation. Keys that set the size of the computation, or that the
-response headers report, are read-only (``LOCKED``). Nothing here writes the YAML.
+table can never disagree with validation. Keys with no upper bound in the schema get an API bound of
+``API_HEADROOM`` x the configured value (D-411), which is also the slider range the table reports.
+Keys that set the size of the computation, or that the response headers report, are read-only
+(``LOCKED``). Values must be finite. Nothing here writes the YAML.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
@@ -35,6 +38,9 @@ LOCKED = frozenset(
 )
 
 
+API_HEADROOM = 10.0  # unbounded keys accept up to 10x their configured value (D-411)
+
+
 class OverrideError(ValueError):
     """A rejected override; the message is safe to return to the client."""
 
@@ -45,6 +51,7 @@ class Bound:
     maximum: float | None
     min_exclusive: bool
     max_exclusive: bool
+    api_max: bool = False  # maximum is the API headroom bound, not the schema's
 
 
 def _is_number(value: Any) -> bool:
@@ -96,6 +103,14 @@ def bound(key: str) -> Bound:
     return Bound(lo, hi, "exclusiveMinimum" in node, "exclusiveMaximum" in node)
 
 
+def effective_bound(key: str, default: float) -> Bound:
+    """The schema bound, plus ``API_HEADROOM`` x default where the schema has no maximum."""
+    b = bound(key)
+    if b.maximum is None and default > 0:
+        return Bound(b.minimum, API_HEADROOM * default, b.min_exclusive, False, api_max=True)
+    return b
+
+
 @lru_cache(maxsize=1)
 def notes() -> dict[str, str]:
     return load_assumption_notes()
@@ -143,12 +158,23 @@ def apply_overrides(base: Assumptions, overrides: Mapping[str, Any]) -> Assumpti
             raise OverrideError(f"unknown assumption key {key!r}")
         if not _is_number(value):
             raise OverrideError(f"{key!r} must be a number, got {value!r}")
+        try:
+            as_float = float(value)
+        except OverflowError:  # an int beyond float range, e.g. 10**400
+            raise OverrideError(f"{key!r} must be a finite number") from None
+        if not math.isfinite(as_float):
+            raise OverrideError(f"{key!r} must be a finite number")
         if isinstance(leaves[key], int):
-            if float(value) != int(value):
+            if not as_float.is_integer():
                 raise OverrideError(f"{key!r} must be a whole number, got {value!r}")
-            value = int(value)
+            value = int(as_float)
         else:
-            value = float(value)
+            value = as_float
+        b = effective_bound(key, leaves[key])
+        if b.api_max and b.maximum is not None and value > b.maximum:
+            raise OverrideError(
+                f"{key!r} must be <= {b.maximum:g} ({API_HEADROOM:g} x the configured value)"
+            )
         _set(data, key, value)
     try:
         return Assumptions.model_validate(data)

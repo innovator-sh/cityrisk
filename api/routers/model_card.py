@@ -27,8 +27,8 @@ def model_card() -> ModelCardOut:
     data = json.loads(METRICS.read_text(encoding="utf-8"))
     metrics = []
     for name, e in sorted(data.items()):
-        if not isinstance(e, dict) or not all(k in e for k in CORE):
-            continue
+        if not isinstance(e, dict) or not all(k in e for k in CORE) or not _is_number(e["value"]):
+            continue  # malformed entries are skipped; make ml-verify rejects them upstream
         detail = f"{name}: {e['metric']} {e['value']} on {e['split']}"
         if not e["gate_passed"]:
             detail += "; gate not passed, so the engine does not use this model"
@@ -41,7 +41,13 @@ def model_card() -> ModelCardOut:
                 split=str(e["split"]),
                 gate_passed=bool(e["gate_passed"]),
                 context=[
-                    NamedNumber(name=k, value=num(v, b))
+                    NamedNumber(
+                        name=k,
+                        value=num(
+                            v,
+                            Badge(kind="MODEL", detail=f"{name} metrics.json: {k} on {e['split']}"),
+                        ),
+                    )
                     for k, v in e.items()
                     if k not in CORE and _is_number(v)
                 ],

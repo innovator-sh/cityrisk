@@ -28,7 +28,7 @@ def cascade(asset_id: str, res: ResultsDep) -> CascadeOut:
     hours_badge = EngineBadge(
         "GRAPH", "cascade: restore_time_hours, dependency tolerances; cascade_step_hours"
     )
-    t_badge = EngineBadge("ASSUMPTION", "cascade_step_hours")
+    t_badge = EngineBadge("ASSUMPTION", "cascade_step_hours (t = step index x step)")
     return CascadeOut(
         asset_id=asset_id,
         horizon_hours=assumption_number(a.horizon_hours, "horizon_hours"),
@@ -37,9 +37,9 @@ def cascade(asset_id: str, res: ResultsDep) -> CascadeOut:
             CascadeStep(t=num(k * step, t_badge), down=[st.ids[j] for j in np.flatnonzero(row)])
             for k, row in enumerate(series)
         ],
-        impact=num(res.risk.impact_single[i], res.risk.badges["impact_single"]),
+        impact=num(res.risk.impact_single[i], res.b(res.risk.badges["impact_single"])),
         hours_lost=[
-            HoursLost(asset_id=st.ids[j], hours=num(hours[j], hours_badge))
+            HoursLost(asset_id=st.ids[j], hours=num(hours[j], res.b(hours_badge)))
             for j in np.argsort(-hours, kind="stable")
             if hours[j] > 0
         ],

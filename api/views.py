@@ -67,8 +67,8 @@ def city_payload(res: Results, profile: str, overrides: Mapping[str, Any]) -> Ci
         trials=res.risk.trials,
         count=st.V,
         sectors=[SectorCount(sector=s, count=n) for s, n in sorted(counts.items())],
-        city_risk=num(res.risk.city_risk, res.risk.badges["city_risk"]),
-        city_risk_se=num(res.risk.city_risk_se, res.risk.badges["city_risk_se"]),
+        city_risk=num(res.risk.city_risk, res.b(res.risk.badges["city_risk"])),
+        city_risk_se=num(res.risk.city_risk_se, res.b(res.risk.badges["city_risk_se"])),
         band=None,
         unit="PHE",
         top_gateways=[
@@ -77,8 +77,8 @@ def city_payload(res: Results, profile: str, overrides: Mapping[str, Any]) -> Ci
                 asset_id=st.ids[i],
                 name=st.assets[i].name,
                 sector=st.assets[i].sector,
-                G=num(g.G[i], g.badges["G"]),
-                G_se=num(g.G_se[i], g.badges["G_se"]),
+                G=num(g.G[i], res.b(g.badges["G"])),
+                G_se=num(g.G_se[i], res.b(g.badges["G_se"])),
                 urgency=res.urgency[i],
             )
             for r, i in enumerate(order)
@@ -108,10 +108,10 @@ def asset_out(res: Results, i: int, rank: int) -> AssetOut:
         zone=a.zone,
         lat=a.lat,
         lon=a.lon,
-        P=num(res.risk.P[i], res.risk.badges["P"]),
-        G=num(res.gateway.G[i], res.gateway.badges["G"]),
-        R=num(res.risk.R[i], res.risk.badges["R"]),
-        impact=num(res.risk.impact_single[i], res.risk.badges["impact_single"]),
+        P=num(res.risk.P[i], res.b(res.risk.badges["P"])),
+        G=num(res.gateway.G[i], res.b(res.gateway.badges["G"])),
+        R=num(res.risk.R[i], res.b(res.risk.badges["R"])),
+        impact=num(res.risk.impact_single[i], res.b(res.risk.badges["impact_single"])),
         urgency=res.urgency[i],
         confidence=res.confidence[i],
         top_driver=top_driver(st.traces[i]),
@@ -124,7 +124,7 @@ def record_out(a: Asset) -> AssetRecordOut:
     return AssetRecordOut.model_validate({**data, **numbers})
 
 
-def vuln_out(v: Vulnerability, trace: LikelihoodTrace) -> VulnOut:
+def vuln_out(v: Vulnerability, trace: LikelihoodTrace, res: Results) -> VulnOut:
     contrib = {c.cve_id: c for c in trace.contributions}[v.cve_id]
     nvd = feed_badge("nvd")
     epss = feed_badge("epss")
@@ -144,16 +144,18 @@ def vuln_out(v: Vulnerability, trace: LikelihoodTrace) -> VulnOut:
         fix_available=v.fix_available,
         fix_type=v.fix_type,
         p_source=v.p_source,
-        p_v=num(contrib.p_v, contrib.badges["p_v"]),
+        p_v=num(contrib.p_v, res.b(contrib.badges["p_v"])),
         p_v_source=contrib.source,
     )
 
 
-def trace_out(t: LikelihoodTrace) -> TraceOut:
-    b = t.badges
+def trace_out(t: LikelihoodTrace, res: Results) -> TraceOut:
+    b = {k: res.b(v) for k, v in t.badges.items()}
     return TraceOut(
         contributions=[
-            ContributionOut(cve_id=c.cve_id, p_v=num(c.p_v, c.badges["p_v"]), source=c.source)
+            ContributionOut(
+                cve_id=c.cve_id, p_v=num(c.p_v, res.b(c.badges["p_v"])), source=c.source
+            )
             for c in t.contributions
         ],
         vuln_p=num(t.vuln_p, b["vuln_p"]),
@@ -181,13 +183,13 @@ def path_out(res: Results, path: AttackPath, rank: int) -> PathOut:
     st = res.state
     return PathOut(
         rank=rank,
-        prob=num(path.prob, path.badges["prob"]),
+        prob=num(path.prob, res.b(path.badges["prob"])),
         hops=[
             HopOut(
                 asset_id=h.asset_id,
                 name=st.assets[st.index[h.asset_id]].name,
-                p_local=num(h.p_local, h.badges["p_local"]),
-                f_in=num(h.f_in, h.badges["f_in"]),
+                p_local=num(h.p_local, res.b(h.badges["p_local"])),
+                f_in=num(h.f_in, res.b(h.badges["f_in"])),
                 attack_ids=list(h.attack_ids),
                 techniques=[technique(t) for t in h.attack_ids],
             )

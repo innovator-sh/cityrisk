@@ -32,7 +32,8 @@ def models_loaded() -> list[str]:
 
 
 @router.get("/health", response_model=HealthOut)
-def health(request: Request) -> HealthOut:
+async def health(request: Request) -> HealthOut:
+    """async: answered on the event loop, never queued behind engine work (D-412)."""
     store = request.app.state.store
     settings = request.app.state.settings
     raw = MANIFEST.read_bytes()

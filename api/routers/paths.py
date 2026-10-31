@@ -28,7 +28,7 @@ def paths(
     if k > max_k:
         raise HTTPException(422, f"k must be <= {max_k} (CITYRISK_MAX_PATHS_K)")
     if k == DEFAULT_PATHS_K:
-        found = res.paths[asset_id]
+        found = res.paths(asset_id)
     else:
         with ENGINE_LOCK:
             found = top_paths(res.state, asset_id, k)

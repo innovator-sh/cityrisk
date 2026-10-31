@@ -9,8 +9,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import threading
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -142,12 +145,80 @@ def _all_responses(client: TestClient) -> list[tuple[str, Any]]:
         ("PUT /api/assumptions", client.put("/api/assumptions", json={"mfa_factor": 0.2}).json())
     )
     out.append(("DELETE /api/assumptions", client.delete("/api/assumptions").json()))
+    session = TestClient(client.app)  # numbers computed under session and request overrides
+    session.put("/api/assumptions", json={"mfa_factor": 0.2, "kev_floor": 0.8})
+    for url in (
+        "/api/city",
+        "/api/assets/WTR-004",
+        "/api/graph?kind=network",
+        "/api/cascade/PWR-003",
+        "/api/paths/WTR-009",
+    ):
+        out.append((f"session {url}", session.get(url).json()))
+    out.append(
+        (
+            "session POST /api/whatif",
+            session.post(
+                "/api/whatif",
+                json={"actions": [SEGMENT], "assumption_overrides": {"monitored_factor": 0.5}},
+            ).json(),
+        )
+    )
     return out
 
 
+def _badges(obj: Any) -> list[dict[str, str]]:
+    if isinstance(obj, dict):
+        if set(obj) == {"value", "badge"}:
+            return [obj["badge"]]
+        return [b for v in obj.values() for b in _badges(v)]
+    if isinstance(obj, list):
+        return [b for v in obj for b in _badges(v)]
+    return []
+
+
+ASSUMPTION_PREFIXES = (
+    "config/actions.json: ",
+    "profiles.",
+    "mc_trials override",
+    "validation bound of ",
+    "API bound: ",
+)
+
+
+def _assumption_key_ok(detail: str, keys: set[str]) -> bool:
+    if detail.startswith(ASSUMPTION_PREFIXES):
+        return True
+    return detail.split(" ")[0] in keys
+
+
 def test_every_number_has_badge(client: TestClient) -> None:
-    problems = {url: bad for url, body in _all_responses(client) if (bad := bare_numbers(body))}
+    responses = _all_responses(client)
+    problems = {url: bad for url, body in responses if (bad := bare_numbers(body))}
     assert not problems, json.dumps({k: v[:5] for k, v in problems.items()}, indent=1)
+    # Details, not just kinds (D-415): ASSUMPTION names a real key, FEED carries a fetch date.
+    from api.overrides import flatten
+
+    keys = set(flatten(load_assumptions())) | {"seed", "profile"}
+    badges = [b for _, body in responses for b in _badges(body)]
+    bad_assumption = {
+        b["detail"]
+        for b in badges
+        if b["kind"] == "ASSUMPTION" and not _assumption_key_ok(b["detail"], keys)
+    }
+    assert not bad_assumption
+    assert all(
+        re.search(r"fetched \d{4}-\d{2}-\d{2}", b["detail"]) for b in badges if b["kind"] == "FEED"
+    )
+    # Numbers computed under overrides say so.
+    by_url = dict(responses)
+    city_badge = by_url["session /api/city"]["city_risk"]["badge"]["detail"]
+    assert city_badge.endswith("session overrides: kev_floor, mfa_factor")
+    w = by_url["session POST /api/whatif"]
+    assert "request overrides: monitored_factor" in w["delta"]["badge"]["detail"]
+    assert w["assumptions_overridden"] == ["kev_floor", "mfa_factor", "monitored_factor"]
+    p_v = {v["cve_id"]: v for v in by_url["session /api/assets/WTR-004"]["vulns"]}
+    assert p_v["CVE-2023-6448"]["p_v"]["badge"]["detail"] == "kev_floor (session override)"
 
 
 def test_every_api_route_is_exercised(client: TestClient) -> None:
@@ -500,6 +571,10 @@ def test_locked_assumption_keys_are_refused(client: TestClient, key: str) -> Non
         {"no_such_key": 1},
         {"mfa_factor": True},
         {"mfa_factor": "0.1"},
+        {"icu_weight": 1e306},  # overflowed impact to inf before D-411
+        {"icu_weight": 30.5},  # over the API bound, 10 x the configured 3.0
+        {"life_safety_multiplier": 1e300},
+        {"planner.budget_hours": -1},
     ],
 )
 def test_assumption_bounds_are_enforced(client: TestClient, body: dict[str, Any]) -> None:
@@ -573,3 +648,173 @@ def test_startup_offline_under_20s() -> None:
         elapsed = time.perf_counter() - t
         assert c.get("/api/health").json()["startup_ms"] < 20000
     assert elapsed < 20.0
+
+
+RAW_BAD = [
+    b'{"icu_weight": Infinity}',
+    b'{"icu_weight": NaN}',
+    b'{"icu_weight": -Infinity}',
+    b'{"icu_weight": 1' + b"0" * 400 + b"}",  # 10**400: OverflowError before D-411
+    b'{"planner.ot_patch_window_max_days": NaN}',
+    b'{"planner.ot_patch_window_max_days": 1' + b"0" * 400 + b"}",
+]
+
+
+@pytest.mark.parametrize("raw", RAW_BAD, ids=range(len(RAW_BAD)))
+def test_non_finite_overrides_are_422(client: TestClient, raw: bytes) -> None:
+    session = TestClient(client.app)
+    headers = {"content-type": "application/json"}
+    assert session.put("/api/assumptions", content=raw, headers=headers).status_code == 422
+    body = b'{"actions": [], "assumption_overrides": ' + raw + b"}"
+    assert session.post("/api/whatif", content=body, headers=headers).status_code == 422
+
+
+def test_bad_override_never_poisons_a_session(client: TestClient) -> None:
+    """D-411: a rejected PUT stores nothing; the session keeps working with its old overrides."""
+    session = TestClient(client.app)
+    assert session.put("/api/assumptions", json={"mfa_factor": 0.2}).status_code == 200
+    for raw in RAW_BAD:
+        r = session.put(
+            "/api/assumptions", content=raw, headers={"content-type": "application/json"}
+        )
+        assert r.status_code == 422
+    assert session.get("/api/assumptions").json()["overridden"] == ["mfa_factor"]
+    for url in ("/api/city", "/api/assets", "/api/graph", "/api/cascade/PWR-003"):
+        assert session.get(url).status_code == 200, url
+    assert session.put("/api/assumptions", json={"icu_weight": 30}).status_code == 200  # at bound
+    assert session.get("/api/city").status_code == 200
+
+
+def test_empty_override_set_creates_no_session(client: TestClient) -> None:
+    session = TestClient(client.app)
+    r = session.put("/api/assumptions", json={})
+    assert r.status_code == 200 and "set-cookie" not in r.headers
+    r = session.put("/api/assumptions", json={"mfa_factor": 0.3})  # equal to the default
+    assert "set-cookie" not in r.headers
+
+
+def test_identical_cache_misses_compute_once(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D-412: concurrent first requests for the same override set run the engine once."""
+    from api import deps
+
+    calls: list[str] = []
+    real = deps.compute_results
+
+    def counting(*args: Any, **kwargs: Any) -> Any:
+        calls.append(args[0])
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(deps, "compute_results", counting)
+    sessions = [TestClient(client.app) for _ in range(6)]
+    for s in sessions:
+        s.put("/api/assumptions", json={"econ_weight": 0.0234})
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        codes = list(pool.map(lambda s: s.get("/api/city").status_code, sessions))
+    assert codes == [200] * 6 and len(calls) == 1
+
+
+def test_health_does_not_wait_for_the_engine() -> None:
+    """D-412: with every worker thread blocked on the engine lock, /api/health still answers.
+
+    One entered TestClient, so every request shares one event loop and its 40-thread pool. The
+    lock is released before the pool shuts down, so a regression fails instead of hanging.
+    """
+    from api.deps import ENGINE_LOCK
+
+    with TestClient(create_app(rate_limit="off")) as c:
+        c.put("/api/assumptions", json={"econ_weight": 0.0345})  # /city becomes a cache miss
+        pool = ThreadPoolExecutor(max_workers=46)
+        ENGINE_LOCK.acquire()
+        held = True
+        try:
+            blocked = [pool.submit(c.get, "/api/city") for _ in range(45)]
+            threading.Event().wait(1.0)  # let them occupy the thread pool
+            try:
+                health = pool.submit(c.get, "/api/health").result(timeout=10)
+            finally:
+                still_waiting = not any(f.done() for f in blocked)
+                ENGINE_LOCK.release()
+                held = False
+            assert health.status_code == 200 and still_waiting
+            assert all(f.result(timeout=60).status_code == 200 for f in blocked)
+        finally:
+            if held:
+                ENGINE_LOCK.release()
+            pool.shutdown(wait=True)
+
+
+def test_engine_caches_are_only_touched_under_the_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-404/D-416: every access to the engine's two memo caches happens with ENGINE_LOCK held,
+    from startup through every engine-calling route (the concurrency test alone could not tell)."""
+    from collections import OrderedDict
+
+    import engine.attack_mc
+    import engine.risk
+    from api.deps import ENGINE_LOCK
+
+    log: list[str] = []
+
+    class Guarded(OrderedDict):  # type: ignore[type-arg]
+        def _check(self, op: str) -> None:
+            log.append(op if ENGINE_LOCK._is_owned() else f"UNLOCKED {op}")  # type: ignore[attr-defined]
+
+        def get(self, *a: Any) -> Any:
+            self._check("get")
+            return super().get(*a)
+
+        def __getitem__(self, k: Any) -> Any:
+            self._check("getitem")
+            return super().__getitem__(k)
+
+        def __setitem__(self, k: Any, v: Any) -> None:
+            self._check("setitem")
+            super().__setitem__(k, v)
+
+        def __contains__(self, k: object) -> bool:
+            self._check("contains")
+            return super().__contains__(k)
+
+        def move_to_end(self, *a: Any, **kw: Any) -> None:
+            self._check("move_to_end")
+            super().move_to_end(*a, **kw)
+
+        def popitem(self, *a: Any, **kw: Any) -> Any:
+            self._check("popitem")
+            return super().popitem(*a, **kw)
+
+        def setdefault(self, *a: Any) -> Any:
+            self._check("setdefault")
+            return super().setdefault(*a)
+
+    monkeypatch.setattr(engine.attack_mc, "_RUN_CACHE", Guarded())
+    monkeypatch.setattr(engine.risk, "_IMPACT_CACHE", Guarded())
+    with TestClient(create_app(rate_limit="off")) as c:
+        c.put("/api/assumptions", json={"life_safety_multiplier": 2.5})
+        for url in (
+            "/api/city",
+            "/api/assets",
+            "/api/assets/WTR-004",
+            "/api/graph",
+            "/api/paths/WTR-009?k=5",
+            "/api/cascade/PWR-003",
+            "/api/scenario/vendor_compromise",
+        ):
+            assert c.get(url).status_code == 200, url
+        for act in (SEGMENT, PLC_PATCH, {"id": "remove_exposure", "target": "PWR-001"}):
+            assert c.post("/api/whatif", json={"actions": [act]}).status_code == 200
+        groups = [
+            t["target"]
+            for ctl in c.get("/api/assets/HLT-008").json()["controls"]
+            if ctl["action_id"] == "backup_upgrade"
+            for t in ctl["targets"]
+        ]
+        assert (
+            c.post(
+                "/api/whatif", json={"actions": [{"id": "backup_upgrade", "target": groups[0]}]}
+            ).status_code
+            == 200
+        )
+    assert len(log) > 50  # the guard really saw the engine work
+    assert not [op for op in log if op.startswith("UNLOCKED")]

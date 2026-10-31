@@ -124,7 +124,7 @@ class TopDriver(_Out):
 
 
 class AssetOut(_Out):
-    rank: int
+    rank: int = Field(description="position in this response, after the sector filter and sort")
     asset_id: str
     name: str
     sector: str
@@ -383,6 +383,7 @@ class WhatIfOut(_Out):
     refusals: list[RefusalOut]
     trials: int
     seed: int
+    assumptions_overridden: list[str] = Field(description="session and request override keys")
 
 
 # ---- /assumptions ------------------------------------------------------------------------------

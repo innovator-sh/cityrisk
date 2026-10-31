@@ -13,6 +13,11 @@ read from the environment.
 | ``CITYRISK_SESSION_CAP`` | ``256`` | sessions with assumption overrides kept in memory (LRU) |
 | ``CITYRISK_RESULT_CACHE`` | ``16`` | (scenario, overrides) results kept in memory (LRU) |
 | ``CITYRISK_MAX_PATHS_K`` | ``10`` | largest ``k`` accepted by ``/paths/{id}`` |
+| ``CITYRISK_MAX_BODY_BYTES`` | ``65536`` | largest request body accepted (413 above it) |
+| ``CITYRISK_COOKIE_SECURE`` | ``0`` | ``1`` sets ``Secure`` on the session cookie (HTTPS deploys) |
+| ``CITYRISK_COOKIE_SAMESITE`` | ``lax`` | ``lax``, ``strict`` or ``none`` (``none`` needs Secure) |
+
+Sessions, cached results and the rate limiter live in one process: run a single worker.
 """
 
 from __future__ import annotations
@@ -20,6 +25,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +38,11 @@ DEFAULTS = {
     "CITYRISK_SESSION_CAP": "256",
     "CITYRISK_RESULT_CACHE": "16",
     "CITYRISK_MAX_PATHS_K": "10",
+    "CITYRISK_MAX_BODY_BYTES": "65536",
+    "CITYRISK_COOKIE_SECURE": "0",
+    "CITYRISK_COOKIE_SAMESITE": "lax",
 }
+SameSite = Literal["lax", "strict", "none"]
 
 
 def _env(name: str) -> str:
@@ -60,6 +70,9 @@ class Settings:
     session_cap: int
     result_cache: int
     max_paths_k: int
+    max_body_bytes: int
+    cookie_secure: bool
+    cookie_samesite: SameSite
 
     @classmethod
     def from_env(
@@ -80,6 +93,14 @@ class Settings:
                 "CITYRISK_CORS_ORIGINS must list origins explicitly: sessions use cookies, "
                 "and a credentialed wildcard would let any site read them"
             )
+        secure_raw = _env("CITYRISK_COOKIE_SECURE").strip()
+        if secure_raw not in ("0", "1"):
+            raise ValueError(f"CITYRISK_COOKIE_SECURE must be 0 or 1, got {secure_raw!r}")
+        samesite = _env("CITYRISK_COOKIE_SAMESITE").strip().lower()
+        if samesite not in ("lax", "strict", "none"):
+            raise ValueError(f"CITYRISK_COOKIE_SAMESITE must be lax, strict or none: {samesite!r}")
+        if samesite == "none" and secure_raw != "1":
+            raise ValueError("CITYRISK_COOKIE_SAMESITE=none needs CITYRISK_COOKIE_SECURE=1")
         return cls(
             profile=profile or _env("CITYRISK_PROFILE"),
             scenario=scenario or _env("CITYRISK_SCENARIO"),
@@ -89,4 +110,7 @@ class Settings:
             session_cap=_positive_int("CITYRISK_SESSION_CAP"),
             result_cache=_positive_int("CITYRISK_RESULT_CACHE"),
             max_paths_k=_positive_int("CITYRISK_MAX_PATHS_K"),
+            max_body_bytes=_positive_int("CITYRISK_MAX_BODY_BYTES"),
+            cookie_secure=secure_raw == "1",
+            cookie_samesite=cast(SameSite, samesite),
         )

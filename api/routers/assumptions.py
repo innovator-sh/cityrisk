@@ -12,7 +12,15 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, HTTPException, Request, Response
 
 from api.deps import SESSION_COOKIE, get_overrides, get_sessions, get_store
-from api.overrides import LOCKED, OverrideError, apply_overrides, bound, flatten, note
+from api.overrides import (
+    API_HEADROOM,
+    LOCKED,
+    OverrideError,
+    apply_overrides,
+    effective_bound,
+    flatten,
+    note,
+)
 from api.schemas import AssumptionRow, AssumptionsIn, AssumptionsOut, Number, num
 from api.views import assumption_number
 from cityrisk.config import Assumptions
@@ -21,10 +29,15 @@ from engine.provenance import Badge as EngineBadge
 router = APIRouter(tags=["assumptions"])
 
 
-def _bound_number(value: float | None, key: str) -> Number | None:
+def _bound_number(value: float | None, key: str, api: bool = False) -> Number | None:
     if value is None:
         return None
-    return num(value, EngineBadge("ASSUMPTION", f"schema bound of {key}"))
+    detail = (
+        f"API bound: {API_HEADROOM:g} x configured {key} (api/overrides.py)"
+        if api
+        else f"validation bound of {key} (cityrisk/config.py)"
+    )
+    return num(value, EngineBadge("ASSUMPTION", detail))
 
 
 def table(base: Assumptions, overrides: dict[str, Any]) -> AssumptionsOut:
@@ -32,7 +45,7 @@ def table(base: Assumptions, overrides: dict[str, Any]) -> AssumptionsOut:
     default = flatten(base)
     rows = []
     for key, value in current.items():
-        b = bound(key)
+        b = effective_bound(key, default[key])
         overridden = key in overrides
         rows.append(
             AssumptionRow(
@@ -43,7 +56,7 @@ def table(base: Assumptions, overrides: dict[str, Any]) -> AssumptionsOut:
                 ),
                 default=assumption_number(default[key], key),
                 minimum=_bound_number(b.minimum, key),
-                maximum=_bound_number(b.maximum, key),
+                maximum=_bound_number(b.maximum, key, api=b.api_max),
                 min_exclusive=b.min_exclusive,
                 max_exclusive=b.max_exclusive,
                 editable=key not in LOCKED,
@@ -71,9 +84,22 @@ def put_assumptions(
         raise HTTPException(422, str(exc)) from None
     defaults = flatten(base)
     merged = {k: v for k, v in merged.items() if v != defaults[k]}
-    token = get_sessions(request).put(request.cookies.get(SESSION_COOKIE), merged)
-    response.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", path="/")
-    return table(base, merged)
+    out = table(base, merged)  # build the response before storing anything (D-411)
+    sessions = get_sessions(request)
+    token = request.cookies.get(SESSION_COOKIE)
+    if not merged:  # back to the defaults: no session needed
+        sessions.clear(token)
+        return out
+    settings = request.app.state.settings
+    response.set_cookie(
+        SESSION_COOKIE,
+        sessions.put(token, merged),
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+        path="/",
+    )
+    return out
 
 
 @router.delete("/assumptions", response_model=AssumptionsOut)
