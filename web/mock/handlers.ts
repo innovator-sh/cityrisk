@@ -1,7 +1,7 @@
 /**
  * msw handlers: the mock API (defects.md D-601, D-612). Serves what `record_snapshot.py` recorded
- * from the real Phase 4 API, in the wire shapes of `src/api/types.gen.ts`, plus hand-written
- * plan, timeline, replay, uncertainty and explain (P5, P7 routes that do not exist yet). Fixtures
+ * from the real API (P4 and P5 routes, one replay run included), in the wire shapes of
+ * `src/api/types.gen.ts`, plus a hand-written explain (P7, not built yet). Fixtures
  * load lazily, one file per request, so the mock costs nothing in a real-mode build. Where the
  * mock cannot reproduce the engine (multi-action what-ifs, edits to assumptions, non-baseline
  * graphs and details) the limit is stated in the response or in the README.
@@ -9,7 +9,7 @@
 import { delay, http, HttpResponse } from 'msw'
 import { adaptAsset } from '../src/api/adapters'
 import type { components } from '../src/api/types.gen'
-import type { Num, ReplayStartRequest, Timeline } from '../src/api/types'
+import type { Num, ReplayStartRequest } from '../src/api/types'
 import { explainFor } from './explain'
 
 type W = components['schemas']
@@ -191,8 +191,9 @@ export const handlers = [
 
   http.get('/api/model-card', async () => HttpResponse.json(await fixture('model_card.json'))),
 
+  // Before a replay the real API answers with no points and the live state (D-527).
   http.get('/api/timeline', async () =>
-    HttpResponse.json(await fixture<Timeline>('timeline.json')),
+    HttpResponse.json(await fixture<W['TimelineOut']>('timeline_idle.json')),
   ),
 
   http.get('/api/uncertainty', async ({ request }) => {
@@ -213,13 +214,15 @@ export const handlers = [
     const body = (await request.json()) as ReplayStartRequest
     const id = `mock-${replays.size + 1}`
     replays.set(id, body)
-    return HttpResponse.json({ replay_id: id })
+    // The recorded start reply says which source this machine really played (fallback included).
+    const started = await fixture<W['ReplayStartOut']>('replay_start.json')
+    return HttpResponse.json({ ...started, replay_id: id })
   }),
 
   http.get('/api/replay/stream', async ({ request }) => {
     const id = new URL(request.url).searchParams.get('replay_id') ?? ''
     const speed = replays.get(id)?.speed ?? 50
-    const tl = await fixture<Timeline>('timeline.json')
+    const tl = await fixture<W['TimelineOut']>('timeline.json')
     const interval = Math.max(120, 6000 / speed)
     const enc = new TextEncoder()
     let i = 0
@@ -245,7 +248,10 @@ export const handlers = [
     })
   }),
 
-  http.post('/api/replay/stop', async () => HttpResponse.json({ ok: true })),
+  http.post('/api/replay/stop', async ({ request }) => {
+    const body = (await request.json()) as { replay_id: string }
+    return HttpResponse.json({ replay_id: body.replay_id, stopped: true })
+  }),
 
   http.get('/api/explain/:id', async ({ params }) => {
     const id = String(params.id)

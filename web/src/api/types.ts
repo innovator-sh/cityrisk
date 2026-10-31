@@ -161,6 +161,11 @@ export interface WhyOut {
   p_local: Num
   p_source: PSource | null
   warnings: string[]
+  /** How the local chance becomes the final chance: P = p_local x reach (D-517). */
+  entry_weight: Num
+  reach: Num
+  /** Where the loss lands if only this asset falls, by sector (empty when no service stops). */
+  impact_by_sector: { sector: Sector; impact: Num }[]
 }
 
 export interface Technique {
@@ -365,6 +370,10 @@ export interface TimelinePoint {
   p_after: Num
   city_risk: Num
   threat_level: ThreatLevel
+  /** True on ticks the replay labels as an attack. */
+  attack: boolean
+  /** `hai`, `msu` or `synthetic`: the badge on the numbers says which. */
+  source: string
 }
 
 export interface KevMarker {
@@ -376,10 +385,22 @@ export interface KevMarker {
 export interface Timeline {
   points: TimelinePoint[]
   kev_markers: KevMarker[]
-  /** Live city risk, its no-evidence baseline and level (P5-2); absent in older mocks. */
-  city_risk?: Num
-  baseline?: Num
-  threat_level?: ThreatLevel
+  /** Live city risk, its no-evidence baseline and level (P5-2). */
+  city_risk: Num
+  baseline: Num
+  threat_level: ThreatLevel
+  replays: ReplayStatus[]
+}
+
+export interface ReplayStatus {
+  replay_id: string
+  source: string
+  file: string
+  asset_id: string
+  count: number
+  done: boolean
+  stopped: boolean
+  error: string | null
 }
 
 export interface ReplayStartRequest {
@@ -391,6 +412,12 @@ export interface ReplayStartRequest {
 
 export interface ReplayStarted {
   replay_id: string
+  source: string
+  file: string
+  /** The asset whose probability the replay moves. */
+  asset_id: string
+  /** Why the requested source was replaced (no replay files here), or null. */
+  fallback: string | null
 }
 
 export interface PlanStep {

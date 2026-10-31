@@ -8,8 +8,8 @@ The FastAPI app is started in-process (no network, no port) and every P4 route i
 as the browser will call it; each response is written verbatim, so the mock serves the same wire
 shapes, badges and values as `make run` (`web/src/api/types.gen.ts` describes them). The baseline
 scenario gets the full set; the other scenarios get `city.json` and `assets.json` so the scenario
-switch changes the ranking; `/uncertainty` and `/plan` (P5) are recorded for every scenario. Routes
-that do not exist yet (timeline, replay: P5-1/P5-2; explain: P7) are hand-written in the shapes of `web/src/api/types.ts`, and their badge
+switch changes the ranking; `/uncertainty`, `/plan`, `/timeline` and one `/replay` run (P5) are recorded for every scenario. Routes
+that do not exist yet (explain: P7) are hand-written in the shapes of `web/src/api/types.ts`, and their badge
 details say "mock". This is a dev-time tool; it is not part of the Python test suite.
 """
 
@@ -64,6 +64,11 @@ class Api:
         return r.json()
 
 
+REPLAY_SPEED = 1000  # ticks per second: a full replay takes about 10 s
+REPLAY_STRIDE = 5  # keep every 5th tick in the fixture
+REPLAY_TIMEOUT_S = 90
+
+
 def mock_num(value: float, detail: str, kind: str = "GRAPH") -> dict[str, Any]:
     return {"value": value, "badge": {"kind": kind, "detail": detail}}
 
@@ -84,34 +89,29 @@ def record_whatifs(api: Api, details: dict[str, Any]) -> dict[str, Any]:
 # ---- hand-written pieces (routes that do not exist yet) ------------------------------------------
 
 
-def timeline_payload(details: dict[str, Any], city: Any) -> dict[str, Any]:
-    """Hand-written replay series scaled to the real city risk; KEV markers come from the API."""
-    detail = "mock series scaled to the API city risk, not engine output"
-    base = city["city_risk"]["value"]
-    shape = [1.0, 1.0, 1.0, 1.0, 1.0, 1.002, 1.035, 1.097, 1.16, 1.211, 1.242, 1.25, 1.245, 1.238,
-             1.234, 1.23]
-    points = []
-    for k, m in enumerate(shape):
-        level = "high" if m >= 1.3 else "elevated" if m >= 1.1 else "baseline"
-        points.append(
-            {
-                "ts": f"2026-10-31T14:{k * 2:02d}:00Z",
-                "asset_id": "WTR-009",
-                "score": mock_num(0.2 + 0.05 * k, "mock replay score", "MODEL"),
-                "lr": mock_num(1 + 0.4 * k, detail),
-                "p_before": mock_num(0.003, detail),
-                "p_after": mock_num(0.003 * (1 + 0.4 * k), detail),
-                "city_risk": mock_num(base * m, detail),
-                "threat_level": level,
-            }
-        )
-    kev = [
-        {"cve_id": v["cve_id"], "asset_id": aid, "date_added": v["kev_date_added"]}
-        for aid, d in details.items()
-        for v in d["vulns"]
-        if v["in_kev"] and v["kev_date_added"]
-    ]
-    return {"points": points, "kev_markers": sorted(kev, key=lambda k: (k["date_added"], k["cve_id"]))}
+def record_replay(api: Api, out: Path) -> None:
+    """Run one real replay in-process and record the idle timeline, the start reply and the series.
+
+    The replay is whatever the API serves on this machine: the real HAI file if `make replay-data`
+    was run, otherwise the labelled synthetic fallback (D-524). The series is thinned (every
+    REPLAY_STRIDE-th tick) so the fixture stays small while the burst is kept.
+    """
+    write(out / "timeline_idle.json", api.get("/timeline"))
+    r = api.c.post("/api/replay/start", json={"source": "hai", "speed": REPLAY_SPEED})
+    r.raise_for_status()
+    started = r.json()
+    deadline = time.time() + REPLAY_TIMEOUT_S
+    tl = api.get("/timeline")
+    while time.time() < deadline:
+        tl = api.get("/timeline")
+        if tl["replays"] and tl["replays"][0]["done"]:
+            break
+        time.sleep(0.5)
+    tl["points"] = tl["points"][::REPLAY_STRIDE]
+    write(out / "replay_start.json", started)
+    write(out / "timeline.json", tl)
+    api.c.post("/api/replay/stop", json={"replay_id": started["replay_id"]})
+    print(f"replay recorded: {len(tl['points'])} points, source {started['source']}")
 
 
 def main() -> int:
@@ -143,7 +143,7 @@ def main() -> int:
         ids = [a["asset_id"] for a in api.get("/assets", scenario="baseline")]
         details = {i: api.get(f"/assets/{i}") for i in ids} if not args.quick else {}
         if not args.quick:
-            write(out / "timeline.json", timeline_payload(details, city))
+            record_replay(api, out)
             for aid, d in details.items():
                 write(out / "assets" / f"{aid}.json", d)
                 write(out / "cascade" / f"{aid}.json", api.get(f"/cascade/{aid}"))

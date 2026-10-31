@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { API_MODE, api } from '../api/client'
 import { useAssets, useHealth, useSwitchScenario } from '../api/hooks'
 import { useScenario } from '../api/scenario'
+import { toggleTheme, useTheme } from '../state/theme'
 import { Icon } from '../components/Icon'
 import { useActivity } from '../state/activity'
 import { useSelection } from '../state/selection'
@@ -74,6 +75,7 @@ function AssetSearch() {
 export function Topbar() {
   const health = useHealth()
   const [sources, toggleSources] = useSources()
+  const theme = useTheme()
   const switchScenario = useSwitchScenario()
   const active = useScenario()
   const qc = useQueryClient()
@@ -111,6 +113,15 @@ export function Topbar() {
         >
           <Icon name="tag" />
           Sources
+        </button>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme'}
+          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-r2 border border-transparent text-ink2 hover:bg-hover hover:text-ink"
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
         <label className="sr-only" htmlFor="scenario">
           Scenario

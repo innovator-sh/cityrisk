@@ -15,7 +15,7 @@ function EventSheet({ e, onClose }: { e: ActivityEvent; onClose: () => void }) {
   const { open } = useSelection()
   return (
     <>
-      <div className="fixed inset-0 z-[70] bg-black/50" onClick={onClose} aria-hidden />
+      <div className="fixed inset-0 z-[70] bg-scrim" onClick={onClose} aria-hidden />
       <aside
         role="dialog"
         aria-modal="true"

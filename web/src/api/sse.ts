@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { adaptTimelinePoint } from './adapters'
 import { API_BASE } from './client'
+import type { components } from './types.gen'
 import type { TimelinePoint } from './types'
 
 export interface ReplayStream {
@@ -17,13 +19,19 @@ export function useReplayStream(replayId: string | null): ReplayStream {
   const [state, setState] = useState<ReplayStream>({ points: [], running: false, error: null })
 
   useEffect(() => {
-    if (!replayId) return
+    if (!replayId) {
+      // Stopped from the panel: keep the points already drawn but leave the running state.
+      setState((s) => (s.running ? { ...s, running: false } : s))
+      return
+    }
     setState({ points: [], running: true, error: null })
     const es = new EventSource(
       `${API_BASE}/replay/stream?replay_id=${encodeURIComponent(replayId)}`,
     )
     es.onmessage = (ev) => {
-      const point = JSON.parse(ev.data as string) as TimelinePoint
+      const point = adaptTimelinePoint(
+        JSON.parse(ev.data as string) as components['schemas']['TimelinePointOut'],
+      )
       setState((s) => ({ ...s, points: [...s.points, point] }))
     }
     es.addEventListener('end', () => {

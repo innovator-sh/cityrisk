@@ -233,12 +233,12 @@ function Why({ a }: { a: AssetDetail }) {
     },
     { label: 'Security software factor', n: w.edr_factor },
     { label: 'Local chance', n: w.p_local, note: 'Before any attacker has to get there' },
-    {
-      label: 'Chance it is compromised',
-      n: a.P,
-      note: 'Local chance combined with how easily attackers reach it through other assets',
-    },
+    { label: 'Entry weight', n: w.entry_weight, note: 'How exposed the asset is to start from' },
+    { label: 'Reach through other assets', n: w.reach },
+    { label: 'Chance it is compromised', n: a.P, note: 'Local chance times reach' },
   ]
+  const sectors = w.impact_by_sector
+  const maxLoss = Math.max(0, ...sectors.map((s) => s.impact.value))
   return (
     <div>
       <ul>
@@ -254,9 +254,27 @@ function Why({ a }: { a: AssetDetail }) {
         ))}
       </ul>
       <p className="mt-3 text-[12.5px] text-ink3">
-        Assets are ranked by the city risk removed if secured, not by their own chance. The Cascade
-        tab shows where the loss lands if this asset falls.
+        Assets are ranked by the city risk removed if secured, not by their own chance.
       </p>
+      <h4 className="mb-2 mt-6 text-[13px] text-ink3">Where the loss lands if this asset falls</h4>
+      {sectors.length === 0 ? (
+        <p className="text-[14px] text-ink2">
+          No other service stops if only this asset falls. Its risk comes from what it lets an
+          attacker reach.
+        </p>
+      ) : (
+        <ul>
+          {sectors.map((s) => (
+            <li key={s.sector} className="py-1.5">
+              <div className="flex items-baseline justify-between text-[14px]">
+                <span>{SECTOR_LABEL[s.sector]}</span>
+                <Num n={s.impact} format={fmtPhe} unit="PHE" />
+              </div>
+              <Bar value={s.impact.value} max={maxLoss} tone="risk" />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -491,7 +509,7 @@ export function AssetSheet() {
   const a = asset.data
   return (
     <>
-      <div className="fixed inset-0 z-[70] bg-black/50" onClick={close} aria-hidden />
+      <div className="fixed inset-0 z-[70] bg-scrim" onClick={close} aria-hidden />
       <aside
         role="dialog"
         aria-modal="true"

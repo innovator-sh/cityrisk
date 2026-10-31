@@ -59,4 +59,4 @@ E2E_BASE_URL=http://localhost:5173 E2E_API=real npm run e2e   # same specs again
 - The browser never computes a number. `src/format.ts` only changes units and rounding.
 - Every number has a provenance mark (`data-number` next to `data-badge`); tests and e2e walk the page.
 - No network call leaves localhost: fonts are self-hosted (IBM Plex Sans, SIL OFL) and the map has no tiles.
-- Dark theme first. Colours are CSS variables in `src/index.css`; a light theme is a second variable block.
+- Two themes, dark by default, light from the header switch. Colours are CSS variables in `src/index.css` (one block per theme, same names); `src/theme.test.ts` keeps every text colour at WCAG AA contrast in both.
