@@ -77,17 +77,29 @@ def test_closure_reaches_cityrisk() -> None:
 
 
 API_FORBIDDEN = {"generator", "feeds", "ml"}  # dev-time code and model training (D-025)
+API_ALLOWED_ML = {"ml.replay"}  # reads pre-scored parquet only: no model is loaded (P5-1, D-025)
 
 
 def test_api_imports_no_dev_time_or_training_code() -> None:
-    """P4: api/ wraps engine/ and cityrisk/; never the generator, feed fetchers or ml/."""
+    """P4: api/ wraps engine/ and cityrisk/; never the generator, the feed fetchers or ml/,
+    except ml.replay (replay over pre-scored files, P5-1)."""
     bad, seen = [], set()
     for path in sorted((ROOT / "api").rglob("*.py")):
         rel = path.relative_to(ROOT).with_suffix("")
         name = ".".join(rel.parts).removesuffix(".__init__")
         seen |= {imp.split(".")[0] for imp in _imports(name, path)}
         bad += [
-            f"{name}: {imp}" for imp in _imports(name, path) if imp.split(".")[0] in API_FORBIDDEN
+            f"{name}: {imp}"
+            for imp in _imports(name, path)
+            if imp.split(".")[0] in API_FORBIDDEN and imp not in API_ALLOWED_ML
         ]
     assert not bad
     assert {"engine", "cityrisk", "fastapi"} <= seen  # the scan really read the API
+
+
+def test_replay_module_loads_no_model_libraries() -> None:
+    """The one ml/ module the API may import must not pull in scikit-learn, xgboost or joblib."""
+    path = ROOT / "ml" / "replay.py"
+    imports = {imp.split(".")[0] for imp in _imports("ml.replay", path)}
+    assert not imports & {"sklearn", "xgboost", "joblib", "shap", "torch"}
+    assert not {i for i in _imports("ml.replay", path) if i.startswith("ml.") and i != "ml.replay"}
