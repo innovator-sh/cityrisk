@@ -12,9 +12,16 @@ Data derived from the HAI Security Dataset is redistributed in this repository:
   CC BY-SA 4.0 as well (https://creativecommons.org/licenses/by-sa/4.0/). See
   data/city/replay/README.md.
 
-Third-party data not redistributed in this repository:
-- MSU/ORNL Power System Attack Datasets (Adhikari, Pan, Morris; licence unverified): the scored
-  replay series stay local until the authors confirm redistribution (defects.md D-033).
+Data derived from the MSU/ORNL Power System Attack Datasets is redistributed in this repository:
+- data/city/replay/msu_data4.parquet, msu_data5.parquet, msu_data10.parquet: per-row attack
+  scores computed from three held-out files by this project's msu_rf model, with the dataset's
+  event markers. Source: Power System Attack Datasets, Mississippi State University and Oak Ridge
+  National Laboratory (2014), by U. Adhikari, S. Pan and T. Morris; see S. Pan, T. Morris,
+  U. Adhikari, IEEE Transactions on Industrial Informatics 11(3):650-662, 2015,
+  DOI 10.1109/TII.2015.2420951, and IEEE Transactions on Smart Grid 6(6):3104-3113, 2015,
+  DOI 10.1109/TSG.2015.2409775. No licence is published for this dataset; the derived files are
+  included for non-commercial research and demonstration with attribution, will be removed on the
+  authors' request, and written permission has been requested. See data/city/replay/README.md.
 
 Threat-intelligence feeds cached under data/feeds/ (fetched once at development time):
 - CISA Known Exploited Vulnerabilities Catalog, https://www.cisa.gov/known-exploited-vulnerabilities-catalog

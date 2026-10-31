@@ -13,10 +13,9 @@ Badges: a source carries the model's MODEL badge only when ``metrics.json`` says
 (``engine.provenance.model_badge``). Rows marked ``provenance == "SYNTHETIC"`` (the contract
 stub) and the synthetic source are badged SYNTHETIC.
 
-Files: the scored HAI series are committed (CC BY-SA 4.0, ``data/city/replay/README.md``, D-528);
-the MSU series stay local (licence unknown, D-033) and ``make replay-data`` unpacks them from the
-drop archive. With no file for a source, or no drop, the API plays ``SyntheticReplay`` instead
-(P5-1; D-524).
+Files: the scored HAI and MSU series from the verified drop are committed with attribution
+(``data/city/replay/README.md``; D-528, D-529). With no file for a source, or no drop, the API
+plays ``SyntheticReplay`` instead (P5-1; D-524).
 """
 
 from __future__ import annotations
