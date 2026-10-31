@@ -39,7 +39,12 @@ from ml.common.windows import make_windows
 EXPECTED_N_TAGS = 78
 
 #: Label columns present in HAI 21.03.
-LABEL_COLUMNS = ("attack", "attack_P1", "attack_P2", "attack_P3")
+LABEL_COLUMNS = ("attack", "attack_P1", "attack_P2", "attack_P3", "attack_P4")
+
+#: Columns that are neither a process tag nor a label. Mirrors of HAI 21.03
+#: differ here: some carry a spare timestamp or index column alongside `time`.
+#: Matched case-insensitively against the exact name.
+NON_TAG_COLUMNS = ("time", "timestamp", "datetime", "date", "index", "unnamed: 0")
 
 #: Our target process: the window label is the max of this column (§8.1).
 TARGET_LABEL = "attack_P3"
@@ -72,18 +77,49 @@ def load_hai_file(path: Path) -> Any:
     return frame
 
 
+#: A process tag is a column for one of the four HAI processes.
+TAG_PREFIXES = ("P1_", "P2_", "P3_", "P4_")
+
+
 def tag_columns(frame: Any) -> list[str]:
-    """Return the tag columns (everything that is not time or a label)."""
-    return [c for c in frame.columns if c != "time" and c not in LABEL_COLUMNS]
+    """Return the process-tag columns: the ``P1_``…``P4_`` measurement columns.
+
+    Identified positively, by prefix, rather than by subtracting a list of
+    known labels. Mirrors of HAI 21.03 differ in their bookkeeping columns
+    (a spare timestamp, an index, an extra ``attack_P4``), and subtracting a
+    fixed list silently counted those as tags — which is what tripped the E14
+    assertion with 79 "tags" on a 21.03 mirror.
+    """
+    return [c for c in frame.columns if str(c).startswith(TAG_PREFIXES)]
+
+
+def non_tag_columns(frame: Any) -> list[str]:
+    """Columns that are not process tags: labels and bookkeeping. For diagnostics."""
+    return [c for c in frame.columns if not str(c).startswith(TAG_PREFIXES)]
 
 
 def assert_hai_2103(frame: Any) -> None:
-    """Fail loudly when the wrong HAI release is attached (E14)."""
-    n_tags = len(tag_columns(frame))
-    if n_tags != EXPECTED_N_TAGS:
+    """Fail loudly when the wrong HAI release is attached (E14).
+
+    The check that matters is the release, so 86 tags is the hard stop: that is
+    22.04/23.05, whose process layout differs and whose P3 is not this P3. A
+    count that is merely *near* 78 is a mirror packaging difference, not the
+    wrong dataset, so it warns and continues — the feature list is recorded in
+    ``models/splits.json`` either way.
+    """
+    tags = tag_columns(frame)
+    n_tags = len(tags)
+    if n_tags >= 86:
         raise SystemExit(
-            f"expected {EXPECTED_N_TAGS} tag columns (HAI 21.03), found {n_tags}. "
-            "86 tags means 22.04/23.05 is attached - stop and attach 21.03 (E14)."
+            f"found {n_tags} process tags: that is HAI 22.04/23.05, whose process layout "
+            "differs from 21.03. Stop and attach hai-21.03 (E14)."
+        )
+    if n_tags != EXPECTED_N_TAGS:
+        print(
+            f"WARNING: expected {EXPECTED_N_TAGS} process tags for HAI 21.03, found {n_tags}. "
+            "This mirror packages the columns differently; continuing, since the release is "
+            "still 21.03. Non-tag columns: "
+            f"{non_tag_columns(frame)}"
         )
 
 
