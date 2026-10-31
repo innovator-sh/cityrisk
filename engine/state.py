@@ -16,7 +16,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import sparse
 
-from cityrisk.config import Assumptions
+from cityrisk.config import Assumptions, load_profile
 from cityrisk.io import read_csv, read_json
 from cityrisk.models import Asset, Dependency, NetworkEdge, Vulnerability
 from engine.impact import loss_rates
@@ -45,6 +45,16 @@ class DepGroups:
     consumers: sparse.csr_matrix  # [G, V] 1 at the group's consumer
     size: IntArray  # [G] number of providers
 
+    def copy(self) -> DepGroups:
+        return DepGroups(
+            list(self.group_ids),
+            self.consumer.copy(),
+            self.tolerance.copy(),
+            self.providers.copy(),
+            self.consumers.copy(),
+            self.size.copy(),
+        )
+
 
 @dataclass
 class CityState:
@@ -66,6 +76,11 @@ class CityState:
     restore_h: FloatArray = field(default_factory=lambda: np.zeros(0))
     traces: list[LikelihoodTrace] = field(default_factory=list)
     groups: DepGroups | None = None
+    mc_trials: int = 0  # from profiles.yaml for assumptions.profile (D-210)
+    # Array-level edits that must survive refresh(): node index -> p_local, edge index -> f.
+    # Use override_p_local / override_edge_factor instead of writing the arrays (D-204).
+    p_override: dict[int, float] = field(default_factory=dict)
+    f_override: dict[int, float] = field(default_factory=dict)
 
     @property
     def V(self) -> int:
@@ -109,6 +124,7 @@ class CityState:
             assumptions=assumptions,
             seed=assumptions.seed,
             model_p=dict(model_p or {}),
+            mc_trials=load_profile(assumptions.profile).mc_trials,
         )
         state.edge_src = np.array([index[e.src] for e in edges], dtype=np.int64)
         state.edge_dst = np.array([index[e.dst] for e in edges], dtype=np.int64)
@@ -148,6 +164,25 @@ class CityState:
         self.loss_rate = loss_rates(self.assets, a)
         self.restore_h = np.array([x.restore_time_hours for x in self.assets], dtype=np.float64)
         self.groups = self._build_groups()
+        for i, p in self.p_override.items():
+            self.p_local[i] = p
+        for e, f in self.f_override.items():
+            self.f[e] = f
+
+    def override_p_local(self, asset_id: str, value: float) -> None:
+        """Pin an asset's p_local (e.g. an anomaly-updated prior); kept across refresh()."""
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"p_local override {value} outside [0, 1]")
+        i = self.index[asset_id]
+        self.p_override[i] = float(value)
+        self.p_local[i] = float(value)
+
+    def override_edge_factor(self, edge_index: int, value: float) -> None:
+        """Pin an edge factor (e.g. cutting IT->OT conduits); kept across refresh()."""
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"edge factor override {value} outside [0, 1] (E19)")
+        self.f_override[edge_index] = float(value)
+        self.f[edge_index] = float(value)
 
     def _build_groups(self) -> DepGroups:
         members: dict[str, list[Dependency]] = {}
@@ -194,6 +229,7 @@ class CityState:
             h.update(np.ascontiguousarray(arr).tobytes())
         h.update(self.groups.providers.indices.tobytes())
         h.update(self.groups.providers.indptr.tobytes())
+        h.update(self.groups.consumers.indices.tobytes())
         h.update(repr(self.assumptions.horizon_hours).encode())
         h.update(repr(self.assumptions.cascade_step_hours).encode())
         return h.hexdigest()
@@ -218,5 +254,8 @@ class CityState:
             loss_rate=self.loss_rate.copy(),
             restore_h=self.restore_h.copy(),
             traces=list(self.traces),
-            groups=self.groups,
+            groups=self.groups.copy() if self.groups is not None else None,
+            mc_trials=self.mc_trials,
+            p_override=dict(self.p_override),
+            f_override=dict(self.f_override),
         )

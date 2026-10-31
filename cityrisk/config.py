@@ -158,6 +158,14 @@ class Profile(_Cfg):
 # --------------------------------------------------------------------------- actions
 
 
+EFFECTS_BY_TARGET: dict[str, set[str]] = {
+    "vuln": {"remove_vuln"},
+    "edge": {"set_segmentation", "set_mfa", "set_monitored"},
+    "asset": {"remove_weakness", "set_exposure_class"},
+    "dependency": {"tolerance_hours_delta"},
+}
+
+
 class Action(_Cfg):
     id: Annotated[str, Field(pattern=r"^[a-z_]+$")]
     target: Literal["vuln", "edge", "asset", "dependency"]
@@ -165,6 +173,32 @@ class Action(_Cfg):
     effect: dict[EffectKey, bool | int | float | str | list[str]]
     ot_rule_applies: bool
     description: str
+
+    @model_validator(mode="after")
+    def _check_effect(self) -> Self:
+        """Effects must fit the target and can only lower risk (engine/whatif.py; D-207)."""
+        wrong = set(self.effect) - EFFECTS_BY_TARGET[self.target]
+        if wrong or not self.effect:
+            raise ValueError(
+                f"{self.id}: effect keys {sorted(self.effect)} invalid for {self.target}"
+            )
+        for key, value in self.effect.items():
+            ok = {
+                "set_segmentation": isinstance(value, str) and value in get_args(Segmentation),
+                "set_mfa": value is True,
+                "set_monitored": value is True,
+                "remove_vuln": value is True,
+                "remove_weakness": isinstance(value, list)
+                and bool(value)
+                and all(w in get_args(Weakness) for w in value),
+                "set_exposure_class": value == "internal",
+                "tolerance_hours_delta": isinstance(value, int | float)
+                and not isinstance(value, bool)
+                and value > 0,
+            }[key]
+            if not ok:
+                raise ValueError(f"{self.id}: invalid value {value!r} for effect {key}")
+        return self
 
 
 class ActionsFile(_Cfg):

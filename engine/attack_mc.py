@@ -47,7 +47,7 @@ MC_KEYS = [
 ]
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=4)  # each entry is [T,V]+[T,V]+[T,E] float64 (D-205)
 def _uniforms(seed: int, trials: int, n_nodes: int, n_edges: int) -> tuple[FloatArray, ...]:
     u_entry = stream(seed, "attack_mc.entry").random((trials, n_nodes))
     u_exploit = stream(seed, "attack_mc.exploit").random((trials, n_nodes))
@@ -66,10 +66,16 @@ def percolate(
     trials: int,
     seed: int,
     max_hops: int,
+    rows: IntArray | None = None,
 ) -> BoolArray:
-    """Compromised matrix [trials, V] for the given arrays (pure function)."""
+    """Compromised matrix [trials, V] (or [len(rows), V]) for the given arrays (pure function).
+
+    ``rows`` re-runs only those trials, on exactly the uniforms the full run would use.
+    """
     n_nodes, n_edges = len(p_local), len(edge_src)
     u_entry, u_exploit, u_edge = _uniforms(seed, trials, n_nodes, n_edges)
+    if rows is not None:
+        u_entry, u_exploit, u_edge = u_entry[rows], u_exploit[rows], u_edge[rows]
     exploit_ok = u_exploit < p_local
     compromised = (u_entry < entry_w) & exploit_ok
     if n_edges == 0:
@@ -126,8 +132,14 @@ class MCResult:
     badges: dict[str, Badge] = field(default_factory=dict)
 
 
+def trials_badge(state: CityState, trials: int) -> Badge:
+    if trials == state.mc_trials:
+        return Badge("ASSUMPTION", f"profiles.{state.assumptions.profile}.mc_trials")
+    return Badge("ASSUMPTION", f"mc_trials override ({trials})")
+
+
 def run(state: CityState, trials: int | None = None, seed: int | None = None) -> MCResult:
-    trials = trials or state.assumptions.mc_trials
+    trials = trials or state.mc_trials or state.assumptions.mc_trials
     seed = state.seed if seed is None else seed
     comp = percolate(
         state.p_local,
@@ -141,7 +153,7 @@ def run(state: CityState, trials: int | None = None, seed: int | None = None) ->
     )
     badges = {
         "P": graph_badge(MC_KEYS),
-        "trials": Badge("ASSUMPTION", "mc_trials"),
+        "trials": trials_badge(state, trials),
         "seed": Badge("ASSUMPTION", "seed"),
     }
     return MCResult(comp, comp.mean(axis=0), trials, seed, badges)
@@ -229,8 +241,8 @@ def top_paths(state: CityState, target: str, k: int = 3) -> list[AttackPath]:
                 float(g[nodes[i]][n]["f"]),
                 hop_techniques(state, n, entry=(i == 0)),
                 {
-                    "p_local": Badge("GRAPH", "likelihood §10.2"),
-                    "f_in": Badge("GRAPH", "edge factor §10.3"),
+                    "p_local": graph_badge(["kev_floor", "weakness_floor", "edr_factor"]),
+                    "f_in": graph_badge(["seg_base", "mfa_factor", "monitored_factor"]),
                 },
             )
             for i, n in enumerate(hops_nodes)

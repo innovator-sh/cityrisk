@@ -59,9 +59,9 @@ def synthetic_badge(detail: str = "synthetic city") -> Badge:
     return Badge("SYNTHETIC", detail)
 
 
-def model_badge(name: str, metrics: Path = METRICS) -> Badge | None:
+def model_badge(name: str, metrics: Path | None = None) -> Badge | None:
     """``"<model>: <metric> <value> on <split>"`` from metrics.json; None without a passed gate."""
-    entry = _read(metrics).get(name)
+    entry = _read(metrics or METRICS).get(name)
     if not entry or not entry.get("gate_passed"):
         return None
     return Badge("MODEL", f"{name}: {entry['metric']} {entry['value']} on {entry['split']}")

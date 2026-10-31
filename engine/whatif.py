@@ -18,12 +18,13 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+import numpy.typing as npt
 
 from cityrisk.config import Action, load_actions
-from cityrisk.models import ExposureClass
-from engine.attack_mc import run
-from engine.provenance import Badge
-from engine.risk import RISK_KEYS, trial_impacts
+from cityrisk.models import Asset, Dependency, ExposureClass, NetworkEdge
+from engine.attack_mc import MC_KEYS, run
+from engine.provenance import Badge, graph_badge
+from engine.risk import RISK_KEYS, set_down_ever, set_impacts, trial_impacts
 from engine.state import CityState
 
 
@@ -64,21 +65,94 @@ def _actions() -> dict[str, Action]:
     return {a.id: a for a in load_actions()}
 
 
+def _edge_rows(state: CityState, target: str) -> list[int]:
+    src, sep, dst = target.partition("->")
+    rows = [i for i, e in enumerate(state.edges) if e.src == src and e.dst == dst]
+    if not sep or not rows:
+        raise ValueError(f"no edge {target!r}")
+    return rows
+
+
+def _apply_one(new: CityState, spec: Action, act: ActionInstance) -> bool:
+    """Apply one action's effect to ``new``'s records; return True if anything changed.
+
+    Every effect can only lower risk: segmentation is applied only when it lowers seg_base, MFA
+    and monitoring can only be switched on, exposure only moves to a lower entry weight, and
+    tolerance deltas are positive (validated at config load). Updated records are re-validated.
+    """
+    a = new.assumptions
+    eff = spec.effect
+    changed = False
+    if spec.target == "vuln":
+        asset_id, _, cve_id = act.target.partition(":")
+        kept = [v for v in new.vulns[asset_id] if v.cve_id != cve_id]
+        changed = len(kept) != len(new.vulns[asset_id])
+        new.vulns[asset_id] = kept
+    elif spec.target == "edge":
+        for i in _edge_rows(new, act.target):
+            e = new.edges[i]
+            update: dict[str, object] = {}
+            seg = eff.get("set_segmentation")
+            if isinstance(seg, str) and a.seg_base[seg] < a.seg_base[e.segmentation]:  # type: ignore[index]
+                update["segmentation"] = seg
+            if eff.get("set_mfa") is True and not e.mfa:
+                update["mfa"] = True
+            if eff.get("set_monitored") is True and not e.monitored:
+                update["monitored"] = True
+            if update:
+                new.edges[i] = NetworkEdge.model_validate({**e.model_dump(), **update})
+                changed = True
+    elif spec.target == "asset":
+        if act.target not in new.index:
+            raise ValueError(f"{act.id}: unknown asset {act.target!r}")
+        i = new.index[act.target]
+        asset = new.assets[i]
+        update = {}
+        removed = eff.get("remove_weakness")
+        if isinstance(removed, list):
+            kept_w = [w for w in asset.weaknesses if w not in removed]
+            if kept_w != asset.weaknesses:
+                update["weaknesses"] = kept_w
+        if eff.get("set_exposure_class") == "internal":
+            target_class: ExposureClass = "ot" if asset.zone.startswith("ot_") else "corp_it"
+            if a.entry_weight[target_class] < a.entry_weight[asset.exposure_class]:
+                update["exposure_class"] = target_class
+        if update:
+            new.assets[i] = Asset.model_validate({**asset.model_dump(), **update})
+            changed = True
+    elif spec.target == "dependency":
+        delta = eff.get("tolerance_hours_delta")
+        hits = [k for k, d in enumerate(new.deps) if d.redundancy_group == act.target]
+        if not hits:
+            raise ValueError(f"{act.id}: unknown dependency group {act.target!r}")
+        if isinstance(delta, int | float) and not isinstance(delta, bool) and delta > 0:
+            for k in hits:
+                d = new.deps[k]
+                new.deps[k] = Dependency.model_validate(
+                    {**d.model_dump(), "tolerance_hours": d.tolerance_hours + float(delta)}
+                )
+            changed = True
+    return changed
+
+
 def _alternatives(state: CityState, asset_id: str) -> tuple[ActionInstance, ...]:
-    alts = [
+    """Compensating actions for a refused patch that would actually change something."""
+    specs = _actions()
+    candidates = [
         ActionInstance(act, f"{e.src}->{e.dst}")
         for e in state.edges
         if e.dst == asset_id
         for act in ("segment", "enable_mfa", "monitor")
     ]
-    alts += [
+    candidates += [
         ActionInstance("disable_service", asset_id),
         ActionInstance("remove_exposure", asset_id),
     ]
-    return tuple(alts)
+    return tuple(c for c in candidates if _apply_one(state.copy(), specs[c.id], c))
 
 
 def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, list[Refusal]]:
+    """Apply actions to a copy of ``state``; overrides on ``state`` survive (D-204)."""
     specs = _actions()
     new = state.copy()
     refusals: list[Refusal] = []
@@ -91,6 +165,8 @@ def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, l
             asset_id, sep, cve_id = act.target.partition(":")
             if not sep or asset_id not in new.index:
                 raise ValueError(f"{act.id}: vuln target must be ASSET:CVE, got {act.target!r}")
+            if all(v.cve_id != cve_id for v in new.vulns[asset_id]):
+                raise ValueError(f"{act.id}: {cve_id} is not on {asset_id}")
             asset = new.assets[new.index[asset_id]]
             if spec.ot_rule_applies and (
                 not asset.patchable or asset.patch_window_days > max_window
@@ -102,51 +178,32 @@ def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, l
                 )
                 refusals.append(Refusal(act, reason, _alternatives(new, asset_id)))
                 continue
-            if spec.effect.get("remove_vuln"):
-                kept = [v for v in new.vulns[asset_id] if v.cve_id != cve_id]
-                if len(kept) == len(new.vulns[asset_id]):
-                    raise ValueError(f"{act.id}: {cve_id} is not on {asset_id}")
-                new.vulns[asset_id] = kept
-        elif spec.target == "edge":
-            src, sep, dst = act.target.partition("->")
-            idx = [i for i, e in enumerate(new.edges) if e.src == src and e.dst == dst]
-            if not sep or not idx:
-                raise ValueError(f"{act.id}: no edge {act.target!r}")
-            update: dict[str, object] = {}
-            if "set_segmentation" in spec.effect:
-                update["segmentation"] = spec.effect["set_segmentation"]
-            if "set_mfa" in spec.effect:
-                update["mfa"] = bool(spec.effect["set_mfa"])
-            if "set_monitored" in spec.effect:
-                update["monitored"] = bool(spec.effect["set_monitored"])
-            for i in idx:
-                new.edges[i] = new.edges[i].model_copy(update=update)
-        elif spec.target == "asset":
-            if act.target not in new.index:
-                raise ValueError(f"{act.id}: unknown asset {act.target!r}")
-            i = new.index[act.target]
-            asset = new.assets[i]
-            removed = spec.effect.get("remove_weakness")
-            if isinstance(removed, list):
-                asset = asset.model_copy(
-                    update={"weaknesses": [w for w in asset.weaknesses if w not in removed]}
-                )
-            if spec.effect.get("set_exposure_class") == "internal":
-                target_class: ExposureClass = "ot" if asset.zone.startswith("ot_") else "corp_it"
-                weights = new.assumptions.entry_weight
-                if weights[target_class] < weights[asset.exposure_class]:
-                    asset = asset.model_copy(update={"exposure_class": target_class})
-            new.assets[i] = asset
-        elif spec.target == "dependency":
-            delta = float(spec.effect.get("tolerance_hours_delta", 0.0))  # type: ignore[arg-type]
-            hits = [k for k, d in enumerate(new.deps) if d.redundancy_group == act.target]
-            if not hits:
-                raise ValueError(f"{act.id}: unknown dependency group {act.target!r}")
-            for k in hits:
-                d = new.deps[k]
-                new.deps[k] = d.model_copy(update={"tolerance_hours": d.tolerance_hours + delta})
+        _apply_one(new, spec, act)
     new.refresh()
     return new, refusals
+
+
+def _tolerance_only_impacts(
+    before: CityState, after: CityState, compromised: npt.NDArray[np.bool_], groups: list[str]
+) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+    """Exact per-trial impacts when only group tolerances changed (D-211).
+
+    A set's cascade can change only if, in the baseline cascade, every provider of a changed group
+    was down at some time; all other sets keep their impact, so only those sets are re-cascaded.
+    """
+    assert before.groups is not None
+    unique, inverse = np.unique(compromised, axis=0, return_inverse=True)
+    imp_b = set_impacts(before, unique)
+    down = set_down_ever(before, unique)
+    affected = np.zeros(len(unique), dtype=bool)
+    for gid in set(groups):
+        g = before.groups.group_ids.index(gid)
+        providers = before.groups.providers[g].indices
+        affected |= down[:, providers].all(axis=1)
+    imp_a = imp_b.copy()
+    if affected.any():
+        imp_a[affected] = set_impacts(after, unique[affected])
+    return imp_b[inverse.ravel()], imp_a[inverse.ravel()]
 
 
 def run_whatif(
@@ -157,9 +214,16 @@ def run_whatif(
 ) -> WhatIfResult:
     after_state, refusals = apply(state, actions)
     mc_before = run(state, trials, seed)
-    mc_after = run(after_state, trials, seed)
-    imp_before = trial_impacts(state, mc_before.compromised)
-    imp_after = trial_impacts(after_state, mc_after.compromised)
+    specs = _actions()
+    if actions and all(specs[a.id].target == "dependency" for a in actions):
+        imp_before, imp_after = _tolerance_only_impacts(
+            state, after_state, mc_before.compromised, [a.target for a in actions]
+        )
+        mc_after = mc_before  # dependencies do not enter the Monte Carlo
+    else:
+        mc_after = run(after_state, trials, seed)
+        imp_before = trial_impacts(state, mc_before.compromised)
+        imp_after = trial_impacts(after_state, mc_after.compromised)
     diff = imp_after - imp_before
     n = mc_before.trials
     before, after = float(imp_before.mean()), float(imp_after.mean())
@@ -170,7 +234,7 @@ def run_whatif(
             state.ids[i],
             float(mc_before.P[i]),
             float(mc_after.P[i]),
-            {"p_before": Badge("GRAPH", "Monte Carlo"), "p_after": Badge("GRAPH", "Monte Carlo")},
+            {"p_before": graph_badge(MC_KEYS), "p_after": graph_badge(MC_KEYS)},
         )
         for i in np.argsort(-np.abs(mc_after.P - mc_before.P), kind="stable")
         if mc_after.P[i] != mc_before.P[i]

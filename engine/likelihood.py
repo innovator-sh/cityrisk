@@ -58,12 +58,13 @@ def vuln_probability(
     warning = None
     if v.epss is not None:
         p, source, badge = v.epss, "EPSS", feed_badge("epss")
-    elif v.cve_id in model_p:
-        p, source = model_p[v.cve_id], "MODEL"
-        badge = model_badge("cve_xgb") or Badge("MODEL", "cve_xgb: gate not passed")
+    elif v.cve_id in model_p and (gate := model_badge("cve_xgb")) is not None:
+        p, source, badge = model_p[v.cve_id], "MODEL", gate
     else:
-        p, source, badge = 0.0, "NONE", Badge("ASSUMPTION", "no EPSS and no model prediction")
-        warning = f"{v.cve_id}: no EPSS score and no model prediction; p_v = 0"
+        # No EPSS, and no prediction from a CVE model that passed its gate (D-021, D-206).
+        p, source = 0.0, "NONE"
+        badge = Badge("GRAPH", "no EPSS score and no gated model prediction: p_v = 0 (§10.1)")
+        warning = f"{v.cve_id}: no EPSS score and no gated model prediction; p_v = 0"
     if v.in_kev and p < a.kev_floor:
         p, source, badge = a.kev_floor, "KEV_FLOOR", assumption_badge("kev_floor")
     if v.in_kev and v.kev_ransomware == "Known" and p < a.kev_ransomware_floor:
@@ -105,8 +106,10 @@ def local_probability(
         "vuln_p": Badge("GRAPH", "1 - prod(1 - p_v) over the asset's CVEs"),
         "weakness_floor": assumption_badge(f"weakness_floor.{floor_weakness}")
         if floor_weakness
-        else assumption_badge("weakness_floor"),
-        "edr_factor": assumption_badge("edr_factor"),
+        else Badge("GRAPH", "no weakness with a floor: 0.0"),
+        "edr_factor": assumption_badge("edr_factor")
+        if asset.edr
+        else Badge("SYNTHETIC", "asset has no EDR: factor 1.0"),
         "p_local": Badge("GRAPH", "max(vuln_p, weakness floor) x EDR factor; " + ", ".join(keys)),
     }
     return LikelihoodTrace(

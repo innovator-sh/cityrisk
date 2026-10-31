@@ -35,6 +35,10 @@ def loss_rates(assets: list[Asset], a: Assumptions) -> FloatArray:
 
 
 def impact(state: CityState, hours_lost: FloatArray) -> FloatArray:
-    """Impact per row of ``hours_lost`` (shape [U, V]) in PHE."""
-    result: FloatArray = hours_lost @ state.loss_rate
+    """Impact per row of ``hours_lost`` (shape [U, V]) in PHE.
+
+    A row-wise sum (not a matrix product) so a set's impact is bit-identical whether it is computed
+    alone or in a batch; cached impacts then never depend on call history (D-209).
+    """
+    result: FloatArray = (hours_lost * state.loss_rate[None, :]).sum(axis=1)
     return result
