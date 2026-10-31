@@ -39,7 +39,8 @@ EffectKey = Literal[
 
 
 class _Cfg(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    # allow_inf_nan=False: an infinite weight would overflow impact (defects.md D-411)
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
 
 def _exact_keys(keys: Iterable[str], expected: tuple[str, ...], name: str) -> None:

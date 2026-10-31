@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 STUBS = [
     (["-m", "engine.precompute"], "make precompute: not implemented until P8"),
-    (["-c", "import api.main"], "make run: not implemented until P4"),
-    # `make ml-verify` left this list in P3-INT: scripts/verify_ml_artifacts.py
-    # is implemented, and tests/test_lr_table.py + tests/test_ml_splits.py cover it.
+    # Both entries left this list once their phase landed: `make run` in P4
+    # (api/main.py is implemented) and `make ml-verify` in P3-INT
+    # (scripts/verify_ml_artifacts.py is implemented and covered by
+    # tests/test_lr_table.py, tests/test_ml_splits.py and the positive test below).
 ]
 
 

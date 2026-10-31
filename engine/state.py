@@ -217,6 +217,20 @@ class CityState:
             size=np.asarray(prov.sum(axis=1)).ravel().astype(np.int64),
         )
 
+    def with_assumptions(self, assumptions: Assumptions) -> CityState:
+        """A copy re-derived under other assumptions (session overrides, P4; D-402).
+
+        ``seed`` and ``profile`` must not change: they fix the random streams and the trial count.
+        p_local/edge-factor overrides survive, as in ``copy``.
+        """
+        for key in ("seed", "profile"):
+            if getattr(assumptions, key) != getattr(self.assumptions, key):
+                raise ValueError(f"with_assumptions cannot change {key!r}")
+        new = self.copy()
+        new.assumptions = assumptions
+        new.refresh()
+        return new
+
     def trace(self, asset_id: str) -> LikelihoodTrace:
         """The likelihood trace ("why is p_local what it is") for one asset."""
         return self.traces[self.index[asset_id]]

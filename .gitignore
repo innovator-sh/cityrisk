@@ -42,3 +42,13 @@ web/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Kaggle run artefacts dropped in the repo root (ML drops, result bundles).
+# They are inputs to `make ml-verify`, never repository content, and a raw NVD
+# bundle is far over GitHub's 100 MB limit.
+/results*.zip
+/cityrisk_ml_drop*.zip
+/cityrisk_cve_drop*.zip
+/cityrisk_repo_*.zip
+/nvd_json/
+/kev.json

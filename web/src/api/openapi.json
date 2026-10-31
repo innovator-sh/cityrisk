@@ -1,0 +1,2756 @@
+{
+  "components": {
+    "schemas": {
+      "ActionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z_]{1,64}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target"
+        ],
+        "title": "ActionIn",
+        "type": "object"
+      },
+      "ActionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
+      "ActionSpecOut": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "effort_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ot_rule_applies": {
+            "title": "Ot Rule Applies",
+            "type": "boolean"
+          },
+          "target": {
+            "description": "what the action is applied to (config/actions.json)",
+            "enum": [
+              "vuln",
+              "edge",
+              "asset",
+              "dependency"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "effort_hours",
+          "ot_rule_applies",
+          "description"
+        ],
+        "title": "ActionSpecOut",
+        "type": "object"
+      },
+      "AssetDetailOut": {
+        "additionalProperties": false,
+        "properties": {
+          "G": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_se": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
+          },
+          "P": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "R": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetRecordOut"
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlOut"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "cvss_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "highest CVSS base among the asset's CVEs"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/PathOut"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "top_driver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TopDriver"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trace": {
+            "$ref": "#/components/schemas/TraceOut"
+          },
+          "urgency": {
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "vulns": {
+            "items": {
+              "$ref": "#/components/schemas/VulnOut"
+            },
+            "title": "Vulns",
+            "type": "array"
+          },
+          "weaknesses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Weaknesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset",
+          "vulns",
+          "weaknesses",
+          "P",
+          "G",
+          "G_se",
+          "G_share",
+          "R",
+          "impact",
+          "urgency",
+          "confidence",
+          "top_driver",
+          "cvss_max",
+          "trace",
+          "paths",
+          "controls"
+        ],
+        "title": "AssetDetailOut",
+        "type": "object"
+      },
+      "AssetOut": {
+        "additionalProperties": false,
+        "properties": {
+          "G": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
+          },
+          "P": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "R": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "cvss_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "highest CVSS base among the asset's CVEs"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "description": "position in this response, after the sector filter and sort",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "top_driver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TopDriver"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "zone": {
+            "title": "Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "asset_id",
+          "name",
+          "sector",
+          "zone",
+          "lat",
+          "lon",
+          "P",
+          "G",
+          "G_share",
+          "R",
+          "impact",
+          "urgency",
+          "confidence",
+          "top_driver",
+          "cvss_max"
+        ],
+        "title": "AssetOut",
+        "type": "object"
+      },
+      "AssetRecordOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "cpe_list": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cpe List",
+            "type": "array"
+          },
+          "edr": {
+            "title": "Edr",
+            "type": "boolean"
+          },
+          "exposed_services": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exposed Services",
+            "type": "array"
+          },
+          "exposure_class": {
+            "title": "Exposure Class",
+            "type": "string"
+          },
+          "icu_beds": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "life_safety": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "os_firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Os Firmware"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "patch_window_days": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "patchable": {
+            "title": "Patchable",
+            "type": "boolean"
+          },
+          "population_served": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "provenance": {
+            "additionalProperties": {
+              "enum": [
+                "FEED",
+                "MODEL",
+                "GRAPH",
+                "ASSUMPTION",
+                "SYNTHETIC"
+              ],
+              "type": "string"
+            },
+            "title": "Provenance",
+            "type": "object"
+          },
+          "purdue_level": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "restore_time_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "txn_per_hr": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "vendor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Id"
+          },
+          "weaknesses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Weaknesses",
+            "type": "array"
+          },
+          "zone": {
+            "title": "Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "name",
+          "sector",
+          "asset_type",
+          "zone",
+          "purdue_level",
+          "lat",
+          "lon",
+          "exposure_class",
+          "exposed_services",
+          "os_firmware",
+          "vendor_id",
+          "cpe_list",
+          "weaknesses",
+          "edr",
+          "patchable",
+          "patch_window_days",
+          "population_served",
+          "life_safety",
+          "icu_beds",
+          "txn_per_hr",
+          "restore_time_hours",
+          "owner",
+          "provenance"
+        ],
+        "title": "AssetRecordOut",
+        "type": "object"
+      },
+      "AssumptionRow": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "editable": {
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "max_exclusive": {
+            "title": "Max Exclusive",
+            "type": "boolean"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "min_exclusive": {
+            "title": "Min Exclusive",
+            "type": "boolean"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "overridden": {
+            "title": "Overridden",
+            "type": "boolean"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "default",
+          "minimum",
+          "maximum",
+          "min_exclusive",
+          "max_exclusive",
+          "editable",
+          "overridden",
+          "note"
+        ],
+        "title": "AssumptionRow",
+        "type": "object"
+      },
+      "AssumptionsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "overridden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Overridden",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AssumptionRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "overridden"
+        ],
+        "title": "AssumptionsOut",
+        "type": "object"
+      },
+      "Badge": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "FEED",
+              "MODEL",
+              "GRAPH",
+              "ASSUMPTION",
+              "SYNTHETIC"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "detail"
+        ],
+        "title": "Badge",
+        "type": "object"
+      },
+      "Band": {
+        "additionalProperties": false,
+        "properties": {
+          "p10": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p50": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p90": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "p10",
+          "p50",
+          "p90"
+        ],
+        "title": "Band",
+        "type": "object"
+      },
+      "CascadeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "horizon_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "hours_lost": {
+            "items": {
+              "$ref": "#/components/schemas/HoursLost"
+            },
+            "title": "Hours Lost",
+            "type": "array"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "step_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CascadeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "horizon_hours",
+          "step_hours",
+          "steps",
+          "impact",
+          "hours_lost"
+        ],
+        "title": "CascadeOut",
+        "type": "object"
+      },
+      "CascadeStep": {
+        "additionalProperties": false,
+        "properties": {
+          "down": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Down",
+            "type": "array"
+          },
+          "t": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "t",
+          "down"
+        ],
+        "title": "CascadeStep",
+        "type": "object"
+      },
+      "ChangedAssetOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "p_after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_before": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "asset_id",
+          "p_before",
+          "p_after"
+        ],
+        "title": "ChangedAssetOut",
+        "type": "object"
+      },
+      "CityOut": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions_overridden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Band"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P10/P50/P90 once P5's /uncertainty is cached"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Number",
+            "description": "expected person-hour-equivalents lost in 24 h: the point estimate at the configured assumptions (mean over Monte Carlo trials), not a P50 (D-407)"
+          },
+          "city_risk_se": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "count": {
+            "description": "number of assets",
+            "title": "Count",
+            "type": "integer"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorCount"
+            },
+            "title": "Sectors",
+            "type": "array"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "threat_level": {
+            "enum": [
+              "baseline",
+              "elevated",
+              "high"
+            ],
+            "title": "Threat Level",
+            "type": "string"
+          },
+          "top_gateways": {
+            "items": {
+              "$ref": "#/components/schemas/TopGateway"
+            },
+            "title": "Top Gateways",
+            "type": "array"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          },
+          "unit": {
+            "const": "PHE",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "scenario",
+          "seed",
+          "trials",
+          "count",
+          "sectors",
+          "city_risk",
+          "city_risk_se",
+          "band",
+          "unit",
+          "top_gateways",
+          "threat_level",
+          "assumptions_overridden"
+        ],
+        "title": "CityOut",
+        "type": "object"
+      },
+      "ContributionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "p_v": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "p_v",
+          "source"
+        ],
+        "title": "ContributionOut",
+        "type": "object"
+      },
+      "ControlOut": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "title": "Action Id",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "effort_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/RefOut"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/ControlTarget"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action_id",
+          "description",
+          "effort_hours",
+          "targets",
+          "refs"
+        ],
+        "title": "ControlOut",
+        "type": "object"
+      },
+      "ControlTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "OT-rule reason when a patch would be refused",
+            "title": "Refused"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "refused"
+        ],
+        "title": "ControlTarget",
+        "type": "object"
+      },
+      "Edge": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EdgeData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Edge",
+        "type": "object"
+      },
+      "EdgeData": {
+        "additionalProperties": false,
+        "properties": {
+          "crosses_zone": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crosses Zone"
+          },
+          "dep_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dep Type"
+          },
+          "f": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "network",
+              "dependency"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mfa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mfa"
+          },
+          "monitored": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitored"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "redundancy_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redundancy Group"
+          },
+          "segmentation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segmentation"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "tolerance_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "kind"
+        ],
+        "title": "EdgeData",
+        "type": "object"
+      },
+      "Elements": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "Elements",
+        "type": "object"
+      },
+      "FeedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fetched_at": {
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "fetched_at",
+          "sha256",
+          "count"
+        ],
+        "title": "FeedOut",
+        "type": "object"
+      },
+      "GraphOut": {
+        "additionalProperties": false,
+        "properties": {
+          "elements": {
+            "$ref": "#/components/schemas/Elements"
+          },
+          "kind": {
+            "enum": [
+              "dependency",
+              "network"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "elements"
+        ],
+        "title": "GraphOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "additionalProperties": false,
+        "properties": {
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/FeedOut"
+            },
+            "title": "Feeds",
+            "type": "array"
+          },
+          "manifest_sha256": {
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "models_loaded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models Loaded",
+            "type": "array"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "stage_ms": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Stage Ms",
+            "type": "object"
+          },
+          "startup_ms": {
+            "title": "Startup Ms",
+            "type": "number"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "schema_version",
+          "profile",
+          "scenario",
+          "scenarios",
+          "seed",
+          "trials",
+          "manifest_sha256",
+          "feeds",
+          "models_loaded",
+          "startup_ms",
+          "stage_ms"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "HopOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "attack_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Attack Ids",
+            "type": "array"
+          },
+          "f_in": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "p_local": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "techniques": {
+            "items": {
+              "$ref": "#/components/schemas/TechniqueOut"
+            },
+            "title": "Techniques",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "name",
+          "p_local",
+          "f_in",
+          "attack_ids",
+          "techniques"
+        ],
+        "title": "HopOut",
+        "type": "object"
+      },
+      "HoursLost": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "asset_id",
+          "hours"
+        ],
+        "title": "HoursLost",
+        "type": "object"
+      },
+      "ModelCardOut": {
+        "additionalProperties": false,
+        "properties": {
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ModelMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "stub",
+              "loaded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "markdown",
+          "metrics"
+        ],
+        "title": "ModelCardOut",
+        "type": "object"
+      },
+      "ModelMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "description": "other numbers in metrics.json, e.g. base rate",
+            "items": {
+              "$ref": "#/components/schemas/NamedNumber"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "gate_passed": {
+            "title": "Gate Passed",
+            "type": "boolean"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "split": {
+            "title": "Split",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "model",
+          "metric",
+          "value",
+          "split",
+          "gate_passed",
+          "context"
+        ],
+        "title": "ModelMetric",
+        "type": "object"
+      },
+      "NamedNumber": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "NamedNumber",
+        "type": "object"
+      },
+      "Node": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/NodeData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Node",
+        "type": "object"
+      },
+      "NodeData": {
+        "additionalProperties": false,
+        "properties": {
+          "G": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_decile": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "P": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "zone": {
+            "title": "Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "sector",
+          "zone",
+          "asset_type",
+          "lat",
+          "lon",
+          "P",
+          "G",
+          "G_decile",
+          "urgency"
+        ],
+        "title": "NodeData",
+        "type": "object"
+      },
+      "Number": {
+        "additionalProperties": false,
+        "properties": {
+          "badge": {
+            "$ref": "#/components/schemas/Badge"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "badge"
+        ],
+        "title": "Number",
+        "type": "object"
+      },
+      "PathOut": {
+        "additionalProperties": false,
+        "properties": {
+          "hops": {
+            "items": {
+              "$ref": "#/components/schemas/HopOut"
+            },
+            "title": "Hops",
+            "type": "array"
+          },
+          "prob": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "prob",
+          "hops"
+        ],
+        "title": "PathOut",
+        "type": "object"
+      },
+      "PathsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/PathOut"
+            },
+            "title": "Paths",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "count",
+          "paths"
+        ],
+        "title": "PathsOut",
+        "type": "object"
+      },
+      "RefOut": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "note",
+          "url",
+          "verified"
+        ],
+        "title": "RefOut",
+        "type": "object"
+      },
+      "RefusalOut": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionOut"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "alternatives"
+        ],
+        "title": "RefusalOut",
+        "type": "object"
+      },
+      "SectorCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "count"
+        ],
+        "title": "SectorCount",
+        "type": "object"
+      },
+      "TechniqueOut": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "technique_id": {
+            "title": "Technique Id",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "url"
+        ],
+        "title": "TechniqueOut",
+        "type": "object"
+      },
+      "TopDriver": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "cve",
+              "weakness"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "source"
+        ],
+        "title": "TopDriver",
+        "type": "object"
+      },
+      "TopGateway": {
+        "additionalProperties": false,
+        "properties": {
+          "G": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_se": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
+          },
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "asset_id",
+          "name",
+          "sector",
+          "G",
+          "G_se",
+          "G_share",
+          "urgency"
+        ],
+        "title": "TopGateway",
+        "type": "object"
+      },
+      "TraceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionOut"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "edr_factor": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "floor_weakness": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Weakness"
+          },
+          "p_local": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Source"
+          },
+          "vuln_p": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "weakness_floor": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "contributions",
+          "vuln_p",
+          "weakness_floor",
+          "floor_weakness",
+          "edr_factor",
+          "p_local",
+          "p_source",
+          "warnings"
+        ],
+        "title": "TraceOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VulnOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "cvss_base": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "cvss_source": {
+            "title": "Cvss Source",
+            "type": "string"
+          },
+          "cvss_vector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvss Vector"
+          },
+          "epss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "epss_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Epss Date"
+          },
+          "epss_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Epss Model"
+          },
+          "epss_percentile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fix_available": {
+            "title": "Fix Available",
+            "type": "boolean"
+          },
+          "fix_type": {
+            "title": "Fix Type",
+            "type": "string"
+          },
+          "in_kev": {
+            "title": "In Kev",
+            "type": "boolean"
+          },
+          "kev_date_added": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kev Date Added"
+          },
+          "kev_ransomware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kev Ransomware"
+          },
+          "p_source": {
+            "title": "P Source",
+            "type": "string"
+          },
+          "p_v": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_v_source": {
+            "title": "P V Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "cvss_base",
+          "cvss_vector",
+          "cvss_source",
+          "epss",
+          "epss_percentile",
+          "epss_date",
+          "epss_model",
+          "in_kev",
+          "kev_date_added",
+          "kev_ransomware",
+          "fix_available",
+          "fix_type",
+          "p_source",
+          "p_v",
+          "p_v_source"
+        ],
+        "title": "VulnOut",
+        "type": "object"
+      },
+      "WhatIfIn": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionIn"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "assumption_overrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumption Overrides"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          }
+        },
+        "required": [
+          "actions"
+        ],
+        "title": "WhatIfIn",
+        "type": "object"
+      },
+      "WhatIfOut": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "assumptions_overridden": {
+            "description": "session and request override keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "changed_assets": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedAssetOut"
+            },
+            "title": "Changed Assets",
+            "type": "array"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta_pct": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta_se": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "refusals": {
+            "items": {
+              "$ref": "#/components/schemas/RefusalOut"
+            },
+            "title": "Refusals",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario",
+          "before",
+          "after",
+          "delta",
+          "delta_se",
+          "delta_pct",
+          "changed_assets",
+          "refusals",
+          "trials",
+          "seed",
+          "assumptions_overridden"
+        ],
+        "title": "WhatIfOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "AI-assisted cyber-risk prediction for a **synthetic** city (D3COY 1.0, PS 03). Every number is a `Number {value, badge}`; the badge says where it came from (FEED, MODEL, GRAPH, ASSUMPTION, SYNTHETIC). All assets and IPs are synthetic. Not for operational use.",
+    "title": "CityRisk API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/actions": {
+      "get": {
+        "operationId": "actions_api_actions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ActionSpecOut"
+                  },
+                  "title": "Response Actions Api Actions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Actions",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
+    "/api/assets": {
+      "get": {
+        "operationId": "assets_api_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sector",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "power",
+                    "water",
+                    "telecom",
+                    "health",
+                    "transport",
+                    "iccc_iot",
+                    "it_support",
+                    "finance"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sector"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "gateway_value",
+              "enum": [
+                "gateway_value",
+                "p",
+                "impact"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetOut"
+                  },
+                  "title": "Response Assets Api Assets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assets",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/assets/{asset_id}": {
+      "get": {
+        "operationId": "asset_detail_api_assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Asset Detail",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/assumptions": {
+      "delete": {
+        "operationId": "reset_assumptions_api_assumptions_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssumptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset Assumptions",
+        "tags": [
+          "assumptions"
+        ]
+      },
+      "get": {
+        "operationId": "get_assumptions_table_api_assumptions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssumptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Assumptions Table",
+        "tags": [
+          "assumptions"
+        ]
+      },
+      "put": {
+        "operationId": "put_assumptions_api_assumptions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssumptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Assumptions",
+        "tags": [
+          "assumptions"
+        ]
+      }
+    },
+    "/api/cascade/{asset_id}": {
+      "get": {
+        "operationId": "cascade_api_cascade__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CascadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cascade",
+        "tags": [
+          "cascade"
+        ]
+      }
+    },
+    "/api/city": {
+      "get": {
+        "operationId": "city_api_city_get",
+        "parameters": [
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "City",
+        "tags": [
+          "city"
+        ]
+      }
+    },
+    "/api/graph": {
+      "get": {
+        "operationId": "graph_api_graph_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "dependency",
+              "enum": [
+                "dependency",
+                "network"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Graph",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "async: answered on the event loop, never queued behind engine work (D-412).",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/model-card": {
+      "get": {
+        "operationId": "model_card_api_model_card_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Model Card",
+        "tags": [
+          "model-card"
+        ]
+      }
+    },
+    "/api/paths/{asset_id}": {
+      "get": {
+        "operationId": "paths_api_paths__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "paths to return (max CITYRISK_MAX_PATHS_K)",
+            "in": "query",
+            "name": "k",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "paths to return (max CITYRISK_MAX_PATHS_K)",
+              "minimum": 1,
+              "title": "K",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Paths",
+        "tags": [
+          "paths"
+        ]
+      }
+    },
+    "/api/scenario/{name}": {
+      "get": {
+        "operationId": "scenario_api_scenario__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scenario",
+        "tags": [
+          "scenario"
+        ]
+      }
+    },
+    "/api/whatif": {
+      "post": {
+        "operationId": "whatif_api_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Whatif",
+        "tags": [
+          "whatif"
+        ]
+      }
+    }
+  }
+}

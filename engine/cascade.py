@@ -69,6 +69,27 @@ def _next_crossing(k: int, since: FloatArray, tol: FloatArray, step: float) -> i
     return max(int(best.min()), k + 1)
 
 
+def _settle(
+    comp: BoolArray,
+    timed_out: BoolArray,
+    prov_idx: IntArray,
+    cons_idx: IntArray,
+    has_prov: BoolArray,
+    ones: BoolArray,
+    zeros: BoolArray,
+) -> tuple[BoolArray, BoolArray]:
+    """Fixed point within one step: (down, lost) from the compromised nodes and timed-out groups."""
+    down = comp
+    while True:
+        lost = np.hstack([down, ones])[:, prov_idx].all(axis=2) & has_prov[None, :]
+        failing = lost & timed_out
+        dep_down = np.hstack([failing, zeros])[:, cons_idx].any(axis=2)
+        new_down = comp | dep_down
+        if np.array_equal(new_down, down):
+            return down, lost
+        down = new_down
+
+
 def _cascade_chunk(
     down0: BoolArray,
     restore_steps: IntArray,
@@ -92,15 +113,7 @@ def _cascade_chunk(
         comp = down0 & (k < restore_steps)[None, :]
         since_eff = np.where(np.isfinite(since), since, t)
         timed_out = (t - since_eff) >= tol[None, :]
-        down = comp
-        while True:
-            lost = np.hstack([down, ones])[:, prov_idx].all(axis=2) & has_prov[None, :]
-            failing = lost & timed_out
-            dep_down = np.hstack([failing, zeros])[:, cons_idx].any(axis=2)
-            new_down = comp | dep_down
-            if np.array_equal(new_down, down):
-                break
-            down = new_down
+        down, lost = _settle(comp, timed_out, prov_idx, cons_idx, has_prov, ones, zeros)
         since = np.where(lost, since_eff, np.inf)
         later = restore_events[restore_events > k]
         k_next = int(later[0]) if later.size else n_steps
@@ -135,4 +148,41 @@ def cascade(state: CityState, down0: BoolArray) -> FloatArray:
             chunk, restore_steps, prov_idx, cons_idx, has_prov, g.tolerance, n_steps, step
         )
         out[start : start + CHUNK] = counts.astype(np.float64) * step
+    return out
+
+
+def cascade_series(state: CityState, down0: BoolArray) -> BoolArray:
+    """[steps, V] down state at t = k x step for ONE compromised set ``down0`` [V] (D-401).
+
+    The plain per-step rule (no event skipping), sharing ``_settle`` with ``cascade``;
+    ``series.sum(axis=0) x step`` equals ``cascade(state, down0[None])[0]``.
+    """
+    assert state.groups is not None
+    row = np.asarray(down0, dtype=bool)
+    if row.shape != (state.V,):
+        raise ValueError(f"cascade_series takes one set of shape ({state.V},), got {row.shape}")
+    g = state.groups
+    a = state.assumptions
+    step = a.cascade_step_hours
+    n_steps = int(round(a.horizon_hours / step))
+    ks = np.arange(n_steps) * step
+    restore_steps = (ks[None, :] < state.restore_h[:, None]).sum(axis=1).astype(np.int64)
+    out = np.zeros((n_steps, state.V), dtype=bool)
+    if len(g.group_ids) == 0:
+        for k in range(n_steps):
+            out[k] = row & (k < restore_steps)
+        return out
+    prov_idx, cons_idx = _padded_indices(state)
+    has_prov = g.size > 0
+    since = np.full((1, len(g.group_ids)), np.inf)
+    ones = np.ones((1, 1), dtype=bool)
+    zeros = np.zeros((1, 1), dtype=bool)
+    for k in range(n_steps):
+        t = k * step
+        comp = row[None, :] & (k < restore_steps)[None, :]
+        since_eff = np.where(np.isfinite(since), since, t)
+        timed_out = (t - since_eff) >= g.tolerance[None, :]
+        down, lost = _settle(comp, timed_out, prov_idx, cons_idx, has_prov, ones, zeros)
+        since = np.where(lost, since_eff, np.inf)
+        out[k] = down[0]
     return out

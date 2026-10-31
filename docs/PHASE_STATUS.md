@@ -8,9 +8,9 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
-| P4 API | `phase-4-api` | not started |
+| P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
-| P6 Dashboard | `phase-6-dashboard` | not started |
+| P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode and the real P4 API done 2026-10-31; P5 and P7 routes pending |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
@@ -47,6 +47,9 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - `load_assumptions(path)` accepts the fixture-only file P2 needs (D-015).
   - Environment: Python 3.11.0, numpy 2.4.6, pandas **3.1.0** (copy-on-write and string dtype defaults), scipy 1.17.1, pydantic 2.14.2, fastapi 0.162.0, httpx 0.28.1, mypy 2.4.1, ruff 0.17.3, pytest 9.2.0.
   - D-009 stays open until GitHub Actions shows a green run on Node 20.
+
+---
+
 
 ## P1 — Feed cache and synthetic city generator — DONE 2026-10-31
 - Commit: b0b5dc1. Steps: P1-A1 e04f3e4 … P1-A6 0bdb2ea, P1-B1 1695740 … P1-B8 2a7a896. Phase-gate review fixes: P1-R1 6962ef7, P1-R2 fdad5f9, P1-R3 b0b5dc1.
@@ -90,6 +93,9 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - Editing `config/assumptions.yaml`, `profiles.yaml` or `actions.json` does not touch `data/city/` (D-114). Changing any generator input requires `make seed` for all four scenarios and committing the result.
   - GitHub Actions status is still unconfirmed (D-009); the repo is private.
 
+---
+
+
 ## P2 — Engine core (test-first against the §16 oracle) — DONE 2026-10-31
 - Commit: d23517c. Steps: P2-1 5df6401 (oracle tests, written first and failing with ModuleNotFoundError) … P2-10 dcfbeae. Phase-gate review fixes: P2-R1 4ef8316, P2-R2 651ade5, P2-R3 d23517c.
 - Acceptance: all green, run from a fresh clone of the branch:
@@ -131,6 +137,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 - What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
 
 ---
+
 
 ## P3 — ML: trainers, LR table, stub, verifier — CODE DONE 2026-10-31 (drop pending)
 
@@ -195,6 +202,9 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 
 ---
 
+---
+
+
 ## P3-INT — ML drop verified and swapped in — DONE 2026-11-01
 
 - Commit: this commit (drop produced on Kaggle 2026-10-31, seed 42)
@@ -241,3 +251,66 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
     normal; MSU 1.62-1.78 vs 1.02-1.05. Both rebuild from their calibration files to 0.0.
   - D-033 is still open: the licence decision for shipping dataset-derived replay series is due
     before P8-3.
+
+---
+
+
+## P4 — FastAPI surface with provenance on every number — DONE 2026-10-31
+- Commit: 6ad4ee1 (+ this handoff). Steps: P4-1 48ea865 (engine helpers, tests written first and failing on import), P4-1..P4-5 c21d831 (app factory, middleware, badged models, routes, OpenAPI export: one commit, because the routes, the stub removal and the OpenAPI sync test only pass together), P4-6 2b0b313 (CI + API import rule). Gate-review fixes: P4-R1 fbd11e7, P4-R2 6ad4ee1.
+- Acceptance: all green, run from a fresh clone of the branch (`make setup` installs `limits`, no `slowapi`; fastapi 0.162.0, pydantic 2.14.2):
+  ```
+  make lint    -> ruff clean; mypy --strict engine api clean (32 files)
+  make test    -> 485 passed (smoke included; CI sets CITYRISK_SKIP_PERF=1 for the p95 test only)
+  make smoke   -> 124 passed: every route 200 + valid body; badge walker over every response,
+                  including numbers under session/request overrides (kinds, ASSUMPTION keys, FEED
+                  dates); route coverage from the OpenAPI paths (13 operations); narrative segment
+                  PWR-002->WTR-002 delta -20.4 %; WTR-004 patch refused with 3 alternatives;
+                  p95 of 20 what-ifs < 1 s; all 3 scenarios change city risk; session overrides
+                  cookie-scoped, reach what-ifs, YAML untouched; locked keys, bounds, NaN/Infinity;
+                  CORS, 429, 413, 500 readable by the UI, headers, log forging, telemetry off,
+                  engine caches only touched under the lock; OpenAPI file in sync
+  make bench   -> demo worst what-if p95 0.069 s (target < 1.0 s)
+  outbound network denied by the OS (sandbox-exec): smoke suite green; uvicorn starts in 3.1 s
+  for all four scenarios (target < 20 s) and serves /api/health, /api/docs, /api/whatif (0.06 s)
+  mutation checks: no lock, no re-check, sync health, series shifted by one step -> each fails
+  ```
+- Produced:
+  - Base URL `http://localhost:8000/api` via `make run` (regenerates `web/src/api/openapi.json`, then uvicorn with `--no-access-log`; the API logs one line per request with its request ID). Docs `/api/docs`, `/api/redoc`; schema `/api/openapi.json`.
+  - Number/Badge shape: `{"value": float, "badge": {"kind": "FEED"|"MODEL"|"GRAPH"|"ASSUMPTION"|"SYNTHETIC", "detail": str}}`. Bare numbers only for `asset_id, lat, lon, rank, count, *_at, seed, *_ms, version, schema_version, trials`. Under session or request overrides, GRAPH details end with `; session overrides: <keys>` / `; request overrides: <keys>`.
+  - Routes (all under `/api`): `GET health, city, assets?sector=&sort=gateway_value|p|impact&limit=, assets/{id}, graph?kind=dependency|network, paths/{id}?k=, cascade/{id}, scenario/{name}, assumptions, model-card`; `POST whatif {actions:[{id,target}], assumption_overrides?, scenario?}`; `PUT assumptions {key: number}` (merges into the session), `DELETE assumptions` (reset). Read routes take `?scenario=`; `/scenario/{name}` is a stateless read (it does not switch the served scenario). `rank` in `/assets` is the position in that response, not the city-wide G rank.
+  - Env vars (`api/settings.py`): `CITYRISK_PROFILE` (demo), `CITYRISK_SCENARIO` (baseline), `CITYRISK_DATA_DIR` (data/city), `CITYRISK_CORS_ORIGINS` (http://localhost:5173; `*` refused), `CITYRISK_RATE_LIMIT` (60/minute per client IP across routes; `off`; `/api/health` exempt), `CITYRISK_SESSION_CAP` (256), `CITYRISK_RESULT_CACHE` (16), `CITYRISK_MAX_PATHS_K` (10), `CITYRISK_MAX_BODY_BYTES` (65536), `CITYRISK_COOKIE_SECURE` (0), `CITYRISK_COOKIE_SAMESITE` (lax).
+  - Headers on every response, errors included: `X-Data-Provenance: synthetic`, `X-CityRisk-Profile`, `X-CityRisk-Seed`, `X-Request-ID`; exposed to the browser with `Retry-After`.
+  - Scenario directories served: `data/city/{baseline, vendor_compromise, iot_botnet, insider_sldc}` (90 assets each).
+  - Engine additions (additive, tested): `cascade.cascade_series`, `risk.gateway_deciles`, `likelihood.confidence`, `whatif.candidate_actions`, `CityState.with_assumptions`.
+- Deviations from research.md: none in the model. API decisions: compute-size keys are read-only through `PUT /assumptions` (D-402); confidence edge cases (D-403); `city_risk` is not labelled P50 until P5's band exists (D-407); unbounded assumption keys accept up to 10x their configured value (D-411).
+- Dependencies: `slowapi` removed (it silently limited nothing under FastAPI 0.162, D-409); `limits>=5.8,<6` added; `fastapi>=0.162,<0.163` and `pydantic>=2.14,<2.15` pinned (D-410). `make lint` now type-checks `api/`.
+- Defects: opened D-401…D-416. Verified D-026, D-027, D-028, D-401–D-405, D-407–D-416. **D-406 OPEN** (P8: Swagger UI assets load from a CDN in the browser). D-412 has a residual for P8.
+- Open for next phases:
+  - P5: add `/timeline`, `/replay/*`, `/uncertainty`, `/plan` as routers in `api/routers/`, listed in `api.main.ROUTERS`; `test_every_api_route_is_exercised` will fail until each is in the smoke suite. Fill `CityOut.band` (P10/P50/P90) and `threat_level`. `whatif.candidate_actions` is the planner's candidate list. Wrap every engine call in `api.deps.ENGINE_LOCK`; the cache-guard test will catch a miss.
+  - P6: generate the TypeScript client from `web/src/api/openapi.json`. Sessions are an HttpOnly cookie: call with `credentials: "include"` (CORS allows credentials for listed origins) or proxy `/api` through Vite. Use the assumption table's `minimum`/`maximum` for slider ranges. Show `X-Request-ID` on errors.
+  - P7: add `/explain`, `/compliance`, `/report/incident-draft` the same way. `/assets/{id}` already returns the likelihood trace and the controls with refs from `controls.json`.
+  - P8: one uvicorn worker (sessions, results and the limiter are per process), `--proxy-headers` behind Render so the limit keys on the caller, `CITYRISK_CORS_ORIGINS` set to the UI origin. If UI and API are on different sites (two `*.onrender.com` subdomains count as different sites), set `CITYRISK_COOKIE_SECURE=1` and `CITYRISK_COOKIE_SAMESITE=none`. Measure memory on the deploy tier (D-412: the engine impact cache can grow to about 300 MB under many distinct overrides). Decide D-406.
+  - Watch item: Starlette warns that `httpx` in its TestClient is deprecated in favour of `httpx2`. Tests pass today; no dependency change made.
+
+---
+
+
+## P6 — Dashboard — mock mode and the real P4 API DONE 2026-10-31 (P5 and P7 routes pending)
+- Branch `phase-6-dashboard`. Commit 1 is the mock-mode milestone (17e1184); commit 2 merges `main` (P4) and moves the dashboard onto the real API. The user chose few commits instead of one per step.
+- Acceptance, run in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and in the repo venv:
+  ```
+  npm run lint && npm run format:check && npm run build   -> clean; bundle about 417 kB gzip (< 2 MB); real build ships no mock code
+  npm test                                                -> 48 passed (every fixture validated against the OpenAPI schemas,
+                                                             adapters on real responses, Num, layout, chartData, client, App integration)
+  npm run e2e (mock)                                      -> 10 passed
+  E2E_API=real npm run e2e (make run + dev:real)          -> 9 passed, 1 skipped (replay is a P5 route): GRAPH mark on city risk,
+                                                             FEED mark on a CVE row, segment what-if -20.4 %, every number has a mark,
+                                                             Sources switch, graph views, scenario switch, activity, offline
+  make smoke / pytest -m "not docker"                     -> see the numbers in the commit message
+  ```
+- Produced: typed client + TanStack hooks + SSE hook (`src/api`); `types.gen.ts` generated from `openapi.json`; adapters from wire to view models (D-604); scenario chosen per request (D-611); `Num` + shape provenance mark (D-602); panels from the wireframe; asset drawer (Overview, Flaws, Paths, Cascade, Why, Fixes with on-demand comparison, Explain); activity page; mock API recorded from the real API in-process (D-612, `python web/mock/record_snapshot.py`).
+- Change in `api/` (additive, user approved, D-613, **P4 owner please review**): `G_share` and `cvss_max` on assets, `G_share` on top gateways, `GET /api/actions`; 4 new tests in `tests/test_api_smoke.py`; `web/src/api/openapi.json` regenerated.
+- Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI gets one appended step, `npm test`. No Python dependency changes.
+- Defects: opened D-601…D-615. **OPEN:** D-609 (KEV markers vs replay axis, P5), D-614 (rate limit vs one dashboard session, P8: set `CITYRISK_RATE_LIMIT` >= 240/minute or `off`), D-615 (`mypy engine api` reports 3 errors on unmodified main in a fresh venv: engine owner). D-610 notes the one unresolved gap: `reach` is not served, so the Why tab stops at the local chance and the final chance.
+- Not done yet: `/plan`, `/timeline`, `/replay/*`, `/uncertainty` on real data (P5); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
+- Next for P6 when P5 lands: merge `main`, `npm run gen:api`, replace the hand-typed `Plan`/`Timeline`/`Uncertainty` types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.

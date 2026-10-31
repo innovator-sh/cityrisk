@@ -30,6 +30,8 @@ jobs:
       # tests/conftest.py blocks all non-loopback network access unless CITYRISK_ALLOW_NET=1
       - name: Test (network disabled inside tests)
         run: make test
+        env:
+          CITYRISK_SKIP_PERF: "1"  # p95 timing is checked locally and by make bench (phase_4_api.md P4-6)
 
       # P3-INT: the committed SYNTHETIC stub must stay contract-conformant, so the
       # verifier is exercised on every push rather than only when a drop arrives.
@@ -39,3 +41,8 @@ jobs:
       - name: Web lint + build
         working-directory: web
         run: npm run lint && npm run build
+
+      # P6-0: unit and contract tests (vitest); Playwright e2e needs a running API and runs locally (P6-8).
+      - name: Web unit tests
+        working-directory: web
+        run: npm test
