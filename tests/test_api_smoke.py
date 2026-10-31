@@ -906,18 +906,18 @@ def test_plan_route_matches_the_engine(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    "body",
+    ("body", "status"),
     [
-        {"budget_hours": 0},
-        {"budget_hours": -5},
-        {"budget_hours": 401},
-        {"budget_hours": "40"},
-        {"scenario": "nope"},
-        {"budget": 40},
+        ({"budget_hours": 0}, 422),
+        ({"budget_hours": -5}, 422),
+        ({"budget_hours": 401}, 422),
+        ({"budget_hours": "40"}, 422),
+        ({"scenario": "nope"}, 404),
+        ({"budget": 40}, 422),
     ],
 )
-def test_plan_rejects_bad_requests(client: TestClient, body: dict[str, Any]) -> None:
-    assert client.post("/api/plan", json=body).status_code in (404, 422)
+def test_plan_rejects_bad_requests(client: TestClient, body: dict[str, Any], status: int) -> None:
+    assert client.post("/api/plan", json=body).status_code == status  # exact (D-511)
 
 
 def test_plan_budget_and_scenario(client: TestClient) -> None:
@@ -943,3 +943,90 @@ def test_validation_errors_never_500(client: TestClient, raw: bytes) -> None:
         "/api/whatif", content=b'{"actions": NaN}', headers={"content-type": "application/json"}
     )
     assert w.status_code == 422
+
+
+# ---- gate-review additions (D-508, D-509, D-513) -----------------------------------------------
+
+
+def _fresh_app(mp: pytest.MonkeyPatch, cache_dir: Path, **env: str) -> TestClient:
+    mp.setenv("CITYRISK_CACHE_DIR", str(cache_dir))
+    for k, v in env.items():
+        mp.setenv(k, v)
+    return TestClient(create_app(rate_limit="off"))
+
+
+def test_startup_entries_are_never_evicted(tmp_path: Path) -> None:
+    """D-508: with a cache of one, session bands and plans never push out the defaults."""
+    with (
+        pytest.MonkeyPatch.context() as mp,
+        _fresh_app(mp, tmp_path, CITYRISK_RESULT_CACHE="1") as c,
+    ):
+        base = c.get("/api/uncertainty").json()["city_risk"]
+        default_plan = c.post("/api/plan", json={}).json()
+        for v in (0.2, 0.25):
+            s = TestClient(c.app)
+            s.put("/api/assumptions", json={"mfa_factor": v})
+            assert s.get("/api/uncertainty").json()["cached"] is False
+            assert s.post("/api/plan", json={"budget_hours": 6}).status_code == 200
+        assert c.get("/api/city").json()["band"] == base  # the default band is still there
+        assert c.get("/api/uncertainty").json()["cached"] is True
+        t = time.perf_counter()
+        assert c.post("/api/plan", json={}).json() == default_plan
+        assert time.perf_counter() - t < 1.0  # pinned, not recomputed
+
+
+def test_unwritable_cache_still_serves_bands(tmp_path: Path) -> None:
+    """D-508: a cache directory that cannot be written is logged, not a 500."""
+    blocker = tmp_path / "not_a_dir"
+    blocker.write_text("x")  # CITYRISK_CACHE_DIR is a file: every write fails
+    with pytest.MonkeyPatch.context() as mp, _fresh_app(mp, blocker) as c:
+        first = c.get("/api/uncertainty")
+        assert first.status_code == 200 and first.json()["cached"] is False
+        assert c.get("/api/uncertainty").json()["cached"] is True
+        assert c.get("/api/city").json()["band"] is not None
+
+
+def test_band_shared_when_overrides_do_not_touch_it(client: TestClient) -> None:
+    """D-508: bands are keyed by their inputs; a planner override does not need a new band."""
+    client.get("/api/uncertainty")
+    s = TestClient(client.app)
+    s.put("/api/assumptions", json={"planner.budget_hours": 20})
+    assert s.get("/api/city").json()["band"] is not None
+    assert s.get("/api/uncertainty").json()["cached"] is True
+
+
+def test_fractional_budgets_share_a_plan(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D-509: efforts are whole hours, so 12.5 h and 12.9 h buy exactly what 12 h buys."""
+    from api import dynamics
+
+    calls: list[Any] = []
+    real = dynamics.plan
+
+    def counting(*args: Any, **kwargs: Any) -> Any:
+        calls.append(kwargs.get("budget_hours"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(dynamics, "plan", counting)
+    a = client.post("/api/plan", json={"budget_hours": 12.5}).json()
+    b = client.post("/api/plan", json={"budget_hours": 12.9}).json()
+    c = client.post("/api/plan", json={"budget_hours": 12}).json()
+    assert a["ours"] == b["ours"] == c["ours"] and a["budget_hours"]["value"] == 12
+    assert "rounded down to whole hours" in a["budget_hours"]["badge"]["detail"]
+    assert "rounded" not in c["budget_hours"]["badge"]["detail"]
+    assert len(calls) <= 1  # at most one computation for all three
+    explicit = client.post("/api/plan", json={"budget_hours": 40}).json()
+    assert explicit["budget_hours"]["badge"]["detail"] == "planner.budget_hours"
+
+
+def test_whatif_refuses_a_patch_without_a_fix(client: TestClient) -> None:
+    """D-513 through the API: the refusal carries alternatives, and nothing changes."""
+    w = client.post(
+        "/api/whatif", json={"actions": [{"id": "patch_cve", "target": "PWR-005:CVE-2025-12768"}]}
+    ).json()
+    (ref,) = w["refusals"]
+    assert ref["reason"].startswith("No fix available") and w["delta"]["value"] == 0.0
+    ctl = {c["action_id"]: c for c in client.get("/api/assets/PWR-005").json()["controls"]}
+    refused = [t for t in ctl["patch_cve"]["targets"] if t["target"].endswith("CVE-2025-12768")]
+    assert refused and refused[0]["refused"].startswith("No fix available")

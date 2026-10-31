@@ -2,9 +2,11 @@
 
 Outer draws (``assumptions.uncertainty``): p_local and edge f ~ Beta(mean, concentration), and each
 redundancy group's ``tolerance_hours`` x U(lo, hi) (§10.8's "backup"). Values of exactly 0 or 1
-stay fixed (Beta is undefined there). Every draw has the same shape (V + E + G values) and every
-inner Monte Carlo run uses the same seed, so the band reflects parameter uncertainty under common
-random numbers. Outer draws come from ``rng.stream(seed, "uncertainty")``.
+stay fixed (Beta is undefined there). Each outer draw consumes one fixed block of V + E + G
+uniforms from ``rng.stream(seed, "uncertainty")`` and maps them by inverse CDF, so the same node
+or edge gets the same uniform in every scenario (rejection sampling would not guarantee that,
+D-503). Every inner Monte Carlo run uses the same seed: the band reflects parameter uncertainty
+under common random numbers.
 
 The result is cached as JSON keyed by a hash of every input (``cache_key``); P5's API and P8's
 ``make precompute`` read and write it under ``data/city/cache/<scenario>/`` (D-012).
@@ -19,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
+from scipy.special import betaincinv
 
 from engine.attack_mc import run
 from engine.provenance import Badge, assumption_badge
@@ -43,13 +46,13 @@ class UncertaintyResult:
     badges: dict[str, Badge] = field(default_factory=dict)
 
 
-def _beta_around(rng: np.random.Generator, mean: FloatArray, kappa: float) -> FloatArray:
-    """Beta(mean * kappa, (1 - mean) * kappa) where 0 < mean < 1; mean itself at 0 and 1."""
+def _beta_around(u: FloatArray, mean: FloatArray, kappa: float) -> FloatArray:
+    """Inverse-CDF Beta(mean * kappa, (1 - mean) * kappa) at uniforms ``u`` where 0 < mean < 1;
+    mean itself at 0 and 1."""
     inner = (mean > 0.0) & (mean < 1.0)
     a = np.where(inner, mean * kappa, 1.0)
     b = np.where(inner, (1.0 - mean) * kappa, 1.0)
-    drawn = rng.beta(a, b)  # always len(mean) values: fixed shape per draw
-    out: FloatArray = np.where(inner, drawn, mean)
+    out: FloatArray = np.where(inner, betaincinv(a, b, u), mean)
     return out
 
 
@@ -57,11 +60,13 @@ def _draw(
     state: CityState, rng: np.random.Generator, kappa: float, lo: float, hi: float
 ) -> CityState:
     assert state.groups is not None
+    n_v, n_e, n_g = state.V, state.E, len(state.groups.tolerance)
+    u = rng.random(n_v + n_e + n_g)  # one fixed block per outer draw (D-503)
     st = state.copy()  # arrays and groups are copied (D-205); no refresh, so draws stick
-    st.p_local = _beta_around(rng, state.p_local, kappa)
-    st.f = _beta_around(rng, state.f, kappa)
+    st.p_local = _beta_around(u[:n_v], state.p_local, kappa)
+    st.f = _beta_around(u[n_v : n_v + n_e], state.f, kappa)
     assert st.groups is not None
-    st.groups.tolerance = state.groups.tolerance * rng.uniform(lo, hi, len(state.groups.tolerance))
+    st.groups.tolerance = state.groups.tolerance * (lo + (hi - lo) * u[n_v + n_e :])
     return st
 
 
@@ -166,18 +171,21 @@ def load_cached(path: Path, key: str) -> UncertaintyResult | None:
         return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        if not isinstance(data, dict) or data.get("key") != key:
+            return None
+        lo, mid, hi = data["city_risk"]
+        result = UncertaintyResult(
+            city_risk=(float(lo), float(mid), float(hi)),
+            P=np.array(data["P"], dtype=np.float64),
+            impact=np.array(data["impact"], dtype=np.float64),
+            outer_draws=int(data["outer_draws"]),
+            inner_trials=int(data["inner_trials"]),
+            concentration=float(data["concentration"]),
+            seed=int(data["seed"]),
+            badges={k: Badge(v[0], v[1]) for k, v in data["badges"].items()},
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+        return None  # a malformed or foreign file is a miss, never a crash (D-512)
+    if result.P.ndim != 2 or result.P.shape[0] != len(QUANTILES):
         return None
-    if data.get("key") != key:
-        return None
-    lo, mid, hi = data["city_risk"]
-    return UncertaintyResult(
-        city_risk=(float(lo), float(mid), float(hi)),
-        P=np.array(data["P"], dtype=np.float64),
-        impact=np.array(data["impact"], dtype=np.float64),
-        outer_draws=int(data["outer_draws"]),
-        inner_trials=int(data["inner_trials"]),
-        concentration=float(data["concentration"]),
-        seed=int(data["seed"]),
-        badges={k: Badge(v[0], v[1]) for k, v in data["badges"].items()},
-    )
+    return result

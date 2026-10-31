@@ -39,7 +39,9 @@ def post_plan(body: PlanIn, request: Request) -> PlanOut:
         raise HTTPException(
             422, f"budget_hours must be <= {cap:g} ({API_HEADROOM:g} x planner.budget_hours)"
         )
-    p = request.app.state.dynamics.plan(name, overrides, body.budget_hours)
+    dynamics = request.app.state.dynamics
+    p = dynamics.plan(name, overrides, body.budget_hours)
+    _, rounded = dynamics.resolve_budget(body.budget_hours, p.budget_hours)
     keys = sorted(overrides)
 
     def b(eb: EngineBadge) -> Badge:
@@ -67,7 +69,16 @@ def post_plan(body: PlanIn, request: Request) -> PlanOut:
     return PlanOut(
         scenario=name,
         before=num(p.before, risk_badge),
-        budget_hours=num(p.budget_hours, b(p.badges["budget_hours"])),
+        budget_hours=num(
+            p.budget_hours,
+            Badge(
+                kind="ASSUMPTION",
+                detail="planner.budget_hours (request value rounded down to whole hours, "
+                "which buys the same actions: every effort is whole hours)",
+            )
+            if rounded
+            else b(p.badges["budget_hours"]),
+        ),
         ours=steps(p.ours),
         baseline=steps(p.baseline),
         ours_curve=curve(p.ours_curve),

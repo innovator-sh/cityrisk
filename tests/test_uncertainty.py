@@ -86,3 +86,39 @@ def test_cache_round_trip_and_invalidation(
     changed = demo.with_assumptions(demo.assumptions.model_copy(update={"mfa_factor": 0.1}))
     assert load_cached(path, cache_key(changed, DRAWS, INNER)) is None  # other inputs
     assert load_cached(tmp_path / "missing.json", key) is None
+
+
+def test_malformed_cache_is_ignored(demo: CityState, tmp_path: Path) -> None:
+    """D-512: a cache file that is valid JSON but malformed is a miss, never a crash."""
+    key = cache_key(demo, DRAWS, INNER)
+    path = tmp_path / "uncertainty.json"
+    for text in (
+        "[1, 2, 3]",
+        "{}",
+        f'{{"key": "{key}", "city_risk": [1, 2]}}',
+        f'{{"key": "{key}", "city_risk": [1, 2, 3], "P": "x"}}',
+        "not json",
+    ):
+        path.write_text(text)
+        assert load_cached(path, key) is None, text
+
+
+def test_draws_are_coupled_across_inputs(demo: CityState) -> None:
+    """D-503: one fixed block of uniforms per draw, so changing one asset's p_local leaves every
+    other node's and edge's draw exactly as it was (rejection sampling would shift them)."""
+    from engine.rng import stream
+    from engine.uncertainty import _draw
+
+    changed = demo.copy()
+    i = int(np.flatnonzero((demo.p_local > 0) & (demo.p_local < 1))[0])
+    changed.p_local = demo.p_local.copy()
+    changed.p_local[i] = demo.p_local[i] / 2
+    lo, hi = demo.assumptions.uncertainty.backup_jitter
+    ra, rb = stream(42, "uncertainty"), stream(42, "uncertainty")
+    for _ in range(5):
+        a = _draw(demo, ra, 20.0, lo, hi)
+        b = _draw(changed, rb, 20.0, lo, hi)
+        others = np.arange(demo.V) != i
+        assert np.array_equal(a.p_local[others], b.p_local[others])
+        assert np.array_equal(a.f, b.f)
+        assert np.array_equal(a.groups.tolerance, b.groups.tolerance)  # type: ignore[union-attr]

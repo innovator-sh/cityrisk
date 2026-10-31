@@ -1,11 +1,12 @@
 """Greedy mitigation planner vs a CVSS-first baseline under a budget (P5-4; research.md §10.9).
 
-- Candidates (D-505): every action that would change something (``whatif.candidate_actions``),
-  ranked by the gateway value G of the asset it touches (vuln/asset: that asset; edge: its
-  destination; dependency group: its consumer) and capped at ``planner.candidate_cap``.
-- OT rule first: patches refused by the OT rule are not candidates. They are reported in
-  ``ot_refusals`` with their compensating alternatives, and any chosen step that is such an
-  alternative carries ``compensating_for`` (the CVE IDs it stands in for).
+- Candidates (D-505, D-510): every action that would change something
+  (``whatif.candidate_actions``), ranked by the gateway value G of the asset it touches
+  (vuln/asset: that asset; edge: its destination; dependency group: its highest-G provider) and
+  capped at ``planner.candidate_cap``.
+- OT rule first: patches the engine refuses (OT rule, or no fix exists, D-513) are not
+  candidates. They are reported in ``ot_refusals`` with their compensating alternatives, and any
+  chosen step that is such an alternative carries ``compensating_for`` (the CVE IDs).
 - Greedy (D-504): each round picks the best risk-removed-per-hour among candidates that fit the
   remaining budget and strictly lower city risk; ties go to the earlier candidate. It stops when
   nothing affordable removes risk.
@@ -88,18 +89,19 @@ class PlanResult:
 # ---- candidates --------------------------------------------------------------------------------
 
 
-def _touched(state: CityState, act: ActionInstance, target_kind: str) -> str:
+def _touched(state: CityState, act: ActionInstance, target_kind: str, g: FloatArray) -> str:
     if target_kind == "vuln":
         return act.target.partition(":")[0]
     if target_kind == "edge":
         return act.target.partition("->")[2]
-    if target_kind == "dependency":
-        return next(d.dst for d in state.deps if d.redundancy_group == act.target)
+    if target_kind == "dependency":  # the provider whose loss the upgrade buffers most (D-510)
+        providers = sorted({d.src for d in state.deps if d.redundancy_group == act.target})
+        return max(providers, key=lambda a: g[state.index[a]])  # ties: lowest asset ID
     return act.target
 
 
 def ot_refusals(state: CityState) -> list[Refusal]:
-    """Every patch the OT rule refuses, with the alternatives that would change something."""
+    """Every patch the engine refuses (OT rule or no fix), with alternatives that would help."""
     out: list[Refusal] = []
     for aid in state.ids:
         for c in candidate_actions(state, aid):
@@ -131,7 +133,7 @@ def candidates(
             pool[c.action] = PlanCandidate(
                 c.action,
                 spec.effort_hours,
-                _touched(state, c.action, spec.target),
+                _touched(state, c.action, spec.target, g),
                 tuple(sorted(set(compensates.get(c.action, [])))),
             )
     ranked = sorted(pool.values(), key=lambda c: -g[state.index[c.touched]])  # stable
@@ -264,10 +266,16 @@ def _greedy(state: CityState, pool: list[PlanCandidate], budget: float) -> list[
 def _baseline(state: CityState, refused: list[Refusal], budget: float) -> list[PlanStep]:
     effort = {a.id: a.effort_hours for a in load_actions()}["patch_cve"]
     blocked = {r.action for r in refused}
-    vulns = sorted(
+    ordered = sorted(
         (v for vs in state.vulns.values() for v in vs),
         key=lambda v: (-v.cvss_base, v.asset_id, v.cve_id),
     )
+    seen: set[tuple[str, str]] = set()
+    vulns = []
+    for v in ordered:  # one patch per (asset, CVE): a duplicated row is not patched twice (D-512)
+        if (v.asset_id, v.cve_id) not in seen:
+            seen.add((v.asset_id, v.cve_id))
+            vulns.append(v)
     ev = _Evaluator(state)
     steps: list[PlanStep] = []
     hours = 0.0
@@ -313,7 +321,9 @@ def plan(
         badges={
             "before": graph_badge(RISK_KEYS),
             "budget_hours": budget_badge,
-            "candidates_considered": assumption_badge("planner.candidate_cap"),
+            "candidates_considered": Badge(
+                "GRAPH", "candidate actions after the planner.candidate_cap cut"
+            ),
             "trials": graph_badge(["mc_trials"] + [k for k in MC_KEYS if k == "seed"]),
             "seed": assumption_badge("seed"),
         },

@@ -50,10 +50,18 @@ def test_ot_no_patch_rule(demo: CityState, result: PlanResult) -> None:
         if not a.patchable or a.patch_window_days > window
         for v in demo.vulns[a.asset_id]
     }
+    no_fix = {
+        (v.asset_id, v.cve_id)
+        for vs in demo.vulns.values()
+        for v in vs
+        if not v.fix_available and (v.asset_id, v.cve_id) not in blocked
+    }
     refused = {tuple(r.action.target.split(":")) for r in result.ot_refusals}
-    assert refused == blocked and blocked
+    assert refused == blocked | no_fix and blocked and no_fix
     for r in result.ot_refusals:
-        assert r.reason.startswith("OT rule") and r.alternatives  # every one has a way out
+        pair = tuple(r.action.target.split(":"))
+        expected = "OT rule" if pair in blocked else "No fix available"
+        assert r.reason.startswith(expected) and r.alternatives  # every one has a way out
 
 
 def test_greedy_beats_cvss_first(result: PlanResult) -> None:
@@ -139,9 +147,17 @@ def test_plan_badges(result: PlanResult) -> None:
 @pytest.mark.skipif(os.environ.get("CITYRISK_SKIP_PERF") == "1", reason="CITYRISK_SKIP_PERF=1")
 def test_plan_runtime(demo: CityState) -> None:
     """research.md §10.10: the planner runs in < 20 s on a laptop (demo, cap 200, 40 h)."""
-    t = time.perf_counter()
-    plan(demo.copy())
-    assert time.perf_counter() - t < 20.0
+    from collections import OrderedDict
+
+    import engine.attack_mc
+    import engine.risk
+
+    with pytest.MonkeyPatch.context() as mp:  # cold: empty Monte Carlo and impact caches (D-511)
+        mp.setattr(engine.attack_mc, "_RUN_CACHE", OrderedDict())
+        mp.setattr(engine.risk, "_IMPACT_CACHE", OrderedDict())
+        t = time.perf_counter()
+        plan(demo.copy())
+        assert time.perf_counter() - t < 20.0
 
 
 def test_unique_rows_is_exact() -> None:
@@ -149,6 +165,7 @@ def test_unique_rows_is_exact() -> None:
     from engine.risk import unique_rows
 
     rng = np.random.default_rng(5)
+    assert unique_rows(np.zeros((4, 0), dtype=bool))[1].tolist() == [0, 0, 0, 0]  # no assets
     for shape in [(0, 7), (1, 7), (500, 9), (2000, 90), (300, 8)]:
         sets = rng.random(shape) < 0.3
         sets[: shape[0] // 3] = sets[0] if shape[0] else sets[: shape[0] // 3]  # duplicates
@@ -157,3 +174,72 @@ def test_unique_rows_is_exact() -> None:
         reference = np.unique(sets, axis=0) if shape[0] else sets
         assert len(uniq) == len(reference)
         assert {r.tobytes() for r in uniq} == {r.tobytes() for r in reference}
+
+
+# ---- gate-review additions (D-510..D-513) ------------------------------------------------------
+
+
+def test_evaluator_matches_full_whatifs_with_tolerance_steps(demo: CityState) -> None:
+    """D-511: tolerance (backup_upgrade) commits interleaved with Monte Carlo commits stay equal
+    to a full run_whatif; no demo plan picks a backup upgrade, so this covers that branch."""
+    from engine.attack_mc import run
+    from engine.planner import _Evaluator
+    from engine.whatif import apply
+
+    groups = sorted({d.redundancy_group for d in demo.deps})
+    deltas = {
+        gid: run_whatif(demo, [ActionInstance("backup_upgrade", gid)]).delta for gid in groups
+    }
+    top = sorted(groups, key=lambda gid: deltas[gid])[:3]  # the three that remove most
+    assert all(deltas[gid] < 0 for gid in top)
+    seq = [
+        ActionInstance("backup_upgrade", top[0]),
+        ActionInstance("disable_service", "TEL-002"),
+        ActionInstance("backup_upgrade", top[1]),
+        ActionInstance("segment", "PWR-002->WTR-002"),
+        ActionInstance("enable_mfa", "PWR-001->PWR-003"),
+        ActionInstance("backup_upgrade", top[2]),
+    ]
+    ev = _Evaluator(demo)
+    for k, act in enumerate(seq, start=1):
+        _, update = ev.evaluate(act)
+        ev.commit(update)
+        full = run_whatif(demo, seq[:k])
+        assert ev.city_risk == pytest.approx(full.after, rel=1e-12), act
+        after, _ = apply(demo, seq[:k])
+        assert np.array_equal(ev.comp, run(after).compromised), act
+
+
+def test_dependency_candidates_ranked_by_provider_g(demo: CityState) -> None:
+    """D-510: a backup upgrade is ranked by its highest-G provider, so the cap keeps some."""
+    g = gateway_values(demo).G
+    pool = candidates(demo)
+    deps = [c for c in pool if c.action.id == "backup_upgrade"]
+    assert deps
+    for c in deps:
+        providers = {d.src for d in demo.deps if d.redundancy_group == c.action.target}
+        assert c.touched in providers
+        assert g[demo.index[c.touched]] == max(g[demo.index[p]] for p in providers)
+
+
+def test_patch_without_a_fix_is_refused(demo: CityState, result: PlanResult) -> None:
+    """D-513: PWR-005:CVE-2025-12768 has no vendor fix, so it cannot be patched anywhere."""
+    from engine.whatif import apply, candidate_actions
+
+    act = ActionInstance("patch_cve", "PWR-005:CVE-2025-12768")
+    _, refusals = apply(demo, [act])
+    assert refusals and refusals[0].reason.startswith("No fix available")
+    cand = [c for c in candidate_actions(demo, "PWR-005") if c.action == act]
+    assert cand and cand[0].refused and cand[0].refused.startswith("No fix available")
+    assert act not in {s.action for s in result.baseline + result.ours}
+    assert run_whatif(demo, [act]).delta == 0.0
+
+
+def test_duplicate_vuln_rows_do_not_crash_the_baseline(demo: CityState) -> None:
+    """D-512: a duplicated (asset, CVE) row is patched once, not twice (which used to raise)."""
+    vulns = [v for vs in demo.vulns.values() for v in vs]
+    dup = next(v for v in vulns if v.asset_id == "ITS-001")
+    st = CityState.from_records(demo.assets, [*vulns, dup], demo.edges, demo.deps, demo.assumptions)
+    res = plan(st, budget_hours=12, cap=10)
+    pairs = [s.action.target for s in res.baseline]
+    assert len(pairs) == len(set(pairs)) and "ITS-001:CVE-2015-9280" in pairs

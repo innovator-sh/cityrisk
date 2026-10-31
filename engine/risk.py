@@ -88,6 +88,8 @@ def unique_rows(sets: BoolArray) -> tuple[BoolArray, npt.NDArray[np.intp]]:
     """
     if sets.shape[0] == 0:
         return sets.copy(), np.zeros(0, dtype=np.intp)
+    if sets.shape[1] == 0:  # a city with no assets: every row is the empty set (D-512)
+        return sets[:1].copy(), np.zeros(sets.shape[0], dtype=np.intp)
     packed = np.ascontiguousarray(np.packbits(sets, axis=1))
     keys = packed.view(np.dtype((np.void, packed.shape[1])))[:, 0]
     _, first, inverse = np.unique(keys, return_index=True, return_inverse=True)
