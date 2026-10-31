@@ -1,23 +1,18 @@
 /**
- * msw handlers: the mock API (defects.md D-601). Serves the recorded engine snapshot under
- * mock/fixtures (see record_snapshot.py). Fixtures load lazily, one file per request, so the mock
- * costs nothing in a real-mode build. Limits of the mock are stated in the response where a
- * number would otherwise look live (multi-action what-ifs, assumption edits).
+ * msw handlers: the mock API (defects.md D-601, D-612). Serves what `record_snapshot.py` recorded
+ * from the real Phase 4 API, in the wire shapes of `src/api/types.gen.ts`, plus hand-written
+ * plan, timeline, replay, uncertainty and explain (P5, P7 routes that do not exist yet). Fixtures
+ * load lazily, one file per request, so the mock costs nothing in a real-mode build. Where the
+ * mock cannot reproduce the engine (multi-action what-ifs, edits to assumptions, non-baseline
+ * graphs and details) the limit is stated in the response or in the README.
  */
 import { delay, http, HttpResponse } from 'msw'
-import type {
-  AssetDetail,
-  AssetSummary,
-  AssumptionsOut,
-  City,
-  Num,
-  Plan,
-  ReplayStartRequest,
-  Timeline,
-  WhatIfOut,
-  WhatIfRequest,
-} from '../src/api/types'
+import { adaptAsset } from '../src/api/adapters'
+import type { components } from '../src/api/types.gen'
+import type { Num, Plan, ReplayStartRequest, Timeline } from '../src/api/types'
 import { explainFor } from './explain'
+
+type W = components['schemas']
 
 const files = import.meta.glob('./fixtures/**/*.json', { import: 'default' })
 
@@ -27,65 +22,90 @@ async function fixture<T>(path: string): Promise<T> {
   return (await load()) as T
 }
 
+const notFound = (detail: string) => HttpResponse.json({ detail }, { status: 404 })
+
 // ---- session state of the mock server ----------------------------------------------------------
-let scenario = 'baseline'
 let overrides: Record<string, number> = {}
 const replays = new Map<string, ReplayStartRequest>()
 
-const mockNum = (value: number, detail: string): Num => ({
+const mockNum = (value: number, detail: string): W['Number'] => ({
   value,
   badge: { kind: 'GRAPH', detail },
 })
 
-async function scenarioFile<T>(name: 'city' | 'assets'): Promise<T> {
-  const path = `${scenario}/${name}.json`
-  return (await fixture<T>(files[`./fixtures/${path}`] ? path : `baseline/${name}.json`)) as T
+/** `?scenario=` as P4 reads it; no parameter means the served (baseline) scenario. */
+const scenarioOf = (url: string) => new URL(url).searchParams.get('scenario') ?? 'baseline'
+
+async function city(scenario: string): Promise<W['CityOut'] | null> {
+  const path = `${scenario}/city.json`
+  return files[`./fixtures/${path}`] ? await fixture<W['CityOut']>(path) : null
 }
 
-const SORT_KEYS: Record<string, (a: AssetSummary) => number> = {
+const SORT_KEYS: Record<string, (a: W['AssetOut']) => number> = {
   gateway_value: (a) => a.G.value,
   p: (a) => a.P.value,
-  impact: (a) => a.R.value,
+  impact: (a) => a.impact.value,
 }
 
 export const handlers = [
-  http.get('/api/health', async () => {
-    const h = await fixture<Record<string, unknown>>('health.json')
-    return HttpResponse.json({ ...h, scenario })
+  http.get('/api/health', async () =>
+    HttpResponse.json(await fixture<W['HealthOut']>('health.json')),
+  ),
+
+  http.get('/api/city', async ({ request }) => {
+    const sc = scenarioOf(request.url)
+    const c = await city(sc)
+    return c ? HttpResponse.json(c) : notFound(`unknown scenario ${sc}`)
   }),
 
-  http.get('/api/city', async () => HttpResponse.json(await scenarioFile<City>('city'))),
-
+  // P4: a stateless read of one scenario; it does not switch anything.
   http.get('/api/scenario/:name', async ({ params }) => {
-    const name = String(params.name)
-    if (!files[`./fixtures/${name}/city.json`]) {
-      return HttpResponse.json({ detail: `unknown scenario ${name}` }, { status: 404 })
-    }
-    scenario = name
-    return HttpResponse.json(await scenarioFile<City>('city'))
+    const c = await city(String(params.name))
+    return c ? HttpResponse.json(c) : notFound(`unknown scenario ${String(params.name)}`)
   }),
 
   http.get('/api/assets', async ({ request }) => {
     const q = new URL(request.url).searchParams
-    let rows = await scenarioFile<AssetSummary[]>('assets')
+    const sc = scenarioOf(request.url)
+    if (!files[`./fixtures/${sc}/assets.json`]) return notFound(`unknown scenario ${sc}`)
+    let rows = await fixture<W['AssetOut'][]>(`${sc}/assets.json`)
     const sector = q.get('sector')
     if (sector) rows = rows.filter((a) => a.sector === sector)
     const key = SORT_KEYS[q.get('sort') ?? 'gateway_value'] ?? SORT_KEYS.gateway_value
     rows = [...rows].sort((a, b) => key(b) - key(a))
     const limit = Number(q.get('limit') ?? 0)
-    return HttpResponse.json(limit > 0 ? rows.slice(0, limit) : rows)
+    if (limit > 0) rows = rows.slice(0, limit)
+    // `rank` is the position in this response (P4 schema), so it is renumbered here too.
+    return HttpResponse.json(rows.map((a, i) => ({ ...a, rank: i + 1 })))
   }),
 
-  http.get('/api/assets/:id', async ({ params }) => {
+  http.get('/api/assets/:id', async ({ params, request }) => {
     const id = String(params.id)
-    if (!files[`./fixtures/assets/${id}.json`]) {
-      return HttpResponse.json({ detail: `unknown asset ${id}` }, { status: 404 })
-    }
-    const detail = await fixture<AssetDetail>(`assets/${id}.json`)
-    const live = (await scenarioFile<AssetSummary[]>('assets')).find((a) => a.asset_id === id)
-    return HttpResponse.json(live ? { ...detail, ...live } : detail)
+    if (!files[`./fixtures/assets/${id}.json`]) return notFound(`unknown asset ${id}`)
+    const detail = await fixture<W['AssetDetailOut']>(`assets/${id}.json`)
+    const sc = scenarioOf(request.url)
+    if (sc === 'baseline' || !files[`./fixtures/${sc}/assets.json`])
+      return HttpResponse.json(detail)
+    // Mock limit: only the ranking figures follow the scenario; flaws, paths and controls are baseline.
+    const row = (await fixture<W['AssetOut'][]>(`${sc}/assets.json`)).find((a) => a.asset_id === id)
+    return HttpResponse.json(
+      row
+        ? {
+            ...detail,
+            P: row.P,
+            G: row.G,
+            G_share: row.G_share,
+            R: row.R,
+            impact: row.impact,
+            urgency: row.urgency,
+            confidence: row.confidence,
+            top_driver: row.top_driver,
+          }
+        : detail,
+    )
   }),
 
+  // Mock limit: the graph is recorded for the baseline scenario only.
   http.get('/api/graph', async ({ request }) => {
     const kind = new URL(request.url).searchParams.get('kind') ?? 'network'
     if (kind !== 'network' && kind !== 'dependency') {
@@ -96,30 +116,48 @@ export const handlers = [
 
   http.get('/api/paths/:id', async ({ params, request }) => {
     const id = String(params.id)
+    if (!files[`./fixtures/assets/${id}.json`]) return notFound(`unknown asset ${id}`)
     const k = Number(new URL(request.url).searchParams.get('k') ?? 3)
-    const detail = await fixture<AssetDetail>(`assets/${id}.json`)
-    return HttpResponse.json({ asset_id: id, paths: detail.paths.slice(0, k) })
+    const detail = await fixture<W['AssetDetailOut']>(`assets/${id}.json`)
+    const paths = detail.paths.slice(0, k)
+    return HttpResponse.json({ asset_id: id, count: paths.length, paths })
   }),
 
-  http.get('/api/cascade/:id', async ({ params }) =>
-    HttpResponse.json(await fixture(`cascade/${String(params.id)}.json`)),
-  ),
+  http.get('/api/cascade/:id', async ({ params }) => {
+    const id = String(params.id)
+    if (!files[`./fixtures/cascade/${id}.json`]) return notFound(`unknown asset ${id}`)
+    return HttpResponse.json(await fixture(`cascade/${id}.json`))
+  }),
 
   http.post('/api/whatif', async ({ request }) => {
-    const body = (await request.json()) as WhatIfRequest
-    const city = await scenarioFile<City>('city')
-    const before = city.city_risk
+    const body = (await request.json()) as {
+      actions: { id: string; target: string }[]
+      scenario?: string | null
+    }
+    const sc = body.scenario ?? 'baseline'
+    const c = await city(sc)
+    if (!c) return notFound(`unknown scenario ${sc}`)
     await delay(150)
-    const table = await fixture<Record<string, WhatIfOut>>('whatifs.json')
+    const table = await fixture<Record<string, W['WhatIfOut']>>('whatifs.json')
     const found = body.actions.map((a) => table[`${a.id}|${a.target}`])
-    if (body.actions.length === 1 && found[0]) return HttpResponse.json(found[0])
-    // Mock limit: combinations are the sum of the recorded single-action deltas (no interactions).
+    if (sc === 'baseline' && body.actions.length === 1 && found[0]) {
+      return HttpResponse.json(found[0])
+    }
+    // Mock limit: combinations (and non-baseline scenarios) are the sum of the recorded
+    // single-action deltas from the baseline run; interactions are not modelled.
     const note = 'mock: sum of recorded single-action deltas, interactions not modelled'
+    const before = c.city_risk
     const delta = found.reduce((s, w) => s + (w ? w.delta.value : 0), 0)
-    const out: WhatIfOut = {
+    const health = await fixture<W['HealthOut']>('health.json')
+    const out: W['WhatIfOut'] = {
+      scenario: sc,
+      seed: health.seed,
+      trials: health.trials,
+      assumptions_overridden: Object.keys(overrides).sort(),
       before,
       after: mockNum(before.value + delta, note),
       delta: mockNum(delta, note),
+      delta_se: mockNum(0, note),
       delta_pct: mockNum((100 * delta) / before.value, note),
       changed_assets: found.flatMap((w) => w?.changed_assets ?? []).slice(0, 12),
       refusals: [
@@ -136,18 +174,19 @@ export const handlers = [
     return HttpResponse.json(out)
   }),
 
-  http.get('/api/assumptions', async () => {
-    const a = await fixture<AssumptionsOut>('assumptions.json')
-    const items = a.items.map((it) =>
-      it.key in overrides ? { ...it, value: { ...it.value, value: overrides[it.key] } } : it,
-    )
-    return HttpResponse.json({ ...a, items })
-  }),
+  http.get('/api/actions', async () => HttpResponse.json(await fixture('actions.json'))),
 
+  http.get('/api/assumptions', async () => HttpResponse.json(await assumptions())),
+
+  // Mock limit: values are stored for the session but results are not recomputed.
   http.put('/api/assumptions', async ({ request }) => {
     overrides = { ...overrides, ...((await request.json()) as Record<string, number>) }
-    // Mock limit: values are stored for the session but results are not recomputed.
-    return HttpResponse.json({ ok: true, session_overrides: overrides })
+    return HttpResponse.json(await assumptions())
+  }),
+
+  http.delete('/api/assumptions', async () => {
+    overrides = {}
+    return HttpResponse.json(await assumptions())
   }),
 
   http.get('/api/model-card', async () => HttpResponse.json(await fixture('model_card.json'))),
@@ -199,7 +238,19 @@ export const handlers = [
   http.post('/api/replay/stop', async () => HttpResponse.json({ ok: true })),
 
   http.get('/api/explain/:id', async ({ params }) => {
-    const detail = await fixture<AssetDetail>(`assets/${String(params.id)}.json`)
-    return HttpResponse.json(explainFor(detail))
+    const id = String(params.id)
+    if (!files[`./fixtures/assets/${id}.json`]) return notFound(`unknown asset ${id}`)
+    const detail = await fixture<W['AssetDetailOut']>(`assets/${id}.json`)
+    return HttpResponse.json(explainFor(adaptAsset(detail)))
   }),
 ]
+
+async function assumptions(): Promise<W['AssumptionsOut']> {
+  const a = await fixture<W['AssumptionsOut']>('assumptions.json')
+  const rows = a.rows.map((r) =>
+    r.key in overrides
+      ? { ...r, overridden: true, value: { ...r.value, value: overrides[r.key] } as Num }
+      : r,
+  )
+  return { overridden: Object.keys(overrides).sort(), rows }
+}

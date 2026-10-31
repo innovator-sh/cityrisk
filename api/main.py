@@ -1,10 +1,178 @@
-"""Placeholder for `make run` (`uvicorn api.main:app`); implemented in P4 (phase_4_api.md).
+"""CityRisk API: app factory, startup precompute and middleware (P4-1, P4-2; research.md §13).
 
-Importing this module exits with code 2 so `make run` fails with a clear message,
-not a traceback.
+``uvicorn api.main:app`` serves the profile and scenario named by the environment
+(``api.settings``). At startup the lifespan builds one ``CityState`` per scenario directory and runs
+the P2 engine on it (Monte Carlo, 24 h cascade, exact gateway values, attack paths), so requests
+only read results. No network access happens at runtime (research.md §0.2).
 """
 
-import sys
+from __future__ import annotations
 
-print("make run: not implemented until P4", file=sys.stderr)
-sys.exit(2)
+import logging
+import sys
+import time
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.telemetry import TelemetryConfig
+from limits import parse as parse_limit
+from starlette.middleware.gzip import GZipMiddleware
+
+from api.deps import ResultStore, SessionStore
+from api.middleware import (
+    BodyLimitMiddleware,
+    ErrorJSONMiddleware,
+    ProvenanceMiddleware,
+    RateLimitMiddleware,
+)
+from api.routers import (
+    actions,
+    assets,
+    assumptions,
+    cascade,
+    city,
+    graph,
+    health,
+    model_card,
+    paths,
+    scenario,
+    whatif,
+)
+from api.settings import Settings
+from cityrisk.config import Assumptions, load_assumptions, load_profile
+
+log = logging.getLogger("cityrisk.api")
+
+ROUTERS = (
+    health,
+    city,
+    assets,
+    actions,
+    graph,
+    paths,
+    cascade,
+    whatif,
+    scenario,
+    assumptions,
+    model_card,
+)
+RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
+GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x
+EXPOSED_HEADERS = [
+    "X-Data-Provenance",
+    "X-CityRisk-Profile",
+    "X-CityRisk-Seed",
+    "X-Request-ID",
+    "Retry-After",
+]
+# FastAPI's built-in OpenTelemetry can add OTLP exporters from environment variables; the API makes
+# no network calls at runtime (research.md §0.2), so every part of it is off (defects.md D-408).
+TELEMETRY_OFF: TelemetryConfig = {
+    "tracing": False,
+    "metrics": False,
+    "logs": False,
+    "operation_spans": False,
+    "auto_configure": False,
+}
+DESCRIPTION = (
+    "AI-assisted cyber-risk prediction for a **synthetic** city (D3COY 1.0, PS 03). Every number "
+    "is a `Number {value, badge}`; the badge says where it came from (FEED, MODEL, GRAPH, "
+    "ASSUMPTION, SYNTHETIC). All assets and IPs are synthetic. Not for operational use."
+)
+
+
+def _configure_logging() -> None:
+    if not log.handlers:
+        handler = logging.StreamHandler(sys.stderr)
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        log.addHandler(handler)
+    log.setLevel(logging.INFO)
+
+
+def _assumptions_for(profile: str) -> Assumptions:
+    try:
+        load_profile(profile)
+    except KeyError as exc:
+        raise RuntimeError(str(exc)) from None
+    base = load_assumptions()
+    if profile == base.profile:
+        return base
+    return Assumptions.model_validate({**base.model_dump(), "profile": profile})
+
+
+def create_app(
+    profile: str | None = None,
+    scenario: str | None = None,
+    *,
+    rate_limit: str | None = None,
+    cors_origins: str | None = None,
+) -> FastAPI:
+    """Build the app. Arguments override the environment (``api.settings``); tests pass
+    ``rate_limit="off"`` (defects.md D-027). Results are computed when the lifespan starts."""
+    settings = Settings.from_env(
+        profile, scenario, rate_limit=rate_limit, cors_origins=cors_origins
+    )
+    base = _assumptions_for(settings.profile)
+    _configure_logging()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+        t0 = time.perf_counter()
+        store = ResultStore(settings.data_dir, base, settings.scenario, settings.result_cache)
+        stage_ms = store.load_all()
+        app.state.store = store
+        app.state.sessions = SessionStore(settings.session_cap)
+        app.state.stage_ms = stage_ms
+        app.state.startup_ms = 1000 * (time.perf_counter() - t0)
+        for name, stages in stage_ms.items():
+            log.info(
+                "precomputed scenario=%s %s",
+                name,
+                " ".join(f"{k}={v:.0f}" for k, v in stages.items()),
+            )
+        log.info(
+            "startup profile=%s scenario=%s scenarios=%d startup_ms=%.0f (target < 20000)",
+            settings.profile,
+            settings.scenario,
+            len(stage_ms),
+            app.state.startup_ms,
+        )
+        yield
+
+    app = FastAPI(
+        title="CityRisk API",
+        version=health.app_version(),
+        description=DESCRIPTION,
+        docs_url="/api/docs",
+        redoc_url="/api/redoc",
+        openapi_url="/api/openapi.json",
+        lifespan=lifespan,
+        telemetry=TELEMETRY_OFF,
+    )
+    app.state.settings = settings
+    for module in ROUTERS:
+        app.include_router(module.router, prefix="/api")
+
+    # Added innermost first. Outermost to innermost: provenance headers, CORS, gzip, rate limit,
+    # body limit, JSON 500s (inside CORS so the UI can read them, D-414).
+    app.add_middleware(ErrorJSONMiddleware)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
+    if settings.rate_limit is not None:
+        parse_limit(settings.rate_limit)  # middleware is built lazily: fail at startup instead
+        app.add_middleware(RateLimitMiddleware, rate=settings.rate_limit, exempt=RATE_EXEMPT)
+    app.add_middleware(GZipMiddleware, minimum_size=GZIP_MIN_BYTES)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type", "X-Request-ID"],
+        expose_headers=EXPOSED_HEADERS,
+    )
+    app.add_middleware(ProvenanceMiddleware, profile=settings.profile, seed=base.seed)
+    return app
+
+
+app = create_app()

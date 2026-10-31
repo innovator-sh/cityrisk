@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import type cytoscape from 'cytoscape'
 import { api } from '../api/client'
+import { useScenario } from '../api/scenario'
 import { useAssets, useCascade, useGraph } from '../api/hooks'
 import { fmtAssets, fmtHours } from '../format'
 import { Num } from '../components/Num'
@@ -23,13 +24,14 @@ const COLUMNS = ['Taken over', 'Depend on it', 'Next step', 'Further on']
 export function ImpactView() {
   const { open } = useSelection()
   const tokens = useTokens()
+  const sc = useScenario()
   const assets = useAssets({ sort: 'gateway_value' })
   const options = useMemo(() => (assets.data ?? []).slice(0, 10), [assets.data])
   // Default to the gateway whose takeover stops the most services: a gateway such as the VPN has
   // no dependents of its own, so its dependency cascade alone would be an empty picture.
   const sizes = useQueries({
     queries: options.map((o) => ({
-      queryKey: ['cascade', o.asset_id],
+      queryKey: ['cascade', sc, o.asset_id],
       queryFn: () => api.cascade(o.asset_id),
     })),
   })

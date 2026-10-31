@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useAsset, useAssets, useAssumptions, useGraph, useWhatIf } from '../api/hooks'
+import { describeError } from '../api/client'
+import { useActions, useAsset, useAssets, useGraph, useWhatIf } from '../api/hooks'
 import type { ActionId, ActionRef, WhatIfOut } from '../api/types'
 import { Num } from '../components/Num'
 import { ACTION_LABEL, fmtPct, fmtPhe } from '../format'
@@ -19,14 +20,14 @@ const same = (a: ActionRef, b: ActionRef) => a.id === b.id && a.target === b.tar
  * alternatives. The panel never computes a delta: it shows the API's before, after and percent.
  */
 export function TryFix({ onApplied }: { onApplied?: () => void }) {
-  const assumptions = useAssumptions()
+  const catalogue = useActions()
   const assets = useAssets()
   const network = useGraph('network')
   const dependency = useGraph('dependency')
   const whatif = useWhatIf()
   const { log } = useActivity()
 
-  const actions = assumptions.data?.actions ?? []
+  const actions = catalogue.data ?? []
   const [actionId, setActionId] = useState<ActionId>('segment')
   const [target, setTarget] = useState('')
   const [vulnAsset, setVulnAsset] = useState('')
@@ -292,7 +293,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
             </div>
           ) : whatif.isError ? (
             <p role="alert" className="text-risk">
-              The what-if could not be calculated. Check that the API is running and try again.
+              {describeError(whatif.error, 'The what-if could not be calculated')}
             </p>
           ) : (
             <p className="text-ink3">Apply a fix to see the effect on city risk.</p>

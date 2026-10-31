@@ -1,11 +1,10 @@
 /**
- * API wire types (phase 6 proposal, defects.md D-604).
+ * View-model types: what the components render (defects.md D-604).
  *
- * Derived from phase_4_api.md (§13 routes, the `Number` wrapper) and the P2 engine result classes
- * (RiskResult, GatewayResult, WhatIfResult, LikelihoodTrace, AttackPath). Phase 4 defines the exact
- * fields; until `openapi.json` exists this file is the contract the mock serves. Components never
- * import these types directly for rendering: they go through `adapters.ts`, so a difference found
- * when P4 lands is a local change. Optional fields (`?`) are the ones P4 may not provide.
+ * The wire shapes are generated from Phase 4's `openapi.json` into `types.gen.ts`. `adapters.ts`
+ * renames and regroups them into these types, so a later API change stays local to the adapters.
+ * Routes that do not exist yet (plan, timeline, replay, uncertainty, explain: P5 and P7) are typed
+ * here directly and pass through unchanged.
  */
 
 export type BadgeKind = 'FEED' | 'MODEL' | 'GRAPH' | 'ASSUMPTION' | 'SYNTHETIC'
@@ -65,6 +64,9 @@ export interface Health {
   manifest_sha: string
   models_loaded: string[]
   startup_ms: number
+  trials: number
+  /** Scenario names the API can serve (`?scenario=`). */
+  scenarios: string[]
   /** Feed names and fetch dates for the header (P6 guide: "feed dates from /health manifest"). */
   feeds: FeedInfo[]
 }
@@ -77,43 +79,59 @@ export interface Band {
   p90: Num
 }
 
+/** One of the top gateways in `/city` (a short row; the full row comes from `/assets`). */
+export interface GatewayRow {
+  asset_id: string
+  name: string
+  sector: Sector
+  rank: number
+  G: Num
+  /** G as a percentage of city risk (0-100), from the API. The browser never divides. */
+  G_share: Num
+  urgency: Urgency
+}
+
 export interface City {
   profile: string
   scenario: string
   asset_count: number
   sector_counts: Partial<Record<Sector, number>>
   city_risk: Num
-  city_risk_se?: Num | null
+  city_risk_se: Num | null
   band: Band | null
   threat_level: { level: ThreatLevel; ratio: Num | null }
-  top: AssetSummary[]
+  top: GatewayRow[]
+  assumptions_overridden: string[]
 }
 
 // ---- /api/assets -------------------------------------------------------------------------------
+
+/** What makes the asset's own probability what it is: a CVE, or a weakness that sets a floor. */
+export interface TopDriver {
+  kind: 'cve' | 'weakness'
+  id: string
+  source: string
+}
 
 export interface AssetSummary {
   asset_id: string
   name: string
   sector: Sector
-  asset_type: string
   zone: Zone
-  exposure_class: ExposureClass
   lat: number
   lon: number
+  /** Position in the response (after the sector filter and sort), as P4 defines it. */
   rank: number
   P: Num
   G: Num
-  /** G as a percentage of city risk (0-100, same units as `delta_pct`). Optional: the UI must not
-   *  divide, so it asks the API (D-604). */
-  G_share?: Num
+  G_share: Num
   R: Num
+  impact: Num
   /** Highest CVSS base score among the asset's CVEs (FEED); null when it has none. */
-  cvss_max?: Num | null
+  cvss_max: Num | null
   urgency: Urgency
   confidence: Confidence
-  top_driver: string
-  patchable: boolean
-  weaknesses: Weakness[]
+  top_driver: TopDriver | null
 }
 
 // ---- /api/assets/{id} --------------------------------------------------------------------------
@@ -121,17 +139,19 @@ export interface AssetSummary {
 export interface VulnOut {
   cve_id: string
   cvss: Num
-  cvss_source: 'NVD' | 'CNA' | 'CISA'
+  cvss_source: string
   epss: Num | null
   in_kev: boolean
   kev_date_added: string | null
-  kev_ransomware: 'Known' | 'Unknown' | null
+  kev_ransomware: string | null
   fix_available: boolean
-  fix_type: 'patch' | 'config' | 'upgrade' | 'none'
-  p_source: PSource
+  fix_type: string
+  p_source: string
+  /** This CVE's contribution to the asset's local probability. */
+  p_v: Num
 }
 
-/** LikelihoodTrace plus the reach and impact the "Why" waterfall needs. */
+/** The likelihood trace (research.md §10.1) as P4 serves it. */
 export interface WhyOut {
   contributions: { cve_id: string; p_v: Num; source: string }[]
   vuln_p: Num
@@ -140,11 +160,13 @@ export interface WhyOut {
   edr_factor: Num
   p_local: Num
   p_source: PSource | null
-  entry_weight: Num
-  reach: Num
-  impact_single: Num
-  impact_by_sector?: { sector: Sector; phe: Num }[]
   warnings: string[]
+}
+
+export interface Technique {
+  technique_id: string
+  name: string
+  url: string | null
 }
 
 export interface HopOut {
@@ -153,6 +175,7 @@ export interface HopOut {
   p_local: Num
   f_in: Num
   attack_ids: string[]
+  techniques: Technique[]
 }
 
 export interface PathOut {
@@ -161,7 +184,6 @@ export interface PathOut {
 }
 
 export interface ControlRef {
-  action: string
   ref: string
   title: string | null
   url: string | null
@@ -179,21 +201,31 @@ export interface Refusal {
   alternatives: ActionRef[]
 }
 
-/** One what-if per candidate action for this asset (optional: the UI can fall back to /whatif). */
-export interface FixOption {
-  action: ActionRef
+/** An action that would change something on this asset, with every target it can take. */
+export interface Control {
+  action_id: ActionId
+  description: string
   effort_hours: Num
-  delta: Num
-  delta_pct: Num
+  refs: ControlRef[]
+  /** `refused` is the OT-rule reason when the target is not allowed. */
+  targets: { target: string; refused: string | null }[]
 }
 
-export interface AssetDetail extends AssetSummary {
+/** The asset record fields the drawer shows. */
+export interface AssetRecord {
+  asset_type: string
+  exposure_class: ExposureClass
+  patchable: boolean
+  weaknesses: Weakness[]
+}
+
+/** The detail route has no list position, so `rank` is left out. */
+export interface AssetDetail extends Omit<AssetSummary, 'rank'> {
+  record: AssetRecord
   vulns: VulnOut[]
   why: WhyOut
   paths: PathOut[]
-  controls: ControlRef[]
-  fixes?: FixOption[]
-  refusals?: Refusal[]
+  controls: Control[]
 }
 
 // ---- /api/graph?kind=dependency|network (Cytoscape JSON) ---------------------------------------
@@ -208,7 +240,9 @@ export interface GraphNode {
     lat: number
     lon: number
     g_decile: Num
-    G_share?: Num
+    G: Num
+    P: Num
+    urgency: Urgency
   }
 }
 
@@ -276,8 +310,10 @@ export interface WhatIfOut {
 
 // ---- /api/assumptions, /api/model-card ---------------------------------------------------------
 
+/** One entry of `GET /api/actions` (config/actions.json). */
 export interface ActionSpec {
   id: ActionId
+  /** What the action is applied to: a CVE on an asset, a network edge, an asset or a dependency. */
   target: 'vuln' | 'edge' | 'asset' | 'dependency'
   effort_hours: Num
   ot_rule_applies: boolean
@@ -291,15 +327,19 @@ export interface AssumptionItem {
   default: Num
   min: Num | null
   max: Num | null
+  /** The API refuses PUT for keys that size the computation (D-402). */
+  editable: boolean
+  overridden: boolean
+  note: string | null
 }
 
-/** `actions` is where the what-if picker gets config/actions.json: no P4 route exposes it (D-604). */
 export interface AssumptionsOut {
   items: AssumptionItem[]
-  actions: ActionSpec[]
+  overridden: string[]
 }
 
 export interface ModelMetric {
+  model: string
   metric: string
   value: Num
   split: string
@@ -308,7 +348,8 @@ export interface ModelMetric {
 
 export interface ModelCard {
   markdown: string
-  metrics: Record<string, ModelMetric>
+  status: string
+  metrics: ModelMetric[]
 }
 
 // ---- P5 routes: /api/timeline, /api/replay/*, /api/plan, /api/uncertainty -----------------------

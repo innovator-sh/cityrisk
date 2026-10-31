@@ -135,6 +135,17 @@ def _apply_one(new: CityState, spec: Action, act: ActionInstance) -> bool:
     return changed
 
 
+def _ot_refusal(asset: Asset, spec: Action, max_window: int) -> str | None:
+    """The OT rule (§10.9): why a patch on ``asset`` is refused, or None if it is allowed."""
+    if not spec.ot_rule_applies:
+        return None
+    if not asset.patchable:
+        return f"OT rule: {asset.asset_id} is not patchable"
+    if asset.patch_window_days > max_window:
+        return f"OT rule: patch window {asset.patch_window_days} d > {max_window} d"
+    return None
+
+
 def _alternatives(state: CityState, asset_id: str) -> tuple[ActionInstance, ...]:
     """Compensating actions for a refused patch that would actually change something."""
     specs = _actions()
@@ -149,6 +160,44 @@ def _alternatives(state: CityState, asset_id: str) -> tuple[ActionInstance, ...]
         ActionInstance("remove_exposure", asset_id),
     ]
     return tuple(c for c in candidates if _apply_one(state.copy(), specs[c.id], c))
+
+
+@dataclass(frozen=True)
+class Candidate:
+    action: ActionInstance
+    refused: str | None  # the OT-rule reason when ``apply`` would refuse it
+
+
+def candidate_actions(state: CityState, asset_id: str) -> list[Candidate]:
+    """Every (action, target) on ``asset_id`` that would change something (D-405).
+
+    Patches for each CVE (flagged when the OT rule refuses them), edge actions on edges into the
+    asset, asset actions, and backup upgrades on groups the asset consumes. Order: actions.json,
+    then target. Controls already in place are skipped, as in refusal alternatives.
+    """
+    i = state.index[asset_id]  # KeyError for an unknown asset
+    asset = state.assets[i]
+    max_window = state.assumptions.planner.ot_patch_window_max_days
+    out: list[Candidate] = []
+    for spec in _actions().values():
+        if spec.target == "vuln":
+            targets = [
+                f"{asset_id}:{v.cve_id}"
+                for v in sorted(state.vulns[asset_id], key=lambda v: v.cve_id)
+            ]
+        elif spec.target == "edge":
+            targets = list(
+                dict.fromkeys(f"{e.src}->{e.dst}" for e in state.edges if e.dst == asset_id)
+            )
+        elif spec.target == "asset":
+            targets = [asset_id]
+        else:
+            targets = sorted({d.redundancy_group for d in state.deps if d.dst == asset_id})
+        for target in targets:
+            act = ActionInstance(spec.id, target)
+            if _apply_one(state.copy(), spec, act):
+                out.append(Candidate(act, _ot_refusal(asset, spec, max_window)))
+    return out
 
 
 def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, list[Refusal]]:
@@ -167,15 +216,8 @@ def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, l
                 raise ValueError(f"{act.id}: vuln target must be ASSET:CVE, got {act.target!r}")
             if all(v.cve_id != cve_id for v in new.vulns[asset_id]):
                 raise ValueError(f"{act.id}: {cve_id} is not on {asset_id}")
-            asset = new.assets[new.index[asset_id]]
-            if spec.ot_rule_applies and (
-                not asset.patchable or asset.patch_window_days > max_window
-            ):
-                reason = (
-                    f"OT rule: {asset_id} is not patchable"
-                    if not asset.patchable
-                    else f"OT rule: patch window {asset.patch_window_days} d > {max_window} d"
-                )
+            reason = _ot_refusal(new.assets[new.index[asset_id]], spec, max_window)
+            if reason is not None:
                 refusals.append(Refusal(act, reason, _alternatives(new, asset_id)))
                 continue
         _apply_one(new, spec, act)

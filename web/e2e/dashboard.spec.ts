@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** E2E_API=real runs the same specs against `make run` (the Phase 4 API); routes of P5 and P7 are skipped. */
+const REAL = process.env.E2E_API === 'real'
+
 const bareNumbers = (page: Page) =>
   page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-number]'))
@@ -18,7 +21,8 @@ test.describe('overview', () => {
   test('shows a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
     const status = page.getByRole('term').filter({ hasText: 'City risk' }).locator('..')
     await expect(status.locator('[data-badge="GRAPH"]')).toHaveCount(1)
-    await expect(page.getByTestId('mock-flag')).toBeVisible()
+    if (!REAL) await expect(page.getByTestId('mock-flag')).toBeVisible()
+    else await expect(page.getByTestId('mock-flag')).toHaveCount(0)
   })
 
   test('opens the top asset with a FEED mark on a CVE row', async ({ page }) => {
@@ -41,6 +45,7 @@ test.describe('overview', () => {
   })
 
   test('starting a replay changes the threat timeline within 5 seconds', async ({ page }) => {
+    test.skip(REAL, 'replay is a P5 route')
     const latest = page.locator('#threat p').first()
     const before = await latest.textContent()
     await page.getByRole('button', { name: 'Replay', exact: true }).click()

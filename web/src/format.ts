@@ -1,3 +1,4 @@
+import type { TopDriver } from './api/types'
 /**
  * The only place numbers are shaped for display. Nothing here derives a new quantity: it changes
  * units and rounding of values the API already returned (the UI never computes a number).
@@ -79,4 +80,20 @@ export const ACTION_LABEL: Record<string, string> = {
   disable_service: 'Turn off the open service',
   monitor: 'Monitor the link',
   backup_upgrade: 'Extend the backup',
+}
+
+const DRIVER_SOURCE: Record<string, string> = {
+  KEV_FLOOR: 'on the CISA exploited list',
+  EPSS: 'with an exploit score',
+  MODEL: 'rated by the exploit model',
+  WEAKNESS_FLOOR: 'a weakness sets the floor',
+}
+
+/** Plain-language "main driver" for an asset: the CVE or the weakness behind its local probability. */
+export function fmtDriver(d: TopDriver | null): string {
+  if (!d) return 'Reached only through other assets'
+  const how = DRIVER_SOURCE[d.source] ?? d.source
+  return d.kind === 'weakness'
+    ? `Weakness: ${WEAKNESS_LABEL[d.id as keyof typeof WEAKNESS_LABEL] ?? d.id.replace(/_/g, ' ')}`
+    : `${d.id}, ${how}`
 }

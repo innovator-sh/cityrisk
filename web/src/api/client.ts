@@ -1,31 +1,31 @@
 import {
+  adaptActions,
   adaptAsset,
   adaptAssumptions,
+  adaptCascade,
   adaptCity,
   adaptGraph,
+  adaptHealth,
+  adaptModelCard,
+  adaptPaths,
   adaptPlan,
   adaptSummary,
   adaptTimeline,
+  adaptWhatIf,
 } from './adapters'
+import { getScenario } from './scenario'
+import type { components } from './types.gen'
 import type {
-  AssetDetail,
-  AssetSummary,
-  AssumptionsOut,
-  CascadeOut,
-  City,
   Explain,
-  Graph,
-  Health,
-  ModelCard,
-  PathsOut,
   Plan,
   ReplayStarted,
   ReplayStartRequest,
   Timeline,
   Uncertainty,
-  WhatIfOut,
   WhatIfRequest,
 } from './types'
+
+type W = components['schemas']
 
 export const API_MODE: 'mock' | 'real' = import.meta.env.VITE_API_MODE === 'mock' ? 'mock' : 'real'
 
@@ -35,12 +35,36 @@ export const API_BASE =
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number, detail: string) {
+  /** `X-Request-ID` of the failed call, so an error can be matched to the API log. */
+  readonly requestId: string | null
+  /** Seconds until the API accepts requests again (429 only). */
+  readonly retryAfter: number | null
+  constructor(status: number, detail: string, requestId: string | null, retryAfter: number | null) {
     super(detail)
     this.name = 'ApiError'
     this.status = status
+    this.requestId = requestId
+    this.retryAfter = retryAfter
   }
 }
+
+/** One sentence for an error banner: what failed, how long to wait on a 429, and the request ID. */
+export function describeError(err: unknown, what: string): string {
+  if (err instanceof ApiError) {
+    if (err.status === 429)
+      return `${what}: the API is rate limited. Try again${err.retryAfter ? ` in ${err.retryAfter} s` : ' shortly'}.`
+    const id = err.requestId ? ` (request ${err.requestId})` : ''
+    return `${what}: ${err.message}${id}.`
+  }
+  return `${what}. Check that the API is running and try again.`
+}
+
+/**
+ * Retry a failed query once, and only when the server may recover: a 4xx (unknown route, rate
+ * limit, bad request) is final, and retrying it would spend the API's per-minute request budget.
+ */
+export const shouldRetry = (failures: number, err: unknown): boolean =>
+  failures < 2 && !(err instanceof ApiError && err.status >= 400 && err.status < 500)
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -56,7 +80,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* keep the status text */
     }
-    throw new ApiError(res.status, detail)
+    const retry = Number(res.headers.get('Retry-After'))
+    throw new ApiError(
+      res.status,
+      detail,
+      res.headers.get('X-Request-ID'),
+      Number.isFinite(retry) && retry > 0 ? retry : null,
+    )
   }
   return (await res.json()) as T
 }
@@ -74,24 +104,42 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : ''
 }
 
+/** Scenario-aware reads carry the scenario the browser chose (scenario.ts). */
+const sc = () => ({ scenario: getScenario() })
+
 export const api = {
-  health: () => request<Health>('/health'),
-  city: () => request<City>('/city').then(adaptCity),
-  scenario: (name: string) =>
-    request<City>(`/scenario/${encodeURIComponent(name)}`).then(adaptCity),
+  health: () => request<W['HealthOut']>('/health').then(adaptHealth),
+  city: () => request<W['CityOut']>(`/city${qs(sc())}`).then(adaptCity),
   assets: (q: AssetQuery = {}) =>
-    request<AssetSummary[]>(`/assets${qs({ ...q })}`).then((rows) => rows.map(adaptSummary)),
-  asset: (id: string) => request<AssetDetail>(`/assets/${encodeURIComponent(id)}`).then(adaptAsset),
+    request<W['AssetOut'][]>(`/assets${qs({ ...q, ...sc() })}`).then((rows) =>
+      rows.map(adaptSummary),
+    ),
+  asset: (id: string) =>
+    request<W['AssetDetailOut']>(`/assets/${encodeURIComponent(id)}${qs(sc())}`).then(adaptAsset),
   graph: (kind: 'network' | 'dependency') =>
-    request<Graph>(`/graph${qs({ kind })}`).then(adaptGraph),
-  paths: (id: string, k = 3) => request<PathsOut>(`/paths/${encodeURIComponent(id)}${qs({ k })}`),
-  cascade: (id: string) => request<CascadeOut>(`/cascade/${encodeURIComponent(id)}`),
+    request<W['GraphOut']>(`/graph${qs({ kind, ...sc() })}`).then(adaptGraph),
+  paths: (id: string, k = 3) =>
+    request<W['PathsOut']>(`/paths/${encodeURIComponent(id)}${qs({ k, ...sc() })}`).then(
+      adaptPaths,
+    ),
+  cascade: (id: string) =>
+    request<W['CascadeOut']>(`/cascade/${encodeURIComponent(id)}${qs(sc())}`).then(adaptCascade),
   whatif: (body: WhatIfRequest) =>
-    request<WhatIfOut>('/whatif', { method: 'POST', body: JSON.stringify(body) }),
-  assumptions: () => request<AssumptionsOut>('/assumptions').then(adaptAssumptions),
+    request<W['WhatIfOut']>('/whatif', {
+      method: 'POST',
+      body: JSON.stringify({ ...body, ...sc() }),
+    }).then(adaptWhatIf),
+  actions: () => request<W['ActionSpecOut'][]>('/actions').then(adaptActions),
+  assumptions: () => request<W['AssumptionsOut']>('/assumptions').then(adaptAssumptions),
   putAssumptions: (values: Record<string, number>) =>
-    request<unknown>('/assumptions', { method: 'PUT', body: JSON.stringify(values) }),
-  modelCard: () => request<ModelCard>('/model-card'),
+    request<W['AssumptionsOut']>('/assumptions', {
+      method: 'PUT',
+      body: JSON.stringify(values),
+    }).then(adaptAssumptions),
+  resetAssumptions: () =>
+    request<W['AssumptionsOut']>('/assumptions', { method: 'DELETE' }).then(adaptAssumptions),
+  modelCard: () => request<W['ModelCardOut']>('/model-card').then(adaptModelCard),
+  // Routes owned by P5 and P7: no wire type yet (defects.md D-604).
   timeline: () => request<Timeline>('/timeline').then(adaptTimeline),
   uncertainty: () => request<Uncertainty>('/uncertainty'),
   plan: (budgetHours = 40) =>

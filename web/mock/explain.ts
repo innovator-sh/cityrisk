@@ -3,26 +3,29 @@
  * Text only: every number in a sentence is read from the recorded detail, never computed here.
  */
 import type { AssetDetail, Explain } from '../src/api/types'
+import { ACTION_LABEL, fmtDriver } from '../src/format'
 
 const pct = (n: number) => `${n.toFixed(1)}%`
 
 export function explainFor(a: AssetDetail): Explain {
-  const share = a.G_share ? pct(a.G_share.value) : null
-  const why: string[] = [a.top_driver + '.']
+  const why: string[] = [`${fmtDriver(a.top_driver)}.`]
   const kev = a.vulns.filter((v) => v.in_kev).map((v) => v.cve_id)
   if (kev.length)
     why.push(`${kev.join(', ')} ${kev.length > 1 ? 'are' : 'is'} on the CISA exploited list.`)
-  if (!a.patchable)
+  if (!a.record.patchable)
     why.push('This device cannot be patched in place, so the planner offers other fixes.')
-  const best = a.fixes?.[0]
+  const options = [...new Set(a.controls.filter((c) => c.targets.some((t) => !t.refused)))].map(
+    (c) => ACTION_LABEL[c.action_id].toLowerCase(),
+  )
   return {
-    summary: share
-      ? `${a.name} accounts for ${share} of expected city losses.`
-      : `${a.name} has no measurable effect on city risk.`,
+    summary:
+      a.G_share.value > 0
+        ? `${a.name} accounts for ${pct(a.G_share.value)} of expected city losses.`
+        : `${a.name} has no measurable effect on city risk.`,
     why,
-    fix: best
-      ? `Best fix: ${best.action.id.replace(/_/g, ' ')} on ${best.action.target}, which lowers city risk by ${pct(-best.delta_pct.value)}.`
-      : 'No fix lowers city risk for this asset.',
+    fix: options.length
+      ? `Fixes to compare: ${options.join(', ')}.`
+      : 'No fix applies to this asset directly.',
     grounding: { stripped: 0, template_used: true },
   }
 }

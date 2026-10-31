@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query'
 import type cytoscape from 'cytoscape'
 import { api } from '../api/client'
 import { useAsset, useAssets, useGraph } from '../api/hooks'
+import { useScenario } from '../api/scenario'
 import { ACTION_LABEL, fmtAssets, fmtPct } from '../format'
 import { Num } from '../components/Num'
 import { useSelection } from '../state/selection'
@@ -15,6 +16,8 @@ import { useTokens } from './tokens'
 const HEIGHT = 440
 /** Attack paths are drawn to the most valuable gateways: where securing one asset removes most risk. */
 const FOCUS = 6
+/** How many links of the top path are tried as the "best fix" (one /whatif call each). */
+const LINK_FIX_MAX = 4
 
 /**
  * Network graph in zone lanes (phase 6 P6-4 GraphPanel, kind = network). Every asset is a dot in
@@ -27,13 +30,40 @@ export function AttackPathView() {
   const graph = useGraph('network')
   const assets = useAssets({ sort: 'gateway_value' })
   const top = useMemo(() => (assets.data ?? []).slice(0, FOCUS), [assets.data])
+  const sc = useScenario()
   const pathQs = useQueries({
     queries: top.map((a) => ({
-      queryKey: ['paths', a.asset_id, 1],
+      queryKey: ['paths', sc, a.asset_id, 1],
       queryFn: () => api.paths(a.asset_id, 1),
     })),
   })
   const best = useAsset(top[0]?.asset_id ?? null)
+  // The links of the most likely path to the top gateway; a segment fix on one of them is the
+  // "best fix" candidate. Each candidate is one /whatif call, so only a few are tried.
+  const topHops = pathQs[0]?.data?.paths[0]?.hops
+  const topLinks = useMemo(
+    () =>
+      new Set(
+        (topHops ?? []).slice(1).map((h, i) => `${(topHops ?? [])[i].asset_id}->${h.asset_id}`),
+      ),
+    [topHops],
+  )
+  const linkTargets = (best.data?.controls ?? [])
+    .filter((c) => c.action_id === 'segment')
+    .flatMap((c) => c.targets)
+    .filter((t) => !t.refused && topLinks.has(t.target))
+    .map((t) => t.target)
+    .slice(0, LINK_FIX_MAX)
+  const linkFixQs = useQueries({
+    queries: linkTargets.map((target) => ({
+      queryKey: ['linkfix', sc, target],
+      queryFn: () => api.whatif({ actions: [{ id: 'segment', target }] }),
+    })),
+  })
+  const edgeFix = linkFixQs
+    .map((q, i) => ({ r: q.data, target: linkTargets[i] }))
+    .filter((x): x is { r: NonNullable<typeof x.r>; target: string } => !!x.r)
+    .sort((x, y) => x.r.delta_pct.value - y.r.delta_pct.value)[0]
   const { ref, w } = useSize<HTMLDivElement>()
   const [hover, setHover] = useState<string | null>(null)
 
@@ -82,10 +112,9 @@ export function AttackPathView() {
   }, [nodes, edges, w, pathData, top])
 
   // Best single link fix for the top gateway, offered under the map.
-  const edgeFix = best.data?.fixes?.find((f) => f.action.target.includes('->'))
-  const fixSource = edgeFix?.action.target.split('->')[0]
+  const fixSource = edgeFix?.target.split('->')[0]
   const fixLabel = edgeFix
-    ? edgeFix.action.target
+    ? edgeFix.target
         .split('->')
         .map((id) => nodes?.find((n) => n.data.id === id)?.data.label ?? id)
         .join(' → ')
@@ -130,9 +159,9 @@ export function AttackPathView() {
             onClick={() => open(fixSource, 'fixes')}
             className="rounded-r1 text-left text-good hover:underline"
           >
-            {ACTION_LABEL[edgeFix.action.id]} on {fixLabel}
+            {ACTION_LABEL.segment} on {fixLabel}
           </button>
-          <Num n={edgeFix.delta_pct} format={(v) => fmtPct(v, 1)} className="text-good" />
+          <Num n={edgeFix.r.delta_pct} format={(v) => fmtPct(v, 1)} className="text-good" />
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line px-4 py-3 text-[13px] text-ink3">

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { api, describeError } from '../api/client'
 import { useAsset, useAssets, useCascade, useExplain, useWhatIf } from '../api/hooks'
-import type { ActionRef, AssetDetail, Num as ApiNum } from '../api/types'
+import type { ActionRef, AssetDetail, Num as ApiNum, WhatIfOut } from '../api/types'
 import { Icon } from '../components/Icon'
 import { Num } from '../components/Num'
 import {
   ACTION_LABEL,
   fmtCvss,
+  fmtDriver,
   fmtHours,
   fmtPct,
   fmtPhe,
@@ -43,13 +45,7 @@ function Overview({ a }: { a: AssetDetail }) {
   return (
     <div>
       <p className="text-[15.5px]">
-        Securing this asset removes{' '}
-        {a.G_share ? (
-          <Num n={a.G_share} format={pctFmt} />
-        ) : (
-          <Num n={a.G} format={fmtPhe} unit="PHE" />
-        )}{' '}
-        of expected city losses.
+        Securing this asset removes <Num n={a.G_share} format={pctFmt} /> of expected city losses.
       </p>
       <dl className="mt-4">
         <Row label="Chance it is compromised">
@@ -57,16 +53,16 @@ function Overview({ a }: { a: AssetDetail }) {
         </Row>
         <Row label="Fix within">{fmtUrgency(a.urgency)}</Row>
         <Row label="Confidence">{a.confidence}</Row>
-        <Row label="Main driver">{a.top_driver}</Row>
+        <Row label="Main driver">{fmtDriver(a.top_driver)}</Row>
         <Row label="Where it sits">
           {SECTOR_LABEL[a.sector]}, {ZONE_LABEL[a.zone]}
         </Row>
         <Row label="Weaknesses">
-          {a.weaknesses.length
-            ? a.weaknesses.map((w) => WEAKNESS_LABEL[w]).join(', ')
+          {a.record.weaknesses.length
+            ? a.record.weaknesses.map((w) => WEAKNESS_LABEL[w]).join(', ')
             : 'None found'}
         </Row>
-        <Row label="Patchable">{a.patchable ? 'Yes' : 'No, it is an OT device'}</Row>
+        <Row label="Patchable">{a.record.patchable ? 'Yes' : 'No, it is an OT device'}</Row>
       </dl>
     </div>
   )
@@ -225,7 +221,7 @@ function Bar({
   )
 }
 
-/** "Why is this asset high risk?": the likelihood trace as a waterfall, then the impact by sector. */
+/** "Why is this asset high risk?": the likelihood trace as a waterfall, ending at the chance. */
 function Why({ a }: { a: AssetDetail }) {
   const w = a.why
   const rows: { label: string; n: ApiNum; note?: string }[] = [
@@ -236,13 +232,13 @@ function Why({ a }: { a: AssetDetail }) {
       note: w.floor_weakness ? WEAKNESS_LABEL[w.floor_weakness] : 'No weakness sets a floor',
     },
     { label: 'Security software factor', n: w.edr_factor },
-    { label: 'Local chance', n: w.p_local },
-    { label: 'Entry weight', n: w.entry_weight },
-    { label: 'Reach through other assets', n: w.reach },
-    { label: 'Chance it is compromised', n: a.P },
+    { label: 'Local chance', n: w.p_local, note: 'Before any attacker has to get there' },
+    {
+      label: 'Chance it is compromised',
+      n: a.P,
+      note: 'Local chance combined with how easily attackers reach it through other assets',
+    },
   ]
-  const sectors = w.impact_by_sector ?? []
-  const maxPhe = Math.max(0, ...sectors.map((s) => s.phe.value))
   return (
     <div>
       <ul>
@@ -258,36 +254,52 @@ function Why({ a }: { a: AssetDetail }) {
         ))}
       </ul>
       <p className="mt-3 text-[12.5px] text-ink3">
-        Chance = local chance × reach. Risk view = chance × impact if only this asset falls. Assets
-        are ranked by the city risk removed if secured.
+        Assets are ranked by the city risk removed if secured, not by their own chance. The Cascade
+        tab shows where the loss lands if this asset falls.
       </p>
-      <h4 className="mb-2 mt-6 text-[13px] text-ink3">Where the loss lands if this asset falls</h4>
-      {sectors.length === 0 ? (
-        <p className="text-[14px] text-ink2">
-          No other service stops if only this asset falls. Its risk comes from what it lets an
-          attacker reach.
-        </p>
-      ) : null}
-      <ul>
-        {sectors.map((s) => (
-          <li key={s.sector} className="py-1.5">
-            <div className="flex items-baseline justify-between text-[14px]">
-              <span>{SECTOR_LABEL[s.sector]}</span>
-              <Num n={s.phe} format={fmtPhe} unit="PHE" />
-            </div>
-            <Bar value={s.phe.value} max={maxPhe} tone="risk" />
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
 
+/** How many candidate fixes "Compare" runs. Each is one /whatif call (about 0.1 s). */
+const COMPARE_MAX = 12
+
+interface Candidate {
+  action: ActionRef
+  effort: ApiNum
+  refused: string | null
+}
+
+const keyOf = (r: ActionRef) => `${r.id}|${r.target}`
+const targetLabel = (t: string) => t.replace('->', ' → ')
+
+/**
+ * Candidate fixes for this asset come from P4's `controls` (actions that would change something,
+ * with the OT-rule refusal for targets that are not allowed). The effect of each fix is one
+ * /whatif call, so it is fetched when you ask: on one row, or "Compare" for the first few.
+ */
 function Fixes({ a }: { a: AssetDetail }) {
   const whatif = useWhatIf()
   const { log } = useActivity()
   const [picked, setPicked] = useState<ActionRef | null>(null)
-  const fixes = a.fixes ?? []
+  const [compared, setCompared] = useState<Record<string, WhatIfOut>>({})
+  const [comparing, setComparing] = useState(false)
+  const [compareError, setCompareError] = useState<string | null>(null)
+
+  const candidates: Candidate[] = a.controls.flatMap((c) =>
+    c.targets.map((t) => ({
+      action: { id: c.action_id, target: t.target },
+      effort: c.effort_hours,
+      refused: t.refused,
+    })),
+  )
+  const allowed = candidates.filter((c) => !c.refused)
+  const blocked = candidates.filter((c) => c.refused)
+  const sorted = [...allowed].sort(
+    (x, y) =>
+      (compared[keyOf(x.action)]?.delta_pct.value ?? Infinity) -
+      (compared[keyOf(y.action)]?.delta_pct.value ?? Infinity),
+  )
 
   function apply(action: ActionRef) {
     setPicked(action)
@@ -308,56 +320,106 @@ function Fixes({ a }: { a: AssetDetail }) {
       },
     )
   }
+
+  async function compare() {
+    setComparing(true)
+    setCompareError(null)
+    try {
+      for (const c of allowed.slice(0, COMPARE_MAX)) {
+        const r = await api.whatif({ actions: [c.action] })
+        setCompared((prev) => ({ ...prev, [keyOf(c.action)]: r }))
+      }
+    } catch (err) {
+      setCompareError(describeError(err, 'The comparison stopped'))
+    } finally {
+      setComparing(false)
+    }
+  }
+
   const res = whatif.data
   return (
     <div>
-      {a.refusals?.length ? (
-        <div className="mb-5 rounded-r2 bg-surface2 p-3 text-[13.5px]">
-          <p className="text-warn">{a.refusals[0].reason}</p>
-          <p className="mt-1 text-ink3">Try instead:</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {a.refusals[0].alternatives.map((alt) => (
-              <button
-                key={`${alt.id}|${alt.target}`}
-                type="button"
-                onClick={() => apply(alt)}
-                className="rounded-full border border-line2 px-3 py-1 hover:bg-hover"
-              >
-                {ACTION_LABEL[alt.id]}
-              </button>
-            ))}
-          </div>
+      {allowed.length > 0 ? (
+        <div className="mb-3 flex items-center justify-between gap-3 text-[13.5px] text-ink3">
+          <span>
+            {allowed.length} fixes apply here.
+            {allowed.length > COMPARE_MAX ? ` Compare checks the first ${COMPARE_MAX}.` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={() => void compare()}
+            disabled={comparing}
+            className="rounded-r2 border border-line2 px-3 py-1.5 text-ink hover:bg-hover disabled:opacity-40"
+          >
+            {comparing ? 'Comparing…' : 'Compare fixes'}
+          </button>
         </div>
       ) : null}
-      {fixes.length ? (
+      {compareError ? (
+        <p role="alert" className="mb-3 text-[13.5px] text-risk">
+          {compareError}
+        </p>
+      ) : null}
+      {sorted.length ? (
         <ul>
-          {fixes.map((f) => (
-            <li key={`${f.action.id}|${f.action.target}`}>
-              <button
-                type="button"
-                onClick={() => apply(f.action)}
-                aria-pressed={picked?.id === f.action.id && picked.target === f.action.target}
-                className="flex w-full items-center justify-between gap-3 rounded-r2 px-3 py-3 text-left hover:bg-hover aria-pressed:bg-hover"
-              >
-                <span>
-                  <span className="block font-medium">{ACTION_LABEL[f.action.id]}</span>
-                  <span className="text-[13px] text-ink3">
-                    {f.action.target.replace('->', ' → ')},{' '}
-                    <Num n={f.effort_hours} format={fmtHours} /> of work
+          {sorted.map((c) => {
+            const done = compared[keyOf(c.action)]
+            return (
+              <li key={keyOf(c.action)}>
+                <button
+                  type="button"
+                  onClick={() => apply(c.action)}
+                  aria-pressed={picked !== null && keyOf(picked) === keyOf(c.action)}
+                  className="flex w-full items-center justify-between gap-3 rounded-r2 px-3 py-3 text-left hover:bg-hover aria-pressed:bg-hover"
+                >
+                  <span>
+                    <span className="block font-medium">{ACTION_LABEL[c.action.id]}</span>
+                    <span className="text-[13px] text-ink3">
+                      {targetLabel(c.action.target)}, <Num n={c.effort} format={fmtHours} /> of work
+                    </span>
                   </span>
-                </span>
-                <span className="text-good">
-                  <Num n={f.delta_pct} format={(v) => fmtPct(v, 1)} />
-                </span>
-              </button>
-            </li>
-          ))}
+                  {done ? (
+                    <span className={done.delta_pct.value < 0 ? 'text-good' : 'text-ink3'}>
+                      <Num n={done.delta_pct} format={(v) => fmtPct(v, 1)} />
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            )
+          })}
         </ul>
       ) : (
-        <p className="text-ink2">No single fix on this asset lowers city risk.</p>
+        <p className="text-ink2">No fix can be applied to this asset directly.</p>
       )}
+      {blocked.length ? (
+        <div className="mt-5 rounded-r2 bg-surface2 p-3 text-[13.5px]">
+          <p className="text-ink3">Not allowed for this asset</p>
+          <ul className="mt-1">
+            {blocked.map((c) => (
+              <li key={keyOf(c.action)} className="flex items-start justify-between gap-3 py-1.5">
+                <span>
+                  {ACTION_LABEL[c.action.id]}, {targetLabel(c.action.target)}
+                  <span className="block text-warn">{c.refused}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => apply(c.action)}
+                  className="shrink-0 rounded-full border border-line2 px-3 py-1 hover:bg-hover"
+                >
+                  See alternatives
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {whatif.isPending ? (
         <div className="mt-4 h-16 animate-pulse rounded-r2 bg-line" aria-label="Calculating" />
+      ) : null}
+      {whatif.isError ? (
+        <p role="alert" className="mt-4 text-[13.5px] text-risk">
+          {describeError(whatif.error, 'The what-if could not be calculated')}
+        </p>
       ) : null}
       {res ? (
         <div className="mt-4 rounded-r2 bg-surface2 p-4 text-[14px]" aria-live="polite">
@@ -366,6 +428,24 @@ function Fixes({ a }: { a: AssetDetail }) {
           <span className="font-medium text-good">
             <Num n={res.delta_pct} format={(v) => fmtPct(v, 1, true)} />
           </span>
+          {res.refusals.map((r) => (
+            <div key={keyOf(r.action)} className="mt-3">
+              <p className="text-warn">{r.reason}</p>
+              {r.alternatives.length ? <p className="mt-1 text-ink3">Try instead:</p> : null}
+              <div className="mt-1 flex flex-wrap gap-2">
+                {r.alternatives.map((alt) => (
+                  <button
+                    key={keyOf(alt)}
+                    type="button"
+                    onClick={() => apply(alt)}
+                    className="rounded-full border border-line2 px-3 py-1 hover:bg-hover"
+                  >
+                    {ACTION_LABEL[alt.id]}, {targetLabel(alt.target)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       ) : null}
     </div>

@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 STUBS = [
     (["-m", "engine.precompute"], "make precompute: not implemented until P8"),
-    (["-c", "import api.main"], "make run: not implemented until P4"),
     (["scripts/verify_ml_artifacts.py", "."], "make ml-verify: not implemented until P3-INT"),
 ]
 

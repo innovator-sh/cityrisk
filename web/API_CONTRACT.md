@@ -1,49 +1,45 @@
-# API contract: what the dashboard expects from phase 4 (and 5, 7)
+# API contract: what the dashboard uses from the API
 
-For the phase 4 owner. `web/src/api/types.ts` is the single source of the shapes below, and
-`web/mock/fixtures/**` is a recorded example of every response (real engine output on the demo
-baseline). `web/src/api/contract.ts` has the checks the dashboard runs on responses: every numeric
-field is `{value, badge}` except `lat`, `lon`, `rank`, `asset_count`, `seed`, `startup_ms`, `trials`,
-`version`, `schema_version`, `*_at` and the counts in `sector_counts`.
+`src/api/openapi.json` (written by `make run` / `python -m api.openapi_export`) is the contract.
+`npm run gen:api` turns it into `src/api/types.gen.ts`; `src/api/adapters.ts` is the only code that
+reads those wire types and maps them to the view models in `src/api/types.ts`. Everything below is
+what the dashboard depends on, so a change to one of these is a change to the adapters.
 
-`phase_4_api.md` names the response models but leaves their fields open (defects.md D-604). Where
-the dashboard needed a field the guide does not list, it is marked **proposed**. If a different
-shape is better on your side, say so and the dashboard adapts in `src/api/adapters` and `types.ts`
-only; nothing else reads the wire shape. Please keep each difference in D-604.
+## Routes the dashboard calls (Phase 4)
 
-## Routes and fields
+| Route                                                       | Used for                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/health`                                           | feed names and dates, seed, the list of scenarios (`scenarios`)                |
+| `GET /api/city?scenario=`                                   | city risk, sector counts, top gateways with `G_share`                          |
+| `GET /api/assets?sector=&sort=&limit=&scenario=`            | ranking, search, map. `rank` is the position in the response                   |
+| `GET /api/assets/{id}?scenario=`                            | drawer: record, flaws, trace (Why), paths, controls                            |
+| `GET /api/graph?kind=network\|dependency&scenario=`         | attack path lanes, service impact, what-if link and supply pickers             |
+| `GET /api/paths/{id}?k=&scenario=`, `GET /api/cascade/{id}` | most likely paths; the 24 h cascade (`steps[].down`, `hours_lost`)             |
+| `POST /api/whatif {actions, scenario}`                      | Try a fix, drawer fixes, link fix under the map. `delta_pct` is percent points |
+| `GET /api/actions`                                          | the what-if picker (added for the dashboard, D-613)                            |
+| `GET/PUT/DELETE /api/assumptions`, `GET /api/model-card`    | Assumptions and model panels; sliders use `minimum`/`maximum` and `editable`   |
 
-| Route                                                                        | Response, with the fields the UI reads                                                                                                                                                                                                                         |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`                                                            | `status, version, profile, scenario, seed, manifest_sha, models_loaded[], startup_ms`, and **proposed** `feeds: [{name, fetched_at}]` (the header shows feed names and dates)                                                                                  |
-| `GET /api/city`                                                              | `profile, scenario, asset_count, sector_counts, city_risk: Num, band: {p10,p50,p90} \| null, threat_level: {level, ratio: Num \| null}, top: AssetSummary[5]`                                                                                                  |
-| `GET /api/assets?sector=&sort=gateway_value\|p\|impact&limit=`               | `AssetSummary[]`: `asset_id, name, sector, asset_type, zone, exposure_class, lat, lon, rank, P, G, R, urgency, confidence, top_driver, patchable, weaknesses`, plus **proposed** `G_share: Num` (percent of city risk) and `cvss_max: Num \| null`             |
-| `GET /api/assets/{id}`                                                       | `AssetSummary` plus `vulns[]`, `paths[]`, `controls[]`, `why` (LikelihoodTrace fields plus **proposed** `entry_weight`, `reach`, `impact_single`, `impact_by_sector`), and **proposed** `fixes[]` (single-action what-ifs touching the asset) and `refusals[]` |
-| `GET /api/graph?kind=network\|dependency`                                    | Cytoscape `{kind, elements:{nodes:[{data}], edges:[{data}]}}`; node data has `id,label,sector,zone,asset_type,lat,lon,g_decile: Num`; edge data has `f: Num` (network) or `dep_type, tolerance_hours: Num, redundancy_group` (dependency)                      |
-| `GET /api/paths/{id}?k=`                                                     | `{asset_id, paths:[{hops:[{asset_id,name,p_local,f_in,attack_ids}], prob}]}`                                                                                                                                                                                   |
-| `GET /api/cascade/{id}`                                                      | `{asset_id, impact: Num, steps:[{t: Num, down: asset_id[]}], hours_lost:[{asset_id, hours: Num}]}` (see gap 2)                                                                                                                                                 |
-| `POST /api/whatif`                                                           | request `{actions:[{id,target}], assumption_overrides?}`; response `before, after, delta, delta_pct (percent points), changed_assets[], refusals[{action, reason, alternatives[]}]`                                                                            |
-| `GET /api/assumptions`, `PUT /api/assumptions`                               | `{items:[{key, value: Num, default: Num, min: Num \| null, max: Num \| null}], actions: ActionSpec[]}` (see gap 1); PUT takes `{key: number}`                                                                                                                  |
-| `GET /api/model-card`                                                        | `{markdown, metrics: {name: {metric, value: Num, split, gate_passed}}}`                                                                                                                                                                                        |
-| `POST /api/plan` (P5)                                                        | `{budget_hours: Num, ours[], baseline[], ours_curve[], baseline_curve[], ot_refusals[]}`; steps carry `action, asset_id, effort_hours, delta, cumulative_hours, cumulative_removed`                                                                            |
-| `GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (P5) | `{points:[TimelinePoint], kev_markers[]}`; the SSE stream sends one `TimelinePoint` per message and an `end` event                                                                                                                                             |
-| `GET /api/explain/{id}` (P7)                                                 | `{summary, why[], fix, grounding:{stripped, template_used}}`                                                                                                                                                                                                   |
+Sessions are an HttpOnly cookie: the client sends `credentials: 'include'`. Errors show the
+`X-Request-ID`; a 429 shows `Retry-After`.
 
-## Gaps found while building the UI
+## Fields added to the API for the dashboard (D-613)
 
-1. **No route exposes `config/actions.json`.** The what-if picker needs each action's id, target kind,
-   effort and description. The mock puts them in `/api/assumptions` as `actions`; a separate
-   `/api/actions` is equally fine.
-2. **The engine returns `hours_lost` per node, not the set of down nodes at each step.** The Service
-   impact slider and the cascade tab need `steps[].down`. The recorder rebuilds it by running
-   `cascade` at 97 horizons per asset, which is fine offline but not at request time. A
-   step-wise helper in `engine/cascade.py` would be exact and cheap.
-3. **Per-asset fix list.** The Fixes tab lists single actions with their city-wide delta. The mock
-   precomputes them; a server-side list (planner candidates for that asset) avoids the UI
-   issuing many `/whatif` calls.
-4. **Recent activity has no route.** It is a client-side session log plus signals from `/health`
-   and the KEV markers (D-608). No API work needed unless you want a server-side log.
-5. **KEV markers** are dates from 2018 to 2026, so they cannot sit on the replay's time axis; the UI
-   lists them under the threat chart (D-609). If P5 gives each marker a replay timestamp, the UI will plot it.
-6. **`percent` fields**: `delta_pct` and `G_share` are percent points (`-20.4` means 20.4 % lower),
-   `P` and `f` are probabilities in 0..1.
+`G_share` (percent of city risk) on assets and top gateways, `cvss_max` on assets, and
+`GET /api/actions`. All additive and badged, so nothing else changed.
+
+## Routes that do not exist yet (typed in `src/api/types.ts`, mocked)
+
+`GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream`, `POST /api/plan`,
+`GET /api/uncertainty` (P5), `GET /api/explain/{id}` (P7). The panels show "not available yet" when
+the real API answers 404.
+
+## Open points for the API owners
+
+1. **`reach` per asset (D-610).** The Why tab ends at the local chance and the final chance
+   because `P = p_local x reach` and `reach` is not served. A GRAPH-badged `reach` (and optionally
+   `impact_by_sector`) on `AssetDetailOut` would restore the last two waterfall steps.
+2. **Rate limit (D-614).** One dashboard session uses about 19 requests on load. A limit of at
+   least 240/minute (or `off` on a private host) avoids 429s in a demo.
+3. **Per-asset fix list.** Fixes are measured on demand with `/whatif`, one call per candidate. A
+   server-side "best fixes for this asset" would save up to 12 calls per drawer.
+4. **KEV markers (D-609)** need a replay timestamp from P5 before they can sit on the time axis.

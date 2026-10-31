@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Markdown from 'react-markdown'
-import { useAssumptions, useModelCard, usePutAssumptions } from '../api/hooks'
+import { useAssumptions, useModelCard, usePutAssumptions, useResetAssumptions } from '../api/hooks'
 import type { AssumptionItem } from '../api/types'
 import { Num } from '../components/Num'
 import { useActivity } from '../state/activity'
@@ -45,10 +45,12 @@ function Slider({ item }: { item: AssumptionItem }) {
 
 function Assumptions() {
   const a = useAssumptions()
+  const reset = useResetAssumptions()
+  const { log } = useActivity()
   const [all, setAll] = useState(false)
   if (a.isLoading) return <p className="text-ink3">Loading the assumptions…</p>
   if (!a.data) return <p className="text-ink3">The assumptions are not available.</p>
-  const items = a.data.items.filter((it) => all || (it.min && it.max))
+  const items = a.data.items.filter((it) => all || it.editable)
   return (
     <div>
       <p className="mb-4 max-w-[64ch] text-[14px] text-ink2">
@@ -61,6 +63,28 @@ function Assumptions() {
         >
           {all ? 'Show only the ones you can change' : `Show all ${a.data.items.length} settings`}
         </button>
+        {a.data.overridden.length ? (
+          <>
+            {' '}
+            <button
+              type="button"
+              onClick={() =>
+                reset.mutate(undefined, {
+                  onSuccess: () =>
+                    log({
+                      kind: 'assumption',
+                      title: 'Assumptions reset to the defaults',
+                      source: 'ASSUMPTION',
+                      status: 'Reset',
+                    }),
+                })
+              }
+              className="text-accent underline-offset-4 hover:underline"
+            >
+              Reset {a.data.overridden.length} changed
+            </button>
+          </>
+        ) : null}
       </p>
       <table className="w-full text-[14px]">
         <thead>
@@ -78,7 +102,11 @@ function Assumptions() {
                 <Num n={it.value} format={fmtAssumption} />
               </td>
               <td className="py-2.5 pl-6">
-                {it.min && it.max ? <Slider item={it} /> : <span className="text-ink3">Fixed</span>}
+                {it.editable && it.min && it.max ? (
+                  <Slider item={it} />
+                ) : (
+                  <span className="text-ink3">Fixed</span>
+                )}
               </td>
             </tr>
           ))}
@@ -107,9 +135,9 @@ function ModelCard() {
           </tr>
         </thead>
         <tbody>
-          {Object.entries(m.data.metrics).map(([name, x]) => (
-            <tr key={name} className="border-b border-line">
-              <td className="py-2.5">{name}</td>
+          {m.data.metrics.map((x) => (
+            <tr key={`${x.model}|${x.metric}|${x.split}`} className="border-b border-line">
+              <td className="py-2.5">{x.model}</td>
               <td className="py-2.5">
                 {x.metric} on {x.split}
               </td>

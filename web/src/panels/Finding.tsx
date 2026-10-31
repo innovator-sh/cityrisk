@@ -40,13 +40,8 @@ export function Finding() {
       </h1>
       {top ? (
         <p className="mt-3 max-w-[62ch] text-[15.5px] text-ink2">
-          Securing it removes{' '}
-          {top.G_share ? (
-            <Num n={top.G_share} format={(v) => fmtPct(v, 1)} />
-          ) : (
-            <Num n={top.G} format={fmtPhe} unit="PHE" />
-          )}{' '}
-          of expected losses.{' '}
+          Securing it removes <Num n={top.G_share} format={(v) => fmtPct(v, 1)} /> of expected
+          losses.{' '}
           <button
             type="button"
             onClick={() => open(top.asset_id, 'why')}
@@ -75,7 +70,13 @@ export function Finding() {
         <div className="border-l border-line2 pl-6">
           <dt className="text-[13px] text-ink3">Removed by the plan in 40 h</dt>
           <dd className="text-xl font-medium tracking-tight">
-            {removed ? <Num n={removed} format={fmtPhe} unit="PHE" /> : '…'}
+            {removed ? (
+              <Num n={removed} format={fmtPhe} unit="PHE" />
+            ) : plan.isError ? (
+              <span className="text-base font-normal text-ink3">Not available yet</span>
+            ) : (
+              '…'
+            )}
           </dd>
         </div>
       </dl>

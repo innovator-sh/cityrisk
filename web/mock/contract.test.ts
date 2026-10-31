@@ -1,32 +1,32 @@
 import { describe, expect, it } from 'vitest'
+import openapi from '../src/api/openapi.json'
 import {
-  ASSET_DETAIL_KEYS,
-  ASSET_SUMMARY_KEYS,
   badBadges,
   bareNumbers,
-  CASCADE_KEYS,
-  CITY_KEYS,
-  GRAPH_KEYS,
-  HEALTH_KEYS,
   isNum,
   missingKeys,
   PLAN_KEYS,
-  WHATIF_KEYS,
+  validateSchema,
+  type OpenApiDoc,
 } from '../src/api/contract'
+
+const doc = openapi as unknown as OpenApiDoc
 
 const fixtures = import.meta.glob('./fixtures/**/*.json', {
   eager: true,
   import: 'default',
 }) as Record<string, never>
-const byName = (suffix: string) =>
-  Object.entries(fixtures)
-    .filter(([path]) => path.endsWith(suffix))
-    .map(([, v]) => v)
 const one = (path: string) => fixtures[`./fixtures/${path}`]
+const SCENARIOS = ['baseline', 'vendor_compromise', 'iot_botnet', 'insider_sldc']
 
-describe('mock fixtures satisfy the API contract (D-601, D-604)', () => {
-  it('loads the recorded snapshot', () => {
-    expect(Object.keys(fixtures).length).toBeGreaterThan(150)
+/** Every fixture that P4 serves is checked against the response schema in openapi.json. */
+function check(name: string, value: unknown, label: string) {
+  expect(validateSchema(value, name, doc), label).toEqual([])
+}
+
+describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
+  it('loads the recorded API responses', () => {
+    expect(Object.keys(fixtures).length).toBeGreaterThan(190)
   })
 
   it('has no bare numeric leaf anywhere: every number is {value, badge}', () => {
@@ -36,41 +36,46 @@ describe('mock fixtures satisfy the API contract (D-601, D-604)', () => {
     expect(bare.slice(0, 10)).toEqual([])
   })
 
-  it('has only valid badges and says "recorded snapshot" or "mock" in every FEED/GRAPH detail', () => {
+  it('has only valid badges', () => {
     for (const [path, v] of Object.entries(fixtures)) expect(badBadges(v), path).toEqual([])
-    const sample = one('baseline/city.json') as { city_risk: { badge: { detail: string } } }
-    expect(sample.city_risk.badge.detail).toMatch(/recorded snapshot/)
   })
 
-  it('city, health, graph, plan and what-if payloads have the proposed shape', () => {
-    for (const s of ['baseline', 'vendor_compromise', 'iot_botnet', 'insider_sldc']) {
-      expect(missingKeys(one(`${s}/city.json`), CITY_KEYS), s).toEqual([])
+  it('health, actions, assumptions and the model card match their schemas', () => {
+    check('HealthOut', one('health.json'), 'health')
+    check('AssumptionsOut', one('assumptions.json'), 'assumptions')
+    check('ModelCardOut', one('model_card.json'), 'model card')
+    for (const [i, a] of (one('actions.json') as unknown[]).entries())
+      check('ActionSpecOut', a, `actions[${i}]`)
+  })
+
+  it('every scenario has a city and an asset list that match their schemas', () => {
+    for (const s of SCENARIOS) {
+      check('CityOut', one(`${s}/city.json`), `${s}/city`)
+      const rows = one(`${s}/assets.json`) as unknown[]
+      expect(rows).toHaveLength(90)
+      for (const [i, r] of rows.entries()) check('AssetOut', r, `${s}/assets[${i}]`)
     }
-    expect(missingKeys(one('health.json'), HEALTH_KEYS)).toEqual([])
-    expect(missingKeys(one('graph_network.json'), GRAPH_KEYS)).toEqual([])
-    expect(missingKeys(one('graph_dependency.json'), GRAPH_KEYS)).toEqual([])
-    expect(missingKeys(one('plan.json'), PLAN_KEYS)).toEqual([])
+  })
+
+  it('has a full detail and cascade for each baseline asset', () => {
+    const rows = one('baseline/assets.json') as { asset_id: string }[]
+    for (const r of rows) {
+      check('AssetDetailOut', one(`assets/${r.asset_id}.json`), `assets/${r.asset_id}`)
+      check('CascadeOut', one(`cascade/${r.asset_id}.json`), `cascade/${r.asset_id}`)
+    }
+  })
+
+  it('has both graphs and a what-if for every candidate fix', () => {
+    check('GraphOut', one('graph_network.json'), 'network graph')
+    check('GraphOut', one('graph_dependency.json'), 'dependency graph')
     const wi = one('whatifs.json') as Record<string, unknown>
     expect(Object.keys(wi).length).toBeGreaterThan(300)
-    for (const [k, w] of Object.entries(wi)) expect(missingKeys(w, WHATIF_KEYS), k).toEqual([])
-  })
-
-  it('has a summary for every asset and a full detail and cascade for each', () => {
-    const rows = one('baseline/assets.json') as { asset_id: string }[]
-    expect(rows).toHaveLength(90)
-    for (const r of rows) {
-      expect(missingKeys(r, ASSET_SUMMARY_KEYS), r.asset_id).toEqual([])
-      expect(missingKeys(one(`assets/${r.asset_id}.json`), ASSET_DETAIL_KEYS), r.asset_id).toEqual(
-        [],
-      )
-      expect(missingKeys(one(`cascade/${r.asset_id}.json`), CASCADE_KEYS), r.asset_id).toEqual([])
-    }
+    for (const [k, w] of Object.entries(wi)) check('WhatIfOut', w, k)
   })
 
   it('keeps the headline facts of the engine run (D-101, 0.0 OT entry weight)', () => {
     const rows = one('baseline/assets.json') as {
       name: string
-      rank: number
       G_share: { value: number }
     }[]
     expect(rows[0].name).toBe('Vendor Remote Access Gateway 1')
@@ -81,6 +86,24 @@ describe('mock fixtures satisfy the API contract (D-601, D-604)', () => {
     expect(seg.delta_pct.value).toBeCloseTo(-20.4, 1)
   })
 
+  it('shows the CVSS-first trap: the highest-CVSS asset carries almost no city risk', () => {
+    const rows = one('baseline/assets.json') as {
+      rank: number
+      cvss_max: { value: number } | null
+      G_share: { value: number }
+    }[]
+    const top = [...rows].sort((a, b) => (b.cvss_max?.value ?? 0) - (a.cvss_max?.value ?? 0))[0]
+    expect(top.cvss_max?.value).toBeGreaterThanOrEqual(9.8)
+    expect(top.rank).toBeGreaterThan(10)
+    expect(top.G_share.value).toBeLessThan(0.1)
+  })
+
+  it('the hand-written P5 plan has the keys the dashboard reads', () => {
+    expect(missingKeys(one('plan.json'), PLAN_KEYS)).toEqual([])
+  })
+})
+
+describe('contract helpers', () => {
   it('isNum rejects a number without a valid badge', () => {
     expect(isNum({ value: 1, badge: { kind: 'GRAPH', detail: 'x' } })).toBe(true)
     expect(isNum({ value: 1 })).toBe(false)
@@ -88,7 +111,10 @@ describe('mock fixtures satisfy the API contract (D-601, D-604)', () => {
     expect(bareNumbers({ a: { b: 1 }, lat: 3, seen_at: 5 })).toEqual(['$.a.b'])
   })
 
-  it('byName helper finds files', () => {
-    expect(byName('city.json').length).toBe(4)
+  it('validateSchema reports a missing field and a wrong type', () => {
+    const bad = { status: 'ok', seed: 'forty-two' }
+    const problems = validateSchema(bad, 'HealthOut', doc)
+    expect(problems.some((p) => p.includes('feeds') && p.includes('missing'))).toBe(true)
+    expect(problems.some((p) => p.includes('seed') && p.includes('expected integer'))).toBe(true)
   })
 })

@@ -1,6 +1,7 @@
 /**
  * Runtime contract checks (defects.md D-604). Pure functions over parsed JSON, so the same checks
- * run on the mock fixtures today and on responses from the real API once Phase 4 lands.
+ * run on the mock fixtures and on responses from the real API. The shapes come from Phase 4's
+ * `openapi.json`, not from a hand-kept list, so a change on the API side shows up here first.
  */
 import type { BadgeKind } from './types'
 
@@ -17,6 +18,7 @@ const EXEMPT_KEYS: ReadonlySet<string> = new Set([
   'lat',
   'lon',
   'rank',
+  'count',
   'asset_count',
   'seed',
   'startup_ms',
@@ -24,6 +26,9 @@ const EXEMPT_KEYS: ReadonlySet<string> = new Set([
   'version',
   'schema_version',
 ])
+
+/** Objects whose values are counts keyed by name, not city numbers. */
+const EXEMPT_PARENTS: ReadonlySet<string> = new Set(['sector_counts'])
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 
@@ -45,7 +50,11 @@ export function isNum(v: unknown): boolean {
 export function bareNumbers(value: Json, path = '$', key = '', parentKey = ''): string[] {
   if (isNum(value)) return []
   if (typeof value === 'number') {
-    const ok = EXEMPT_KEYS.has(key) || key.endsWith('_at') || parentKey === 'sector_counts'
+    const ok =
+      EXEMPT_KEYS.has(key) ||
+      key.endsWith('_at') ||
+      key.endsWith('_ms') ||
+      EXEMPT_PARENTS.has(parentKey)
     return ok ? [] : [path]
   }
   if (Array.isArray(value))
@@ -82,61 +91,85 @@ export function missingKeys(obj: unknown, keys: readonly string[]): string[] {
   return keys.filter((k) => !(k in (obj as Record<string, unknown>)))
 }
 
-export const ASSET_SUMMARY_KEYS = [
-  'asset_id',
-  'name',
-  'sector',
-  'asset_type',
-  'zone',
-  'exposure_class',
-  'lat',
-  'lon',
-  'rank',
-  'P',
-  'G',
-  'R',
-  'urgency',
-  'confidence',
-  'top_driver',
-  'patchable',
-  'weaknesses',
-] as const
-export const ASSET_DETAIL_KEYS = [
-  ...ASSET_SUMMARY_KEYS,
-  'vulns',
-  'why',
-  'paths',
-  'controls',
-] as const
-export const CITY_KEYS = [
-  'profile',
-  'scenario',
-  'asset_count',
-  'sector_counts',
-  'city_risk',
-  'band',
-  'threat_level',
-  'top',
-] as const
-export const WHATIF_KEYS = [
-  'before',
-  'after',
-  'delta',
-  'delta_pct',
-  'changed_assets',
-  'refusals',
-] as const
-export const HEALTH_KEYS = [
-  'status',
-  'version',
-  'profile',
-  'scenario',
-  'seed',
-  'manifest_sha',
-  'models_loaded',
-  'startup_ms',
-  'feeds',
-] as const
+// ---- validation against the OpenAPI document -----------------------------------------------------
+
+export interface Schema {
+  $ref?: string
+  type?: string
+  required?: string[]
+  properties?: Record<string, Schema>
+  items?: Schema
+  anyOf?: Schema[]
+  additionalProperties?: Schema | boolean
+  enum?: unknown[]
+}
+
+export interface OpenApiDoc {
+  components: { schemas: Record<string, Schema> }
+}
+
+const typeOf = (v: unknown) =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'object' ? 'object' : typeof v
+
+/**
+ * Problems found when checking `value` against the named response schema: a missing required
+ * field, a wrong type, or a value outside an enum. Unknown extra fields are allowed (additive API
+ * changes must not break the dashboard); `Number` objects are checked as `{value, badge}`.
+ */
+export function validateSchema(
+  value: unknown,
+  name: string,
+  doc: OpenApiDoc,
+  path = '$',
+): string[] {
+  const walk = (v: unknown, s: Schema, p: string): string[] => {
+    if (s.$ref) {
+      const target = s.$ref.split('/').pop() as string
+      return validateSchema(v, target, doc, p)
+    }
+    if (s.anyOf) {
+      const tries = s.anyOf.map((alt) => walk(v, alt, p))
+      return tries.some((t) => t.length === 0) ? [] : (tries[0] ?? [`${p}: no variant matches`])
+    }
+    if (s.enum && !s.enum.includes(v))
+      return [`${p}: ${String(v)} is not one of ${s.enum.join(', ')}`]
+    const t = typeOf(v)
+    const want = s.type
+    if (want === 'integer' || want === 'number') {
+      return t === 'number' && (want === 'number' || Number.isInteger(v))
+        ? []
+        : [`${p}: expected ${want}, got ${t}`]
+    }
+    if (want === 'null') return v === null ? [] : [`${p}: expected null`]
+    if (want === 'array') {
+      if (!Array.isArray(v)) return [`${p}: expected array, got ${t}`]
+      const item = s.items
+      return item ? v.flatMap((x, i) => walk(x, item, `${p}[${i}]`)) : []
+    }
+    if (want === 'object' || s.properties) {
+      if (t !== 'object') return [`${p}: expected object, got ${t}`]
+      const obj = v as Record<string, unknown>
+      const out = (s.required ?? [])
+        .filter((k) => !(k in obj))
+        .map((k) => `${p}.${k}: required field is missing`)
+      for (const [k, sub] of Object.entries(s.properties ?? {}))
+        if (k in obj) out.push(...walk(obj[k], sub, `${p}.${k}`))
+      const extra = s.additionalProperties
+      if (extra && typeof extra === 'object' && !s.properties) {
+        for (const [k, x] of Object.entries(obj)) out.push(...walk(x, extra, `${p}.${k}`))
+      }
+      return out
+    }
+    if (want === 'string') return t === 'string' ? [] : [`${p}: expected string, got ${t}`]
+    if (want === 'boolean') return t === 'boolean' ? [] : [`${p}: expected boolean, got ${t}`]
+    return []
+  }
+  const schema = doc.components.schemas[name]
+  return schema ? walk(value, schema, path) : [`${path}: schema ${name} is not in the document`]
+}
+
+// ---- routes without a wire type yet (P5, P7): hand-kept key lists ----------------------------------
+
 export const PLAN_KEYS = [
   'budget_hours',
   'ours',
@@ -145,5 +178,3 @@ export const PLAN_KEYS = [
   'baseline_curve',
   'ot_refusals',
 ] as const
-export const CASCADE_KEYS = ['asset_id', 'impact', 'steps', 'hours_lost'] as const
-export const GRAPH_KEYS = ['kind', 'elements'] as const

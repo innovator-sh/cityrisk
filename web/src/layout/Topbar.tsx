@@ -1,17 +1,20 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { API_MODE } from '../api/client'
+import { API_MODE, api } from '../api/client'
 import { useAssets, useHealth, useSwitchScenario } from '../api/hooks'
+import { useScenario } from '../api/scenario'
 import { Icon } from '../components/Icon'
 import { useActivity } from '../state/activity'
 import { useSelection } from '../state/selection'
 import { useSources } from '../useSources'
 
-const SCENARIOS = [
-  { id: 'baseline', label: 'Baseline' },
-  { id: 'vendor_compromise', label: 'Vendor compromise' },
-  { id: 'iot_botnet', label: 'IoT botnet' },
-  { id: 'insider_sldc', label: 'Insider at control room' },
-]
+const SCENARIO_LABEL: Record<string, string> = {
+  baseline: 'Baseline',
+  vendor_compromise: 'Vendor compromise',
+  iot_botnet: 'IoT botnet',
+  insider_sldc: 'Insider at control room',
+}
+const scenarioLabel = (id: string) => SCENARIO_LABEL[id] ?? id.replace(/_/g, ' ')
 
 function AssetSearch() {
   const assets = useAssets({ sort: 'gateway_value' })
@@ -71,8 +74,11 @@ function AssetSearch() {
 export function Topbar() {
   const health = useHealth()
   const [sources, toggleSources] = useSources()
-  const scenario = useSwitchScenario()
+  const switchScenario = useSwitchScenario()
+  const active = useScenario()
+  const qc = useQueryClient()
   const { log } = useActivity()
+  const scenarios = health.data?.scenarios ?? [active]
 
   return (
     <header className="sticky top-0 z-50 flex h-[60px] items-center gap-4 border-b border-line bg-bg px-6">
@@ -112,25 +118,25 @@ export function Topbar() {
         <select
           id="scenario"
           className="h-9 rounded-r2 border border-line2 bg-surface px-3 text-[13.5px]"
-          value={health.data?.scenario ?? 'baseline'}
+          value={active}
           onChange={(e) => {
             const name = e.target.value
-            scenario.mutate(name, {
-              onSuccess: (c) =>
-                log({
-                  kind: 'scenario',
-                  title: `Scenario loaded: ${SCENARIOS.find((s) => s.id === name)?.label ?? name}`,
-                  detail: 'Demo city',
-                  effect: c.city_risk,
-                  effectFormat: 'phe',
-                  source: 'SYNTHETIC',
-                  status: 'Loaded',
-                }),
-            })
+            switchScenario(name)
+            void qc.fetchQuery({ queryKey: ['city', name], queryFn: api.city }).then((c) =>
+              log({
+                kind: 'scenario',
+                title: `Scenario loaded: ${scenarioLabel(name)}`,
+                detail: 'Demo city',
+                effect: c.city_risk,
+                effectFormat: 'phe',
+                source: 'SYNTHETIC',
+                status: 'Loaded',
+              }),
+            )
           }}
         >
-          {SCENARIOS.map((s) => (
-            <option key={s.id} value={s.id}>{`Scenario: ${s.label}`}</option>
+          {scenarios.map((id) => (
+            <option key={id} value={id}>{`Scenario: ${scenarioLabel(id)}`}</option>
           ))}
         </select>
         <a

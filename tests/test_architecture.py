@@ -74,3 +74,20 @@ def test_engine_third_party_imports_are_allowed() -> None:
 
 def test_closure_reaches_cityrisk() -> None:
     assert any(m.startswith("cityrisk.") for m in _closure())
+
+
+API_FORBIDDEN = {"generator", "feeds", "ml"}  # dev-time code and model training (D-025)
+
+
+def test_api_imports_no_dev_time_or_training_code() -> None:
+    """P4: api/ wraps engine/ and cityrisk/; never the generator, feed fetchers or ml/."""
+    bad, seen = [], set()
+    for path in sorted((ROOT / "api").rglob("*.py")):
+        rel = path.relative_to(ROOT).with_suffix("")
+        name = ".".join(rel.parts).removesuffix(".__init__")
+        seen |= {imp.split(".")[0] for imp in _imports(name, path)}
+        bad += [
+            f"{name}: {imp}" for imp in _imports(name, path) if imp.split(".")[0] in API_FORBIDDEN
+        ]
+    assert not bad
+    assert {"engine", "cityrisk", "fastapi"} <= seen  # the scan really read the API

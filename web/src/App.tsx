@@ -24,11 +24,13 @@ function useSeedActivity() {
   const assets = useAssets()
   const timeline = useTimeline()
   const { log } = useActivity()
-  const seeded = useRef(false)
+  const seededFeeds = useRef(false)
+  const seededKev = useRef(false)
+  // The feed event needs only /health; KEV matches come from the timeline route (P5), so the
+  // page still has its first event when that route is not served yet.
   useEffect(() => {
-    if (seeded.current || !health.data || !assets.data || !timeline.data) return
-    seeded.current = true
-    const names = new Map(assets.data.map((a) => [a.asset_id, a.name]))
+    if (seededFeeds.current || !health.data) return
+    seededFeeds.current = true
     log({
       kind: 'feeds',
       title: 'Feed cache verified',
@@ -36,6 +38,11 @@ function useSeedActivity() {
       source: 'FEED',
       status: 'OK',
     })
+  }, [health.data, log])
+  useEffect(() => {
+    if (seededKev.current || !assets.data || !timeline.data) return
+    seededKev.current = true
+    const names = new Map(assets.data.map((a) => [a.asset_id, a.name]))
     const seen = new Set<string>()
     for (const k of timeline.data.kev_markers) {
       if (seen.has(k.asset_id) || seen.size >= 2) continue
@@ -49,7 +56,7 @@ function useSeedActivity() {
         status: 'Info',
       })
     }
-  }, [health.data, assets.data, timeline.data, log])
+  }, [assets.data, timeline.data, log])
 }
 
 function Overview() {
