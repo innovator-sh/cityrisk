@@ -33,6 +33,11 @@ jobs:
         env:
           CITYRISK_SKIP_PERF: "1"  # p95 timing is checked locally and by make bench (phase_4_api.md P4-6)
 
+      # P3-INT: the committed SYNTHETIC stub must stay contract-conformant, so the
+      # verifier is exercised on every push rather than only when a drop arrives.
+      - name: Verify ML stub against the delivery contract
+        run: make ml-verify DROP=tests/fixtures/ml_stub
+
       - name: Web lint + build
         working-directory: web
         run: npm run lint && npm run build

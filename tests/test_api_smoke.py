@@ -34,6 +34,8 @@ from engine.whatif import ActionInstance, run_whatif
 pytestmark = pytest.mark.smoke
 
 ROOT = Path(__file__).resolve().parents[1]
+# Present only once P3-INT swaps in a verified ML drop.
+METRICS = ROOT / "models/metrics.json"
 BADGE_KINDS = {"FEED", "MODEL", "GRAPH", "ASSUMPTION", "SYNTHETIC"}
 ALLOWED_BARE = {
     "asset_id",
@@ -315,7 +317,18 @@ def test_health(client: TestClient) -> None:
     assert (h["status"], h["profile"], h["scenario"], h["seed"]) == ("ok", "demo", "baseline", 42)
     assert h["manifest_sha256"] == hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
     assert {f["name"] for f in h["feeds"]} == {"kev", "epss", "nvd", "attack_ics"}
-    assert h["models_loaded"] == []  # no ML drop yet: no MODEL badge anywhere
+    # Which models are loaded depends on whether a verified ML drop is in the tree
+    # (P3-INT swaps one in). Either state is valid, so assert the invariant: a
+    # loaded model is exactly one that metrics.json records as passing its gate.
+    gated: set[str] = set()
+    if METRICS.exists():
+        gated = {
+            name for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
+            if entry.get("gate_passed")
+        }
+    assert set(h["models_loaded"]) == gated, (
+        "models_loaded must be exactly the gate-passing models in models/metrics.json"
+    )
     assert set(h["scenarios"]) == {"baseline", "vendor_compromise", "iot_botnet", "insider_sldc"}
     assert 0 < h["startup_ms"] < 20000
 
@@ -677,10 +690,25 @@ def test_assumption_table(client: TestClient) -> None:
 # ---- /model-card -------------------------------------------------------------------------------
 
 
-def test_model_card_stub(client: TestClient) -> None:
+def test_model_card_reflects_the_drop_state(client: TestClient) -> None:
+    """`/model-card` serves the card either way; only status and metrics differ.
+
+    With no drop: status "stub" and no metrics. With a verified drop in the tree:
+    status "loaded" and every gate-passing model listed. The required line travels
+    with the card in both states, and a failed gate is never served.
+    """
     m = client.get("/api/model-card").json()
-    assert m["status"] == "stub" and m["metrics"] == []
     assert "Not for operational use" in m["markdown"]
+    if METRICS.exists():
+        gated = {
+            name for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
+            if entry.get("gate_passed")
+        }
+        assert m["status"] == "loaded"
+        assert {entry["model"] for entry in m["metrics"]} == gated
+        assert all(entry["gate_passed"] for entry in m["metrics"])
+    else:
+        assert m["status"] == "stub" and m["metrics"] == []
 
 
 def test_model_card_with_metrics(
