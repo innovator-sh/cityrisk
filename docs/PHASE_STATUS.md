@@ -9,42 +9,38 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
-| P5 Dynamics + planner | `phase-5-dynamics-planner` | PARTIAL 2026-11-01: P5-3 uncertainty, P5-4 planner, `/uncertainty`, `/plan` merged; P5-1/P5-2 (replay, timeline) wait for P3-INT (D-501) |
+| P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
 | P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode, the real P4 API and P5's `/plan` and `/uncertainty` done 2026-11-01; replay, timeline (P5-1/P5-2) and P7 routes pending |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
 ## Blocked
 
-- **P5-1 / P5-2 (replay, LR timeline, `/timeline`, `/replay/*`)** wait for P3-INT (`engine/lr.py`, `tests/fixtures/ml_stub/`, `make ml-verify`) to be merged from `phase-3-ml-integration` into `main` (defects.md D-501). P5-3 (uncertainty) and P5-4 (planner) are done and merged.
+(none)
 
-## Decisions and follow-ups (as of 2026-11-01)
+## Decisions and follow-ups (as of 2026-11-01, after P3 + P5 + P6 integration)
 
-One list of everything that still needs a decision or handling. IDs point to `docs/phases/defects.md`.
+One list of what still needs a decision or handling. IDs point to `docs/phases/defects.md`.
+
+**Resolved since the last list:** P3 merged to `main` (its history cleaned of AI co-author lines with the owner's approval); the drop archive is out of git (D-033, repo side); rate limit 300/minute (D-516, was D-614); startup budget 40 s (D-304); the mypy errors on Windows annotated away (D-615, collaborator to confirm); the dashboard's Why chain served (D-517).
 
 **Decisions for the project owner**
-1. **How P3 reaches `main`** (D-501): Manav merges `main` into `phase-3-ml-integration` himself, or the core team merges it on a separate integration branch without touching his. Blocks P5-1/P5-2. A dry run conflicts only in `PHASE_STATUS.md`, `defects.md` and `tests/test_stubs.py`.
-2. **Dataset-derived files in git** (D-033): P3 commits `cityrisk_ml_drop.zip` (726 KB) with HAI/MSU replay and calibration parquet. The rule so far keeps these local (`.gitignore`). Decide: keep them out of the repo (local and deploy only), or commit them with attribution under each dataset's licence (HAI: CC BY-SA 4.0). Decide before P3 merges.
-3. **Rate limit for the demo** (D-614): one dashboard session uses close to 60 requests a minute. Keep 60/min, or raise the default (`CITYRISK_RATE_LIMIT`).
-4. **Organiser questions** (D-035): offline judging or not, hardware, time slot. The answer settles D-406 (Swagger assets) and part of D-033.
-5. **Deviations from research.md to acknowledge:** `entry_weight.ot` = 0.0, not 0.15 (D-101). A patch is refused when no vendor fix exists (D-513). Compute-size assumption keys are read-only through the API, and unbounded ones accept up to 10x their configured value (D-402, D-411). City risk is labelled `city_risk`, not "P50" (D-407).
+1. **Threat level during replays (D-519).** With real data the level never leaves `baseline`: the replay targets (pump WTR-009, substation PWR-015) were already down in the baseline cascade whenever evidence newly compromises them, so city risk cannot rise. The asset's own P does rise about 4x during HAI attacks. Options: (a) keep as is; (b) treat strong evidence as compromise (deviates from §10.4); (c) accumulate evidence across ticks (deviates); (d) level from asset-level evidence (deviates); (e) re-map the replay targets to the control chain (water HMI WTR-002 gives `elevated`, power SCADA PWR-003 gives `high`; §10.4 unchanged, a P1 data decision). Also: show the asset's P in the threat chart so the ML evidence is visible either way (P6).
+2. **Deploying the replay series (D-033, P8).** The archive is out of git and clones fall back to the synthetic replay. Should the deploy image carry the HAI/MSU-derived series (HAI is CC BY-SA 4.0; MSU's licence is unverified)?
+3. **Organiser questions (D-035).** Offline judging, hardware, time slot. They decide D-406 (offline Swagger assets) and part of D-033.
+4. **Deviations from research.md to sign off:** `entry_weight.ot` 0.0 (D-101); a patch is refused when no vendor fix exists (D-513); 300 requests/minute, not 60 (D-516); compute-size assumption keys read-only through the API and unbounded keys capped at 10x (D-402, D-411); `city_risk`, not "P50" (D-407); the attack-vs-normal test stated per window with a 2 SE margin (D-518).
 
 **For the ML collaborator (P3)**
-6. Add `models/metrics.json` (and `models/README.md` hashes, `models/splits.json`) per the delivery contract, so `make ml-verify` passes and MODEL badges can appear. Neither the branch nor the zip has `metrics.json` today.
-7. Run the CVE model (`cve_xgb`, still pending) with `feeds/cve_list.yaml`. Confirm the MSU gate and trailing smoothing (D-023) and the NVD 2.0 source (D-036).
+5. His branch `phase-3-ml-integration` on GitHub still holds the old commits with the co-author lines; `main` has the cleaned ones. Reset it to `main` (or delete it, since it is merged): `git fetch origin && git checkout phase-3-ml-integration && git reset --hard origin/main && git push --force-with-lease origin phase-3-ml-integration`. Turn off the co-author trailer in his tooling for future commits.
+6. MSU evidence is weak (attack-minus-normal 1.2-1.5 SE; the asset's P peaks at 1.43x baseline, D-518): worth a look if he revisits the MSU model.
 
 **For the frontend collaborator (P6)**
-8. Add `/uncertainty` (P10/P50/P90; `/city` `band` once computed) and `/plan` (ours vs CVSS-first curves, OT refusals) to the dashboard, and regenerate the typed client from `web/src/api/openapi.json`. Step the budget slider in whole hours (D-509).
-9. D-615: the three mypy errors did not reproduce on macOS with a fresh `make setup` (mypy 2.4.1, numpy 2.4.6). Share the versions that fail.
-10. D-609 (KEV markers vs replay time axis) waits for P5-2's timeline.
+7. Re-sync with `main` (it was rewritten for the P3 commits only; P6's own history is unchanged). Then: an error boundary so one failing panel cannot blank the page (D-515, D-527 both did); `compensating_for` is a list (D-616); show the replayed asset's P in the threat chart (D-519); the asset drawer can now render the full Why chain (`reach`, `entry_weight`, `impact_by_sector`, D-517).
 
-**For the core team (P5, P8)**
-11. P5-1/P5-2 once P3-INT is on `main`.
-12. P8: Swagger UI assets offline (D-406). Run one uvicorn worker with `--proxy-headers`, and measure memory on the deploy tier (D-412 residual). Persist plans in `make precompute` the way uncertainty is (D-514). A first plan or band for new inputs still holds the engine lock for 2-6 s (D-509 residual). Check the image size (D-034).
-13. Watch item: Starlette deprecates `httpx` in its TestClient in favour of `httpx2`. Tests pass; no change yet.
-14. Demo wording: planner results come from the synthetic city and the configured control strengths. Say "on our synthetic city", never a real-world percentage (`docs/PERFORMANCE.md`).
-
----
+**For the core team (P7, P8)**
+8. P8: one uvicorn worker with `--proxy-headers` and `--timeout-graceful-shutdown` (D-522); persist plans in `make precompute` like uncertainty (D-514); measure memory on the deploy tier (D-412 residual); a first plan or band for new inputs still holds the engine lock for 2-6 s (D-509); Swagger assets offline (D-406); image size (D-034).
+9. P7 adds `/explain`, `/compliance`, `/report/incident-draft` (the dashboard already calls `/explain` and shows "not available yet").
+10. Demo wording: planner and replay results come from the synthetic city and configured control strengths ("on our synthetic city", `docs/PERFORMANCE.md`).
 
 ## P0 — Scaffold, schemas, config, rules — DONE 2026-10-31
 - Commit: affa836 (step commits P0-1 be70138, P0-2 e05add9, P0-3 70baad5, P0-4 816a261, P0-5 affa836)
@@ -338,15 +334,17 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Not done yet: `/timeline`, `/replay/*` and live `threat_level` (P5-1, P5-2, blocked on P3 by D-501); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
 - Next for P6 when P5-1/P5-2 land: merge `main`, `npm run gen:api`, replace the hand-typed `Timeline` and replay types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.
 
-## P5 — Dynamics and planner — PARTIAL 2026-11-01 (P5-3, P5-4, routes merged; P5-1, P5-2 pending D-501)
-- Commits: P5-3 1388962 (uncertainty, test-first), P5-4 d95c23b (planner, test-first), P5-5 96ba840 (`/uncertainty`, `/plan`, `/city` band), P5-R1 c2a04b2 (gate-review fixes), 00c6e7f (merge of `main` with P6).
-- Acceptance for the merged part, run locally on the merged code: ruff and `mypy --strict engine api` clean; `make test` 535 passed; web lint, build and 48 unit tests green. Planner on demo: 5.6 s (target < 20 s). Startup including the default plan: 7.7 s (target < 40 s). `/whatif` p95 unchanged.
+## P5 — Dynamics and planner — DONE 2026-11-01
+- Commits: P5-3 1388962 (uncertainty), P5-4 d95c23b (planner), P5-5 96ba840 (`/uncertainty`, `/plan`), P5-R1 c2a04b2 and P5-R2..R5 (review fixes, `cumulative_removed`, rate limit, Why chain, D-615), P5-6 819f4aa (dashboard edits), P5-1/P5-2 d09a4ae (replay sources, LR timeline), P5-5 ecbb339 (`/timeline`, `/replay/*`, live level, review fixes), P5-7 b7f1be1 (fixtures re-recorded), P5-8 65dcce6 (empty-timeline panel); merges of `main` (P6, P3 cleaned). Every engine step test-first; two read-only gate reviews; every surviving mutation now fails a test.
+- Acceptance, on the integrated code with the real ML drop: ruff and `mypy --strict engine api` clean; `make test` 650 passed (19 skipped: laptop timings, data-dependent); web lint, build and 51 tests; the dashboard driven on the real API (Overview, plan chart, Why chain, model card with the three real models, a real HAI replay streaming). Startup 8.1 s on an Apple M3 (budget 40 s; 25-28 s on a loaded Windows laptop, D-304). Planner 5.6 s (target 20 s). `/whatif` p95 0.012 s idle, 0.035 s with 4 replays running.
 - Produced:
-  - `engine/uncertainty.py`: 40 outer draws (p_local, f ~ Beta(mean, 20) by inverse CDF from fixed uniforms; tolerance x U(0.7, 1.3)) x 1,000 inner trials, giving P10/P50/P90 for P, Impact({a}) and city risk. Demo: 9.8M / 16.6M / 29.6M PHE around a 17.9M point estimate; 3.1 s. Cache: `<CITYRISK_CACHE_DIR, default data/city/cache>/<scenario>/uncertainty.json`, keyed by an input hash (`make precompute` in P8 should build it).
-  - `engine/planner.py`: greedy risk removed per hour vs a CVSS-first baseline under `planner.budget_hours` (40 h). The OT rule and no-fix refusals come first, with alternatives tagged `compensating_for`. Exact by construction: each step equals a full what-if. On the synthetic demo city at 40 h, ours removes 99.9 % of modelled risk in 21 steps and CVSS-first 41.4 % (only 8 of 32 CVEs are patchable).
-  - Routes: `GET /api/uncertainty?scenario=` (computed on demand and cached; `cached`, `computed_at`), and `POST /api/plan {budget_hours?, scenario?}` (ours/baseline steps, both curves as `[{hours, city_risk}]`, `ot_refusals`, `candidates_considered`). The budget is rounded down to whole hours, which is exact, and capped at 400. `/city` and `/scenario` fill `band` when an uncertainty run exists. `CITYRISK_CACHE_DIR` env var.
-  - Engine additions: `risk.unique_rows` (exact, about 30x faster than `np.unique(axis=0)`; engine outputs bit-identical to before), a no-fix patch refusal in `whatif`.
-- Threat-level thresholds (for P5-2): `threat_level_ratios` elevated 1.1, high 1.3; `/city` still reports `baseline`.
-- Deviations: D-513 (no-fix refusal), D-514 (only the served scenario's default plan is precomputed).
-- Defects: opened D-501…D-514; D-501 OPEN (blocks P5-1/P5-2); D-509, D-514 carry P8 follow-ups.
-- Open for next: P5-1 replay adapters and P5-2 LR timeline on `engine.lr` and the stub drop, then `/timeline`, `/replay/*`, live `threat_level` in `/city`, `test_hai_attack_raises_p`, `test_lr_update_monotone`, `test_sse_stream`.
+  - Uncertainty (P5-3): `GET /api/uncertainty`, P10/P50/P90 for city risk and every asset; 40 draws x 1,000 trials in 3.1 s; cached per input hash in `data/city/cache/<scenario>/uncertainty.json`; `/city` `band` once computed.
+  - Planner (P5-4): `POST /api/plan {budget_hours, scenario?}`; greedy by risk removed per hour vs CVSS-first, OT and no-fix refusals with compensating alternatives; exact (each step equals a full what-if). Synthetic demo city at 40 h: ours 99.9 % of modelled risk, CVSS-first 41.4 %.
+  - Replay and timeline (P5-1, P5-2): real HAI test4/test5 and MSU data4/5/10 (local files, `make replay-data DROP_ZIP=<archive>`), synthetic fallback otherwise; `GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (SSE, `event: end`), `POST /api/replay/stop`, `GET /api/replay/sources`; live `threat_level` in `/city`. Replay targets: HAI -> WTR-009, MSU -> PWR-015 (`narrative.json`).
+  - Asset detail Why chain (D-517): `reach`, `entry_weight`, `impact_by_sector`.
+  - Threat-level thresholds in effect: `threat_level_ratios` elevated 1.1, high 1.3 (session-overridable).
+  - Env vars added: `CITYRISK_CACHE_DIR`, `CITYRISK_REPLAY_DIR`, `CITYRISK_TIMELINE_CAPACITY` (2000), `CITYRISK_MAX_REPLAYS` (4); `CITYRISK_RATE_LIMIT` default 300/minute.
+- Measured with real data (D-518, D-519): HAI attack ticks lift the pump's P about 4x, normal ticks about 1.5x; MSU attack vs normal 1.2-1.5 SE; city risk flat (17.8742M-17.8745M), so the level stays `baseline` until D-519 is decided.
+- Deviations: D-513 (no-fix refusal), D-514 (precompute scope), D-516 (rate limit), D-518 (test wording).
+- Defects: opened D-501..D-527; all verified except D-519 (decision). Dependencies: none added (pandas already a dependency; mypy override for its missing stubs, D-520).
+- For P6: the routes, shapes and fallback behaviour above; `web/src/api/openapi.json` is current. For P8: `make precompute` should build uncertainty (and plans, D-514); run uvicorn with `--timeout-graceful-shutdown`.
