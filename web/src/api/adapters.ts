@@ -332,4 +332,7 @@ export const adaptUncertainty = (u: W['UncertaintyOut']): Uncertainty => ({
 export const adaptTimeline = (t: Timeline): Timeline => ({
   points: t.points ?? [],
   kev_markers: t.kev_markers ?? [],
+  city_risk: t.city_risk,
+  baseline: t.baseline,
+  threat_level: t.threat_level,
 })

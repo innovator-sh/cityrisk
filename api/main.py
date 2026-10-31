@@ -194,7 +194,7 @@ def create_app(
                 " ".join(f"{k}={v:.0f}" for k, v in stages.items()),
             )
         log.info(
-            "startup profile=%s scenario=%s scenarios=%d startup_ms=%.0f (target < 20000)",
+            "startup profile=%s scenario=%s scenarios=%d startup_ms=%.0f (budget < 40000, D-304)",
             settings.profile,
             settings.scenario,
             len(stage_ms),

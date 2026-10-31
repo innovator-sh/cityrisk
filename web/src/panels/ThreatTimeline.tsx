@@ -14,7 +14,7 @@ import {
 import { api } from '../api/client'
 import { useTimeline } from '../api/hooks'
 import { useReplayStream } from '../api/sse'
-import type { ReplaySource } from '../api/types'
+import type { ReplaySource, ThreatLevel } from '../api/types'
 import { threatRows, type ThreatRow } from '../chartData'
 import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
@@ -98,17 +98,23 @@ export function ThreatTimeline() {
   if (!timeline.data) return <p className="text-ink3">The timeline is not available yet.</p>
 
   const rows = threatRows(timeline.data, stream.points)
-  const first = rows[0]
-  const last = rows[rows.length - 1]
+  const first = rows[0] as ThreatRow | undefined
+  const last = rows[rows.length - 1] as ThreatRow | undefined
   const levelChanges = rows.filter((r) => r.changed)
+  // Before any replay the timeline is empty: show the live state the API reports (D-527).
+  const latestRisk = last?.riskNum ?? timeline.data.city_risk
+  const latestLevel: ThreatLevel = last?.level ?? timeline.data.threat_level ?? 'baseline'
+  const baselineRisk = timeline.data.baseline?.value ?? first?.risk
+  // Keep at least a +/-2 % band around baseline so a one-trial flicker is not drawn as a drop.
+  const pad = (baselineRisk ?? 0) * 0.02
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-[64ch] text-[15px] text-ink2">
           A replay of recorded attack data against the city. Latest city risk{' '}
-          <Num n={last.riskNum} format={fmtPhe} unit="PHE" />, threat level{' '}
-          <strong className="font-medium text-ink">{LEVEL_LABEL[last.level]}</strong>
+          {latestRisk ? <Num n={latestRisk} format={fmtPhe} unit="PHE" /> : '—'}, threat level{' '}
+          <strong className="font-medium text-ink">{LEVEL_LABEL[latestLevel]}</strong>
           <ProvenanceMark
             badge={{ kind: 'ASSUMPTION', detail: 'threat_level_ratios: elevated 1.1, high 1.3' }}
           />
@@ -174,11 +180,18 @@ export function ThreatTimeline() {
               tickLine={false}
               axisLine={false}
               width={56}
-              domain={['auto', 'auto']}
+              domain={
+                baselineRisk === undefined
+                  ? ['auto', 'auto']
+                  : [
+                      (min: number) => Math.min(min, baselineRisk - pad),
+                      (max: number) => Math.max(max, baselineRisk + pad),
+                    ]
+              }
             />
             <Tooltip content={<Tip />} cursor={{ stroke: tokens.line2 }} />
             <ReferenceLine
-              y={first.risk}
+              y={baselineRisk}
               stroke={tokens.ink3}
               strokeDasharray="4 4"
               label={{

@@ -376,6 +376,10 @@ export interface KevMarker {
 export interface Timeline {
   points: TimelinePoint[]
   kev_markers: KevMarker[]
+  /** Live city risk, its no-evidence baseline and level (P5-2); absent in older mocks. */
+  city_risk?: Num
+  baseline?: Num
+  threat_level?: ThreatLevel
 }
 
 export interface ReplayStartRequest {
