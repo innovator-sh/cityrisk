@@ -1,43 +1,76 @@
-"""P2: engine/ is pure: it imports nothing from api/, web/, llm/, ml/ (research.md §4.2), nor from
-the dev-time feeds/ and generator/ packages."""
+"""P2: engine/ is pure (research.md §4.2). Neither engine/ nor anything it imports transitively
+from the repo's own packages may import api/, web/, llm/, ml/, or the dev-time feeds/ and
+generator/ packages. Relative imports are resolved; modules are located with importlib."""
 
 from __future__ import annotations
 
 import ast
+import importlib.util
+import sys
 from pathlib import Path
 
-ENGINE = Path(__file__).resolve().parents[1] / "engine"
-FORBIDDEN = ("api", "web", "llm", "ml", "feeds", "generator")
-ALLOWED_THIRD_PARTY = {"numpy", "scipy", "networkx", "pydantic"}
+ROOT = Path(__file__).resolve().parents[1]
+FORBIDDEN = {"api", "web", "llm", "ml", "feeds", "generator"}
+FIRST_PARTY = {"engine", "cityrisk"}
+ALLOWED_THIRD_PARTY = {"numpy", "scipy", "networkx", "pydantic", "yaml"}
 
 
-def _imports(path: Path) -> set[str]:
-    names: set[str] = set()
+def _module_file(name: str) -> Path | None:
+    spec = importlib.util.find_spec(name)
+    return Path(spec.origin) if spec and spec.origin and spec.origin.endswith(".py") else None
+
+
+def _imports(name: str, path: Path) -> set[str]:
+    package = name if path.name == "__init__.py" else name.rpartition(".")[0]
+    found: set[str] = set()
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
-            names |= {a.name for a in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            names.add(node.module)
-    return names
+            found |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = package.rsplit(".", node.level - 1)[0] if node.level > 1 else package
+                found.add(f"{base}.{node.module}" if node.module else base)
+            elif node.module:
+                found.add(node.module)
+    return found
 
 
-def test_engine_imports_nothing_forbidden() -> None:
+def _closure() -> dict[str, set[str]]:
+    """First-party module -> its imports, for engine/ and everything it reaches in the repo."""
+    todo = [f"engine.{p.stem}" for p in (ROOT / "engine").glob("*.py") if p.stem != "__init__"]
+    seen: dict[str, set[str]] = {}
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        path = _module_file(name)
+        if path is None:
+            continue
+        seen[name] = _imports(name, path)
+        todo += [m for m in seen[name] if m.split(".")[0] in FIRST_PARTY]
+    return seen
+
+
+def test_engine_imports_nothing_forbidden_transitively() -> None:
     bad = {
-        f"{p.name}: {m}"
-        for p in ENGINE.glob("*.py")
-        for m in _imports(p)
-        if m.split(".")[0] in FORBIDDEN
+        f"{mod}: {imp}"
+        for mod, imps in _closure().items()
+        for imp in imps
+        if imp.split(".")[0] in FORBIDDEN
     }
     assert not bad
 
 
 def test_engine_third_party_imports_are_allowed() -> None:
-    import sys
+    allowed = set(sys.stdlib_module_names) | ALLOWED_THIRD_PARTY | FIRST_PARTY | {"__future__"}
+    bad = {
+        f"{mod}: {imp}"
+        for mod, imps in _closure().items()
+        for imp in imps
+        if imp.split(".")[0] not in allowed
+    }
+    assert not bad
 
-    stdlib = set(sys.stdlib_module_names)
-    for p in ENGINE.glob("*.py"):
-        for m in _imports(p):
-            root = m.split(".")[0]
-            assert root in stdlib | ALLOWED_THIRD_PARTY | {"engine", "cityrisk", "__future__"}, (
-                f"{p.name} imports {m}"
-            )
+
+def test_closure_reaches_cityrisk() -> None:
+    assert any(m.startswith("cityrisk.") for m in _closure())

@@ -12,8 +12,9 @@ Hand-checkable fixture for the engine (phase 2, test-first). **Do not edit the e
 | M | `MAIL-001` | mail server, `internet`, CVSS 10, no OT path | 1.0 | 0.3 | 10 PHE |
 
 - **Entry weights:** `assumptions.yaml` here equals `config/assumptions.yaml` except
-  `entry_weight: {internet: 1.0, vendor: 1.0, corp_it: 0.0, ot: 0.0}` (D-015). With the default `ot`
-  weight 0.15, B would also be an entry point and P(B) would be 0.457, not 0.432.
+  `entry_weight: {internet: 1.0, vendor: 1.0, corp_it: 0.0, ot: 0.0}` (D-015). With research.md's `ot`
+  weight 0.15, B would also be an entry point and P(B) would be 0.457, not 0.432. (Since D-101 the
+  repo default for `ot` is also 0.0.)
 - **p_local:** set through one CVE each, with EPSS overridden to 0.9 / 0.6 / 0.3; no KEV, no weaknesses,
   `edr=false`. The CVE IDs are real, non-KEV IDs from the feed cache (CVE-2020-28221, CVE-2020-7540,
   CVE-2015-9280). Only the EPSS values are fixture overrides.

@@ -77,10 +77,26 @@ def test_weakness_floor_and_edr_and_cap() -> None:
     assert capped.p_local <= 1.0
 
 
-def test_model_branch_uses_predictions_when_epss_missing() -> None:
+def test_model_branch_needs_a_passed_gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-021/D-206: a CVE-model prediction is used (and MODEL-badged) only with a passed gate."""
+    import engine.provenance as prov
+
     preds = load_model_predictions(SAMPLE)
-    t = local_probability(_asset(), [_vuln("CVE-2024-27768", None)], A, preds)
-    assert t.p_local == pytest.approx(0.12) and t.p_source == "MODEL"
+    vuln = [_vuln("CVE-2024-27768", None)]
+    monkeypatch.setattr(prov, "METRICS", tmp_path / "absent.json")
+    no_gate = local_probability(_asset(), vuln, A, preds)
+    assert no_gate.p_local == 0.0 and no_gate.contributions[0].source == "NONE"
+    assert no_gate.warnings and no_gate.contributions[0].badges["p_v"].kind != "MODEL"
+    metrics = tmp_path / "metrics.json"
+    metrics.write_text(
+        json.dumps(
+            {"cve_xgb": {"metric": "PR-AUC", "value": 0.31, "split": "2024", "gate_passed": True}}
+        )
+    )
+    monkeypatch.setattr(prov, "METRICS", metrics)
+    gated = local_probability(_asset(), vuln, A, preds)
+    assert gated.p_local == pytest.approx(0.12) and gated.p_source == "MODEL"
+    assert gated.contributions[0].badges["p_v"].detail == "cve_xgb: PR-AUC 0.31 on 2024"
     assert load_model_predictions(ROOT / "models" / "no_such_file.json") == {}
 
 

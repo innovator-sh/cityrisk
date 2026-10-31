@@ -11,7 +11,7 @@ import pytest
 from cityrisk.config import load_actions, load_assumptions
 from engine.attack_mc import _attack_catalogue, run, top_paths
 from engine.cascade import cascade
-from engine.risk import gateway_values, set_impacts, urgency_bands
+from engine.risk import gateway_values, urgency_bands
 from engine.state import CityState
 from engine.whatif import ActionInstance, apply, run_whatif
 
@@ -49,21 +49,36 @@ def test_mfa_beats_unreachable_patch(demo: CityState) -> None:
     assert mfa.delta < patch.delta <= 0
 
 
+def _ot_zone_loss(st: CityState, ot: np.ndarray) -> float:
+    """Expected loss at OT-zone nodes (hours_lost x loss_rate over full compromised sets)."""
+    comp = run(st).compromised
+    unique, inverse = np.unique(comp, axis=0, return_inverse=True)
+    hours = cascade(st, unique)
+    per_set = (hours[:, ot] * st.loss_rate[ot]).sum(axis=1)
+    return float(per_set[inverse.ravel()].mean())
+
+
 def test_remove_it_ot_edges(demo: CityState) -> None:
-    """research.md §16.2 as resolved in D-101: with every IT->OT edge at f = 0, no OT asset is
-    compromised in any trial, so loss caused by OT compromise is <= 1 % of baseline (it is 0)."""
+    """research.md §16.2 as resolved in D-101 (entry_weight.ot = 0.0):
+    - cutting every IT->OT network edge (f = 0) leaves no OT asset compromised in any trial;
+    - separating IT and OT completely (network edges and IT->OT service dependencies) drops
+      OT-sector loss to <= 1 % of baseline (it is 0);
+    - the network cut alone leaves only dependency-driven OT loss (about 2.9 %; see D-101)."""
     ot = np.array([a.zone.startswith("ot_") for a in demo.assets])
     cut = demo.copy()
     for e in range(demo.E):
         if ot[demo.edge_dst[e]] and not ot[demo.edge_src[e]]:
-            cut.f[e] = 0.0  # set f = 0, never delete the edge (D-019)
-    base = run(demo).compromised & ot
-    after = run(cut).compromised & ot
-    assert base.any(), "baseline must have OT compromise for this test to mean anything"
-    assert not after.any()
-    base_loss = set_impacts(demo, base).mean()
-    after_loss = set_impacts(demo, after).mean()
-    assert after_loss <= 0.01 * base_loss
+            cut.override_edge_factor(e, 0.0)  # never delete the edge (D-019)
+    assert run(demo).compromised[:, ot].any(), "baseline needs OT compromise to mean anything"
+    assert not run(cut).compromised[:, ot].any()
+    base_loss = _ot_zone_loss(demo, ot)
+    network_cut_loss = _ot_zone_loss(cut, ot)
+    separated = cut.copy()
+    ot_ids = {a.asset_id for a, is_ot in zip(demo.assets, ot, strict=True) if is_ot}
+    separated.deps = [d for d in demo.deps if not (d.dst in ot_ids and d.src not in ot_ids)]
+    separated.refresh()
+    assert _ot_zone_loss(separated, ot) <= 0.01 * base_loss
+    assert 0 < network_cut_loss < 0.05 * base_loss  # residual = IT->OT service dependencies
 
 
 def test_backup_tolerance(demo: CityState) -> None:
@@ -87,8 +102,12 @@ def test_backup_tolerance(demo: CityState) -> None:
     assert cascade(shorter, _down(shorter, prov))[0, shorter.index[d_h]] == 2.0
 
 
+SCADA = ROLES["power_scada"]
+# One target per action with a real effect on the demo city (review finding: no no-ops), except
+# remove_default_creds, which is checked on a variant below (the only default-creds asset, the
+# PLC, is dominated by its KEV floor).
 ACTION_TARGETS = {
-    "patch_cve": f"{VPN}:CVE-2023-27997",
+    "patch_cve": "SCADA_FIRST_CVE",
     "enable_mfa": f"{VPN}->{JUMP}",
     "remove_default_creds": PLC,
     "remove_exposure": VPN,
@@ -96,8 +115,15 @@ ACTION_TARGETS = {
     "unidirectional_gateway": f"{VPN}->{JUMP}",
     "disable_service": HMI,
     "monitor": f"{VPN}->{JUMP}",
-    "backup_upgrade": f"{NARRATIVE['path1']['dependency']['hospitals'][0]}:power",
+    "backup_upgrade": f"{NARRATIVE['path1']['dependency']['hospitals'][0]}:water",
 }
+
+
+def _target(st: CityState, action_id: str) -> str:
+    target = ACTION_TARGETS[action_id]
+    if target == "SCADA_FIRST_CVE":
+        return f"{SCADA}:{st.vulns[SCADA][0].cve_id}"
+    return target
 
 
 def test_every_action_has_a_demo_target() -> None:
@@ -105,16 +131,52 @@ def test_every_action_has_a_demo_target() -> None:
 
 
 @pytest.mark.parametrize("action_id", sorted(ACTION_TARGETS))
-def test_control_never_raises_risk(demo: CityState, action_id: str) -> None:
-    result = run_whatif(demo, [ActionInstance(action_id, ACTION_TARGETS[action_id])])
-    assert result.delta <= 1e-9, f"{action_id} raised city risk by {result.delta}"
+def test_control_lowers_risk(demo: CityState, action_id: str) -> None:
+    st = demo
+    if action_id == "remove_default_creds":
+        st = demo.copy()  # variant: without its KEV CVE the PLC's default-creds floor decides
+        st.vulns[PLC] = []
+        st.refresh()
+    result = run_whatif(st, [ActionInstance(action_id, _target(st, action_id))])
+    assert result.delta < 0, f"{action_id} had no effect ({result.delta})"
+
+
+def _sweep(st: CityState) -> list[ActionInstance]:
+    """A deterministic spread of action x target combinations across the demo city."""
+    acts = [
+        ActionInstance("patch_cve", f"{a}:{v.cve_id}") for a, vs in st.vulns.items() for v in vs
+    ]
+    for e in st.edges[::12]:
+        for aid in ("enable_mfa", "segment", "unidirectional_gateway", "monitor"):
+            acts.append(ActionInstance(aid, f"{e.src}->{e.dst}"))
+    for x in st.assets[::4]:
+        for aid in ("remove_default_creds", "remove_exposure", "disable_service"):
+            acts.append(ActionInstance(aid, x.asset_id))
+    groups = sorted({d.redundancy_group for d in st.deps})
+    acts += [ActionInstance("backup_upgrade", g) for g in groups[::40]]
+    return acts
+
+
+def test_no_control_ever_raises_risk(demo: CityState) -> None:
+    """Under common random numbers every control lowers or keeps city risk, trial by trial."""
+    raised = []
+    for act in _sweep(demo):
+        delta = run_whatif(demo, [act]).delta
+        if delta > 1e-9:
+            raised.append((act, delta))
+    assert not raised
 
 
 def test_ot_rule_refuses_patch_with_alternatives(demo: CityState) -> None:
     _, refusals = apply(demo, [ActionInstance("patch_cve", f"{PLC}:CVE-2023-6448")])
-    assert len(refusals) == 1
-    alts = {(a.id, a.target) for a in refusals[0].alternatives}
-    assert ("segment", f"{HMI}->{PLC}") in alts and ("disable_service", PLC) in alts
+    assert len(refusals) == 1 and "not patchable" in refusals[0].reason
+    alts = refusals[0].alternatives
+    assert ActionInstance("segment", f"{HMI}->{PLC}") in alts  # the flat narrative edge
+    # Only alternatives that change something are offered (no disable_service: the PLC has no
+    # SNMP/remote-access weakness; the firewalled + MFA + monitored edges offer nothing).
+    assert ActionInstance("disable_service", PLC) not in alts
+    for alt in alts:
+        assert run_whatif(demo, [alt]).delta < 0, alt
     assert run_whatif(demo, [ActionInstance("patch_cve", f"{PLC}:CVE-2023-6448")]).delta == 0.0
 
 

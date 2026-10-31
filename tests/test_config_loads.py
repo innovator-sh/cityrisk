@@ -183,8 +183,13 @@ def test_incident_draft_entry() -> None:
 def test_unwhitelisted_ref_rejected() -> None:
     with pytest.raises(ValueError):
         config.Ref.model_validate(
-            {"ref": "NIST CSF 2.0 PR.AA", "title": None, "note": None, "url": None,
-             "verified": False}
+            {
+                "ref": "NIST CSF 2.0 PR.AA",
+                "title": None,
+                "note": None,
+                "url": None,
+                "verified": False,
+            }
         )
 
 
@@ -192,3 +197,29 @@ def test_scenarios_declared() -> None:
     scenarios = config.load_scenarios()
     assert set(scenarios) == {"vendor_compromise", "iot_botnet", "insider_sldc"}
     assert not config.RESERVED_SCENARIOS & set(scenarios)
+
+
+@pytest.mark.parametrize(
+    ("target", "effect"),
+    [
+        ("edge", {"set_segmentation": "airgap"}),
+        ("edge", {"set_mfa": False}),  # controls may only switch protections on
+        ("edge", {"remove_vuln": True}),  # key not valid for the target
+        ("dependency", {"tolerance_hours_delta": -4}),
+        ("asset", {"remove_weakness": ["weak_password"]}),
+        ("asset", {"set_exposure_class": "internet"}),
+        ("vuln", {}),
+    ],
+)
+def test_invalid_action_effects_rejected(target: str, effect: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        config.Action.model_validate(
+            {
+                "id": "x",
+                "target": target,
+                "effort_hours": 1,
+                "effect": effect,
+                "ot_rule_applies": False,
+                "description": "d",
+            }
+        )
