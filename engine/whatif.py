@@ -24,7 +24,7 @@ from cityrisk.config import Action, load_actions
 from cityrisk.models import Asset, Dependency, ExposureClass, NetworkEdge
 from engine.attack_mc import MC_KEYS, run
 from engine.provenance import Badge, graph_badge
-from engine.risk import RISK_KEYS, set_down_ever, set_impacts, trial_impacts
+from engine.risk import RISK_KEYS, set_down_ever, set_impacts, trial_impacts, unique_rows
 from engine.state import CityState
 
 
@@ -234,7 +234,7 @@ def _tolerance_only_impacts(
     was down at some time; all other sets keep their impact, so only those sets are re-cascaded.
     """
     assert before.groups is not None
-    unique, inverse = np.unique(compromised, axis=0, return_inverse=True)
+    unique, inverse = unique_rows(compromised)
     imp_b = set_impacts(before, unique)
     down = set_down_ever(before, unique)
     affected = np.zeros(len(unique), dtype=bool)
@@ -245,7 +245,7 @@ def _tolerance_only_impacts(
     imp_a = imp_b.copy()
     if affected.any():
         imp_a[affected] = set_impacts(after, unique[affected])
-    return imp_b[inverse.ravel()], imp_a[inverse.ravel()]
+    return imp_b[inverse], imp_a[inverse]
 
 
 def run_whatif(
