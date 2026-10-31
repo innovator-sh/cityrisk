@@ -11,9 +11,12 @@ file read: no model inference and no scikit-learn at runtime (D-025). Each sourc
 
 Badges: a source carries the model's MODEL badge only when ``metrics.json`` says its gate passed
 (``engine.provenance.model_badge``). Rows marked ``provenance == "SYNTHETIC"`` (the contract
-stub) and the synthetic source are badged SYNTHETIC. Replay files are git-ignored (D-033):
-``make replay-data`` unpacks them from the drop archive (kept outside git). With no file for a
-source, or no drop, the API plays ``SyntheticReplay`` instead (P5-1; D-524).
+stub) and the synthetic source are badged SYNTHETIC.
+
+Files: the scored HAI series are committed (CC BY-SA 4.0, ``data/city/replay/README.md``, D-528);
+the MSU series stay local (licence unknown, D-033) and ``make replay-data`` unpacks them from the
+drop archive. With no file for a source, or no drop, the API plays ``SyntheticReplay`` instead
+(P5-1; D-524).
 """
 
 from __future__ import annotations

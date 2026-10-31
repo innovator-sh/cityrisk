@@ -3,9 +3,18 @@ Copyright 2026 CityRisk contributors
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Third-party data is not redistributed in this repository:
-- HAI Security Dataset (CC BY-SA 4.0), DOI 10.1145/3474718.3474719
-- MSU/ORNL Power System Attack Datasets (licence unverified)
+Data derived from the HAI Security Dataset is redistributed in this repository:
+- data/city/replay/hai_test4.parquet, hai_test5.parquet: per-window anomaly scores computed from
+  HAI 21.03 (test4, test5) by this project's hai_if model, with the dataset's attack labels.
+  Source: HAI Security Dataset, Shin, Lee, Yun, Min, "Two ICS Security Datasets and Anomaly
+  Detection Contest on the HIL-Based Augmented ICS Testbed", 2021, DOI 10.1145/3474718.3474719,
+  https://github.com/icsdataset/hai. Licensed CC BY-SA 4.0; these derived files are offered under
+  CC BY-SA 4.0 as well (https://creativecommons.org/licenses/by-sa/4.0/). See
+  data/city/replay/README.md.
+
+Third-party data not redistributed in this repository:
+- MSU/ORNL Power System Attack Datasets (Adhikari, Pan, Morris; licence unverified): the scored
+  replay series stay local until the authors confirm redistribution (defects.md D-033).
 
 Threat-intelligence feeds cached under data/feeds/ (fetched once at development time):
 - CISA Known Exploited Vulnerabilities Catalog, https://www.cisa.gov/known-exploited-vulnerabilities-catalog

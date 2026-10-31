@@ -21,8 +21,10 @@ htmlcov/
 data/external/*
 !data/external/.gitkeep
 
-# Dataset-derived replay series and ML scratch output stay local (defects.md D-033)
+# Dataset-derived replay series and ML scratch output stay local (defects.md D-033), except the
+# scored HAI 21.03 series: CC BY-SA 4.0, committed with attribution (data/city/replay/README.md, D-528).
 data/city/replay/*.parquet
+!data/city/replay/hai_*.parquet
 ml/out/
 
 # Model binaries are git-ignored; the small runtime/contract files are tracked (D-007)

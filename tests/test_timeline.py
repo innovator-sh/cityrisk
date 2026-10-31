@@ -274,3 +274,27 @@ def test_msu_attack_above_normal_on_the_real_drop(demo: CityState) -> None:
         labels = np.array([r.label for r in recs])
         p_after = np.array([p.p_after for p in pts])
         assert p_after[labels == 1].mean() > p_after[labels == 0].mean(), file
+
+
+def test_committed_hai_replay_matches_the_drop_and_carries_its_licence() -> None:
+    """D-528: the committed HAI series are byte-identical to the verified drop (sha256 in
+    models/README.md), carry their CC BY-SA 4.0 attribution, and no MSU series is in git."""
+    import hashlib
+    import subprocess
+
+    readme = (ROOT / "models" / "README.md").read_text()
+    files = sorted(REAL_REPLAY.glob("hai_*.parquet"))
+    assert [f.name for f in files] == ["hai_test4.parquet", "hai_test5.parquet"]
+    for f in files:
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        assert digest in readme, f"{f.name} differs from the verified drop"
+    licence = (REAL_REPLAY / "README.md").read_text()
+    assert "CC BY-SA 4.0" in licence and "10.1145/3474718.3474719" in licence
+    tracked = subprocess.run(
+        ["git", "ls-files", "data/city/replay"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert not [t for t in tracked if "msu_" in t]  # licence unconfirmed: never committed
