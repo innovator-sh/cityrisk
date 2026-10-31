@@ -258,3 +258,23 @@ def gateway_deciles(g: FloatArray) -> FloatArray:
         ranks = np.searchsorted(np.sort(g[pos]), g[pos], side="right")
         out[pos] = np.ceil(10.0 * ranks / n)
     return out
+
+
+def reach(p: FloatArray, p_local: FloatArray) -> FloatArray:
+    """Reach(v) = P(v) / p_local(v): the chance an attacker gets to try v at all (errata E1:
+    P = p_local x Reach, the exploit drawn once per node). 0 where p_local is 0 (D-517)."""
+    out: FloatArray = np.divide(p, p_local, out=np.zeros_like(p), where=p_local > 0)
+    return np.clip(out, 0.0, 1.0)
+
+
+def impact_by_sector(state: CityState, i: int) -> dict[str, float]:
+    """Impact({asset i}) split by the sector of each asset that loses service in the 24 h
+    cascade: sum over assets j of hours_lost[j] x loss_rate[j], grouped by sector (D-517)."""
+    down = np.zeros((1, state.V), dtype=bool)
+    down[0, i] = True
+    hours = cascade(state, down)[0]
+    out: dict[str, float] = {}
+    for j in np.flatnonzero(hours * state.loss_rate > 0):  # sectors that actually lose service
+        sector = state.assets[j].sector
+        out[sector] = out.get(sector, 0.0) + float(hours[j] * state.loss_rate[j])
+    return {k: out[k] for k in sorted(out)}

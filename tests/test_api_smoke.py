@@ -1106,3 +1106,15 @@ def test_whatif_refuses_a_patch_without_a_fix(client: TestClient) -> None:
     ctl = {c["action_id"]: c for c in client.get("/api/assets/PWR-005").json()["controls"]}
     refused = [t for t in ctl["patch_cve"]["targets"] if t["target"].endswith("CVE-2025-12768")]
     assert refused and refused[0]["refused"].startswith("No fix available")
+
+
+def test_why_chain_on_asset_detail(client: TestClient) -> None:
+    """D-517 (P6's D-610): P = p_local x reach, and impact by sector sums to the impact."""
+    for aid in ("PWR-003", "PWR-001", "WTR-004"):
+        d = client.get(f"/api/assets/{aid}").json()
+        p, pl, r = d["P"]["value"], d["trace"]["p_local"]["value"], d["reach"]["value"]
+        assert p == pytest.approx(pl * r, rel=1e-9, abs=1e-12)
+        parts = [x["impact"]["value"] for x in d["impact_by_sector"]]
+        assert sum(parts) == pytest.approx(d["impact"]["value"], rel=1e-9, abs=1e-9)
+        assert d["entry_weight"]["badge"]["kind"] == "ASSUMPTION"
+        assert d["entry_weight"]["badge"]["detail"].startswith("entry_weight.")

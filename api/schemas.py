@@ -254,6 +254,11 @@ class ControlOut(_Out):
     refs: list[RefOut]
 
 
+class SectorImpact(_Out):
+    sector: str
+    impact: Number
+
+
 class AssetDetailOut(_Out):
     asset: AssetRecordOut
     vulns: list[VulnOut]
@@ -268,6 +273,11 @@ class AssetDetailOut(_Out):
     confidence: ConfidenceLabel
     top_driver: TopDriver | None
     cvss_max: Number | None = Field(description="highest CVSS base among the asset's CVEs")
+    reach: Number = Field(description="P / p_local: chance an attacker gets to try it (E1)")
+    entry_weight: Number = Field(description="chance of a direct entry attempt (exposure class)")
+    impact_by_sector: list[SectorImpact] = Field(
+        description="Impact({a}) by the sector of each asset that loses service (sums to impact)"
+    )
     trace: TraceOut
     paths: list[PathOut]
     controls: list[ControlOut]

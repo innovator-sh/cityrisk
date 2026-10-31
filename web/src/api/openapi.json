@@ -178,8 +178,20 @@
             ],
             "description": "highest CVSS base among the asset's CVEs"
           },
+          "entry_weight": {
+            "$ref": "#/components/schemas/Number",
+            "description": "chance of a direct entry attempt (exposure class)"
+          },
           "impact": {
             "$ref": "#/components/schemas/Number"
+          },
+          "impact_by_sector": {
+            "description": "Impact({a}) by the sector of each asset that loses service (sums to impact)",
+            "items": {
+              "$ref": "#/components/schemas/SectorImpact"
+            },
+            "title": "Impact By Sector",
+            "type": "array"
           },
           "paths": {
             "items": {
@@ -187,6 +199,10 @@
             },
             "title": "Paths",
             "type": "array"
+          },
+          "reach": {
+            "$ref": "#/components/schemas/Number",
+            "description": "P / p_local: chance an attacker gets to try it (E1)"
           },
           "top_driver": {
             "anyOf": [
@@ -239,6 +255,9 @@
           "confidence",
           "top_driver",
           "cvss_max",
+          "reach",
+          "entry_weight",
+          "impact_by_sector",
           "trace",
           "paths",
           "controls"
@@ -1876,6 +1895,24 @@
           "count"
         ],
         "title": "SectorCount",
+        "type": "object"
+      },
+      "SectorImpact": {
+        "additionalProperties": false,
+        "properties": {
+          "impact": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "impact"
+        ],
+        "title": "SectorImpact",
         "type": "object"
       },
       "TechniqueOut": {
