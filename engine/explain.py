@@ -120,16 +120,16 @@ ZONE_LABEL = {
     "internet": "the internet",
     "dmz": "the perimeter",
     "corp_it": "the IT network",
-    "ot_l3": "the control systems",
-    "ot_l2": "the control systems",
-    "ot_l1": "the field devices",
+    "ot_l3": "the plant operations layer",
+    "ot_l2": "the supervisory control layer",
+    "ot_l1": "the field-device layer",
 }
 OT_ZONES = ("ot_l3", "ot_l2", "ot_l1")
 EXPOSURE_LABEL = {
     "internet": "exposed to the internet",
-    "vendor": "reachable by vendors from outside",
-    "corp_it": "reachable from the IT network",
-    "ot": "inside the control network",
+    "vendor": "open to outside vendor access",
+    "corp_it": "reachable only from inside",
+    "ot": "reachable only from inside the control network",
 }
 WEAKNESS_LABEL = {
     "default_creds": "default admin password",
@@ -391,7 +391,8 @@ def build_facts(
         "cascade": {
             "count": fmt_num(len(victims)),
             "by_sector": ", ".join(
-                f"{by_sector[k]} {SECTOR_LABEL.get(k, k)}" for k in sorted(by_sector)
+                f"{by_sector[k]} {SECTOR_LABEL.get(k, k)}"
+                for k in sorted(by_sector, key=lambda k: (-by_sector[k], k))
             )
             or None,
             "health": fmt_num(len(health_ids)) if health_ids else None,

@@ -1,0 +1,49 @@
+{#- Per-asset brief (P7-2; research.md §15). Prints only display strings from `t` (facts.text);
+    `d` (facts.data) is used for conditions, never printed (D-705). One output line per field:
+    "summary: ...", "why: ..." (3-5 of them), "fix: ...". llm/render.py parses the lines. -#}
+summary: {{ t.asset_id }} ({{ t.name }}) has a {{ t.p }} chance of being compromised
+{%- if t.p_band %} (P10 {{ t.p_band.low }} to P90 {{ t.p_band.high }}){% endif %}
+{%- if d.g.value > 0 %} and ranks {{ t.rank }} of {{ t.count }} by city risk: securing it removes {{ t.g }} PHE, {{ t.g_share }} of the total. Act {{ t.urgency }}.
+{%- else %}; securing it would not lower city risk, so it can wait ({{ t.urgency }}).
+{%- endif %}
+
+why: It sits in {{ t.zone }}, {{ t.exposure }}
+{%- if t.services %} ({{ t.services }}){% endif %}
+{%- if t.weaknesses %}, with a {{ t.weaknesses | join(" and a ") }}{% endif %}.
+{% if t.kev %}
+why: On the CISA list of exploited flaws: {% for k in t.kev %}{{ k.cve_id }} (since {{ k.date_added }}{% if k.ransomware %}, {{ k.ransomware }}{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}.
+{% elif t.cvss_max %}
+why: Its worst flaw scores CVSS {{ t.cvss_max }}, but none of its flaws is on the CISA list of exploited flaws.
+{% endif %}
+{% if not t.path %}
+why: No attack path reaches it from outside, so an attacker cannot get to it.
+{% elif d.path.hops | length == 1 %}
+why: It is an entry point: an attacker can try it directly from outside{% if t.path.attack_ids %} ({{ t.path.attack_ids }}){% endif %}.
+{% else %}
+why: The most likely way in is {{ t.path.chain }} ({{ t.path.hops }} hops, {{ t.path.prob }} on its own)
+{%- if t.path.ot_hop and t.path.ot_hop != t.asset_id %}, crossing into the control systems at {{ t.path.ot_hop }}{% endif %}
+{%- if t.path.attack_ids %}; techniques {{ t.path.attack_ids }}{% endif %}.
+{% endif %}
+{% if d.cascade.count > 0 %}
+why: If it fails, {{ t.cascade.count }} other assets lose service within {{ t.cascade.horizon }} hours ({{ t.cascade.by_sector }})
+{%- if t.cascade.health %}; the hospitals go down once their backup runs out{% endif %}.
+{% elif d.impact > 0 %}
+why: Losing it alone costs {{ t.impact }} PHE within {{ t.cascade.horizon }} hours, with no knock-on outages.
+{% else %}
+why: Its own outage costs nothing; its weight is the access it gives to the rest of the city.
+{% endif %}
+why: Confidence {{ t.confidence }}:
+{%- if t.confidence == "High" %} a flaw on the CISA exploited list on an asset reachable from outside.
+{%- elif t.confidence == "Medium" %} the chance comes from a public exploit feed.
+{%- elif t.path %} the chance rests on a configured floor or a model, not a public feed.
+{%- else %} there is no way in to estimate.
+{%- endif %}
+
+{% set r = t.refused[0] if t.refused else none %}
+fix:
+{%- if r %} Cannot {{ r.action }} ({{ r.reason }}).
+{%- if r.alternative %} Compensate instead: {{ r.alternative.action }} ({{ r.alternative.hours }} h of work), which removes {{ r.alternative.removes }} PHE, {{ r.alternative.pct }} of city risk.{% endif %}
+{%- endif %}
+{%- if t.fix and not (r and r.alternative == t.fix) %} {{ "Best next step" if not r else "The best step overall" }}: {{ t.fix.action }} ({{ t.fix.hours }} h of work), which removes {{ t.fix.removes }} PHE, {{ t.fix.pct }} of city risk.
+{%- elif not t.fix and not (r and r.alternative) %} No single action on this asset lowers city risk; look at the assets on its way in.
+{%- endif %}
