@@ -86,9 +86,9 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
     guide names, `test_msu_group_split` and `test_time_split_no_leak`.
   - `models/MODEL_CARD.md` (§9.5 structure, all three models); CI step verifying the stub.
 - Deviations from research.md: §9.4's "10 quantile bin edges" is implemented as **9 interior
-  edges / 10 bins** per the contract and D-022 — logged as D-043, research.md left unedited.
+  edges / 10 bins** per the contract and D-022 — logged as D-302, research.md left unedited.
   The MSU gate (D-023) is an addition §9 lacks.
-- Defects: opened D-042, D-043; verified D-022, D-023, D-024, D-042, D-043.
+- Defects: opened D-301, D-302; verified D-022, D-023, D-024, D-301, D-302.
   D-001, D-014, D-025 stay RESOLVED until the real drop passes `make ml-verify`.
   D-033 unchanged — replay parquet is still git-ignored; the committed stub is generated, not
   dataset-derived, so the licence question does not touch it.
