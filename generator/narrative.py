@@ -106,12 +106,16 @@ def apply_narrative(
         deps, pump["asset_id"], f"{pump['asset_id']}:control-plc", [plc["asset_id"]], "control", 0
     )
     hospitals = _of(assets, "health", "hospital")
-    water = groups_of(deps)
-    singles = [
-        h for h in hospitals if len(water[h["asset_id"]].get(f"{h['asset_id']}:water", [])) == 1
-    ]
-    others = [h for h in hospitals if h not in singles]
-    path1_h = (singles + others)[: cfg["path1_hospitals"]]
+    current = groups_of(deps)
+    # "Single-fed" hospitals (research.md §6.6): prefer single power feeds; their water is then
+    # rewired to come from the narrative pump alone (D-113).
+    path1_h = sorted(
+        hospitals,
+        key=lambda h: (
+            len(current[h["asset_id"]].get(f"{h['asset_id']}:power", [])) != 1,
+            h["asset_id"],
+        ),
+    )[: cfg["path1_hospitals"]]
     if len(path1_h) < cfg["path1_hospitals"]:
         raise NarrativeError("not enough hospitals for path 1")
     for h in path1_h:
@@ -150,31 +154,34 @@ def apply_narrative(
     controlled.sort()
     for sid in controlled:
         flat(scada_p, by_id[sid])
-    # Those substations must feed telecom exchanges and traffic signals.
-    for atype, need in (("core_exchange", 1), ("traffic_controller", 2)):
+    # Compromising the SCADA must cascade to telecom exchanges and traffic signals. "Fed by a
+    # controlled substation" is not enough for a dual-fed group, so the cascade itself is checked
+    # with boolean_closure; a consumer that escapes it gets an all-controlled power group (D-115).
+    scada_id = scada_p["asset_id"]
+    path2_consumers: dict[str, list[str]] = {}
+    for atype, need in cfg["path2_consumers"].items():
         consumers = sorted(
             (a for a in assets if a["asset_type"] == atype), key=lambda a: a["asset_id"]
         )
-        fed = [
-            c
-            for c in consumers
-            if any(
-                p in controlled
-                for p in groups_of(deps)[c["asset_id"]].get(f"{c['asset_id']}:power", [])
-            )
-        ]
+        down = boolean_closure(deps, {scada_id})
         for c in consumers:
-            if len(fed) >= need:
+            if sum(x["asset_id"] in down for x in consumers) >= need:
                 break
-            if c in fed:
+            if c["asset_id"] in down:
                 continue
             group = f"{c['asset_id']}:power"
-            current = groups_of(deps)[c["asset_id"]].get(group, [])
+            feeders = groups_of(deps)[c["asset_id"]].get(group, [])
+            if not feeders or len(controlled) < len(feeders):
+                continue
             tol = next(d["tolerance_hours"] for d in deps if d["redundancy_group"] == group)
             deps = _replace_group(
-                deps, c["asset_id"], group, [controlled[0], *current[1:]], "power", tol
+                deps, c["asset_id"], group, controlled[: len(feeders)], "power", tol
             )
-            fed.append(c)
+            down = boolean_closure(deps, {scada_id})
+        hit_ids = sorted(x["asset_id"] for x in consumers if x["asset_id"] in down)
+        if len(hit_ids) < need:
+            raise NarrativeError(f"path 2: SCADA compromise reaches only {len(hit_ids)} {atype}")
+        path2_consumers[atype] = hit_ids
 
     # Anchor: dual-fed hospital that survives either feeder being compromised.
     anchors = cfg["anchors"]
@@ -267,6 +274,7 @@ def apply_narrative(
         "path2": {
             "network": [vpn["asset_id"], scada_p["asset_id"]],
             "substations": controlled,
+            "consumers": path2_consumers,
         },
         "roles": {
             "vpn_gateway": vpn["asset_id"],
@@ -338,6 +346,10 @@ def assert_narrative(
     for s in subs:
         if (scada, s) not in pairs or scada not in g[s].get(f"{s}:control-scada", []):
             raise NarrativeError(f"path 2: substation {s} not reached/controlled by SCADA")
+    down = boolean_closure(deps, {scada})
+    for atype, ids in narrative["path2"]["consumers"].items():
+        if not ids or any(i not in down for i in ids):
+            raise NarrativeError(f"path 2: SCADA compromise does not reach every {atype} listed")
     zones = {a["asset_id"]: a["zone"] for a in assets}
     mail = narrative["roles"]["decoy_mail_server"]
     if any(zones[n].startswith("ot_") for n in reachable(edges, mail)):

@@ -68,12 +68,12 @@ PWR-003,PWR-005,flat,false,false,false,opc_ua
 PWR-003,PWR-006,firewalled,true,false,true,iec104
 PWR-003,PWR-007,firewalled,false,false,true,iec104
 PWR-003,PWR-008,firewalled,false,true,true,iec104
+PWR-003,PWR-009,flat,false,false,true,iec61850
 PWR-003,PWR-010,flat,false,false,true,iec61850
-PWR-003,PWR-012,flat,false,false,true,iec61850
-PWR-003,PWR-013,flat,false,false,true,iec61850
+PWR-003,PWR-011,flat,false,false,true,iec61850
 PWR-003,PWR-014,flat,false,false,true,iec61850
 PWR-003,PWR-015,flat,false,false,true,iec61850
-PWR-003,PWR-017,flat,false,false,true,iec61850
+PWR-003,PWR-016,flat,false,false,true,iec61850
 PWR-003,PWR-018,flat,false,false,true,iec61850
 PWR-003,PWR-019,flat,false,false,true,iec61850
 PWR-003,PWR-020,flat,false,false,true,iec61850

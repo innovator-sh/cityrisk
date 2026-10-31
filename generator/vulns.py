@@ -5,13 +5,15 @@ family; the narrative pins families for its assets. Every field is filled from t
 - CVSS from NVD (NVD score, else CNA score; D-103), else ``data/feeds/cna_cvss.json``;
 - EPSS score, percentile, date and model version;
 - KEV membership, date added and ransomware use;
-- ``fix_available`` / ``fix_type`` from NVD "Patch" reference tags.
+- ``fix_available`` / ``fix_type`` from NVD reference tags and the description's version
+  wording (``fix_info``; a heuristic, D-110).
 ``p_source`` = KEV_FLOOR if in KEV, else EPSS if scored, else MODEL. WEAKNESS_FLOOR is set by the
 engine, not here. A CVE missing from the cache aborts the build.
 """
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from typing import Any
 
@@ -21,7 +23,27 @@ from feeds.fetch_epss import load_epss
 from feeds.fetch_kev import load_kev
 from feeds.fetch_nvd import load_cna_cvss, load_nvd
 
-MAX_CPES = 5
+_FIXED_IN_VERSION = re.compile(
+    r"\b(before|prior to|earlier than|through|and earlier|and below)\b", re.I
+)
+
+
+def fix_info(nvd: dict[str, Any] | None) -> tuple[bool, str]:
+    """(fix_available, fix_type) from NVD data: a "Patch" reference -> patch; version wording such
+    as "before 9.9.00" -> upgrade; a "Vendor Advisory"/"Release Notes" reference -> patch;
+    a "Mitigation" reference -> config; otherwise none."""
+    if not nvd:
+        return False, "none"
+    tags = set(nvd.get("reference_tags", []))
+    if nvd.get("has_patch_ref") or "Patch" in tags:
+        return True, "patch"
+    if _FIXED_IN_VERSION.search(nvd.get("description", "")):
+        return True, "upgrade"
+    if tags & {"Vendor Advisory", "Release Notes"}:
+        return True, "patch"
+    if "Mitigation" in tags:
+        return True, "config"
+    return False, "none"
 
 
 class FeedCacheError(RuntimeError):
@@ -48,7 +70,7 @@ def vulnerability_record(asset_id: str, cve_id: str, ctx: dict[str, Any]) -> dic
         raise FeedCacheError(f"{cve_id} has no CVSS in NVD or cna_cvss.json")
     score = ctx["epss"]["scores"].get(cve_id)
     in_kev = kev is not None
-    has_patch = bool((nvd or {}).get("has_patch_ref"))
+    fix_available, fix_type = fix_info(nvd)
     if in_kev:
         p_source = "KEV_FLOOR"
     elif score is not None:
@@ -68,8 +90,8 @@ def vulnerability_record(asset_id: str, cve_id: str, ctx: dict[str, Any]) -> dic
         "in_kev": in_kev,
         "kev_date_added": kev["dateAdded"] if kev else None,
         "kev_ransomware": kev["knownRansomwareCampaignUse"] if kev else None,
-        "fix_available": has_patch,
-        "fix_type": "patch" if has_patch else "none",
+        "fix_available": fix_available,
+        "fix_type": fix_type,
         "p_source": p_source,
     }
 
@@ -93,6 +115,10 @@ def join_vulnerabilities(
         lo, hi = design["asset_types"][a["asset_type"]]["cves"]
         if a["asset_id"] in forced:
             family, minimum = forced[a["asset_id"]]
+            if family not in available:
+                raise FeedCacheError(
+                    f"narrative family {family!r} has no {a['asset_type']} CVEs in cve_list.yaml"
+                )
             entries = available[family]
             n = min(len(entries), max(minimum, lo))
         else:
@@ -107,6 +133,6 @@ def join_vulnerabilities(
         cpes = sorted(
             {p for e in chosen for p in ctx["nvd"].get(e.cve_id, {}).get("cpe_products", [])}
         )
-        a["cpe_list"] = cpes[:MAX_CPES]
+        a["cpe_list"] = cpes[: int(design["cpe_list_max"])]
         rows.extend(vulnerability_record(a["asset_id"], e.cve_id, ctx) for e in chosen)
     return sorted(rows, key=lambda r: (r["asset_id"], r["cve_id"]))

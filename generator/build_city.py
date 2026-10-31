@@ -40,12 +40,33 @@ from generator.weaknesses import apply_weaknesses
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR_VERSION = "1"
-INPUT_GLOBS = (
-    "generator/*.py",
-    "cityrisk/*.py",
-    "config/*.yaml",
-    "config/*.json",
+# Files the build reads (code + data). Config files that other phases also edit (assumptions,
+# profiles, scenarios) enter only through the effective values the build uses (D-114).
+INPUT_FILES = (
+    "generator/__init__.py",
+    "generator/build_city.py",
+    "generator/geo.py",
+    "generator/graphs.py",
+    "generator/narrative.py",
+    "generator/scenarios.py",
+    "generator/sectors.py",
+    "generator/vulns.py",
+    "generator/weaknesses.py",
+    "cityrisk/io.py",
+    "cityrisk/models.py",
+    "cityrisk/rng.py",
+    "feeds/cve_list.py",
     "feeds/cve_list.yaml",
+    "feeds/fetch_epss.py",
+    "feeds/fetch_kev.py",
+    "feeds/fetch_nvd.py",
+    "data/feeds/cna_cvss.json",
+    "config/city_design.yaml",
+    "schemas/asset.schema.json",
+    "schemas/dependency.schema.json",
+    "schemas/network_edge.schema.json",
+    "schemas/vulnerability.schema.json",
+    "schemas/vendor.schema.json",
 )
 
 
@@ -53,14 +74,16 @@ class BuildError(RuntimeError):
     """A generated record violates the frozen v1 schema."""
 
 
-def inputs_sha256() -> str:
+def inputs_sha256(effective: dict[str, Any]) -> str:
+    """Hash of everything that decides the output: the files in INPUT_FILES, the feed shas from the
+    manifest, and the effective config values (seed, profile sector counts, scenario overrides)."""
     h = hashlib.sha256()
-    paths = sorted({p for g in INPUT_GLOBS for p in ROOT.glob(g)})
-    for p in paths:
-        h.update(p.relative_to(ROOT).as_posix().encode())
-        h.update(hashlib.sha256(p.read_bytes()).digest())
+    for rel in INPUT_FILES:
+        h.update(rel.encode())
+        h.update(hashlib.sha256((ROOT / rel).read_bytes()).digest())
     for name, entry in sorted(read_manifest().get("feeds", {}).items()):
         h.update(f"{name}:{entry['sha256']}".encode())
+    h.update(json.dumps(effective, sort_keys=True).encode())
     return h.hexdigest()
 
 
@@ -138,7 +161,15 @@ def build(profile_name: str, scenario: str = "baseline", seed: int | None = None
         "seed": seed,
         "profile": profile_name,
         "scenario": scenario,
-        "inputs_sha256": inputs_sha256(),
+        "inputs_sha256": inputs_sha256(
+            {
+                "seed": seed,
+                "profile": profile_name,
+                "sector_counts": dict(profile.sector_counts),
+                "scenario": scenario,
+                "overrides": scenarios.get(scenario, []),
+            }
+        ),
         "counts": {
             "assets": len(assets),
             "dependencies": len(deps),

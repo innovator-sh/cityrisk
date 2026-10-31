@@ -3,10 +3,9 @@
 # Override format and selectors: generator/scenarios.py. Roles come from narrative.json.
 
 # Vendor compromise: the vendor VPN becomes internet-reachable and the vendor's shared credentials
-# extend to every asset it maintains remotely.
+# (VND-01 already has shared_creds=true in baseline) extend to every asset it maintains remotely.
 vendor_compromise:
   - {target: assets, select: {role: vpn_gateway}, set: {exposure_class: internet}}
-  - {target: vendors, select: {vendor_of_role: vpn_gateway}, set: {shared_creds: true}}
   - {target: assets, select: {vendor_of_role: vpn_gateway, types: [jump_host, scada_server, hmi, historian]}, add_weaknesses: [shared_vendor_creds]}
 
 # IoT botnet: CERT-In §2.3 findings on every CCTV and traffic node.

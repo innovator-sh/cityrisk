@@ -10,8 +10,8 @@
     "dependency": {
       "hospitals": [
         "HLT-001",
-        "HLT-006",
-        "HLT-007"
+        "HLT-004",
+        "HLT-006"
       ],
       "plc": "WTR-004",
       "pump_station": "WTR-009"
@@ -25,17 +25,30 @@
     ]
   },
   "path2": {
+    "consumers": {
+      "core_exchange": [
+        "TEL-002",
+        "TEL-003"
+      ],
+      "traffic_controller": [
+        "ICC-007",
+        "ICC-009",
+        "ICC-010",
+        "ICC-011",
+        "ICC-012"
+      ]
+    },
     "network": [
       "PWR-001",
       "PWR-003"
     ],
     "substations": [
+      "PWR-009",
       "PWR-010",
-      "PWR-012",
-      "PWR-013",
+      "PWR-011",
       "PWR-014",
       "PWR-015",
-      "PWR-017",
+      "PWR-016",
       "PWR-018",
       "PWR-019",
       "PWR-020"
@@ -59,8 +72,8 @@
     "WTR-002"
   ],
   "test_anchors": {
-    "diesel_hospital": "HLT-005",
-    "diesel_provider": "PWR-014",
+    "diesel_hospital": "HLT-008",
+    "diesel_provider": "PWR-018",
     "dual_fed_hospital": "HLT-002"
   },
   "unpatchable_plc": "WTR-004",

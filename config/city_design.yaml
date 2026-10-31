@@ -57,6 +57,9 @@ asset_types:
 
 purdue_by_zone: {internet: 5, dmz: 4, corp_it: 4, ot_l3: 3, ot_l2: 2, ot_l1: 1}
 
+# cpe_list on an asset: NVD `vendor:product` pairs of its CVEs, sorted, at most this many (FEED).
+cpe_list_max: 5
+
 # Vendors (fictional). Assets of a sector are serviced by that sector's vendor.
 vendors:
   - {vendor_id: VND-01, name: "Synthetic Grid Automation Services", remote_access: true,  shared_creds: true,  sbom_format: none,      sectors: [power]}
@@ -148,6 +151,7 @@ narrative:
   substation_family: siemens_siprotec
   path1_hospitals: 3
   path2_min_substations: 6
+  path2_consumers: {core_exchange: 1, traffic_controller: 2}   # minimum reached by a SCADA compromise
   weaknesses:
     vpn_gateway: [shared_vendor_creds]
     jump_host: [shared_vendor_creds]

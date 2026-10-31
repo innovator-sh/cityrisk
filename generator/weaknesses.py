@@ -15,11 +15,6 @@ from typing import Any
 
 from cityrisk.rng import stream
 
-CERT_IN_WORDING = {
-    "remote_access_unrestricted": "allowing remote connections to unauthorized computers",
-    "snmp_misconfig": "SNMP misconfiguration",
-}
-
 
 def apply_weaknesses(assets: list[dict[str, Any]], design: dict[str, Any], seed: int) -> None:
     """Draw each type's weaknesses with its configured probability (sorted, unique)."""

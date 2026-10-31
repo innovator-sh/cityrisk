@@ -11,7 +11,7 @@
       "transport": 12,
       "water": 16
     },
-    "dependencies": 176,
+    "dependencies": 168,
     "network_edges": 161,
     "vendors": 6,
     "vulnerabilities": 32
@@ -20,10 +20,10 @@
     "attack_ics": "8abb3ec0b7edb9ac18230624dd3e9c1310ae950ef568f5c63fd71baae68b9b77",
     "epss": "c76eb8c7628ee36db89cdfccbd17c93373a35a9b8b9152889ad1c9f9086cf8ff",
     "kev": "3aa9cf3c01f116362a29d111702979175453c425e3733bde80fc4f6f8e2294e5",
-    "nvd": "cfae9db8f73c637e1065d20c57fe817ce286505ac053e9a761adef2139deeacf"
+    "nvd": "a1c15ab2dd55d44aa04a6cc29f4ab28168e4397a7914ccc59c36544c0b1b0c16"
   },
   "generator_version": "1",
-  "inputs_sha256": "edf12238d38b3685dd274dce4d0debc797fdaa113cec768bf447ddf82bf4b37e",
+  "inputs_sha256": "f7b7ef45339e934fc3cb2cece0f938659e374a6c9cf0b4008d8e5295eb9af82d",
   "profile": "demo",
   "scenario": "vendor_compromise",
   "schema_version": "v1",

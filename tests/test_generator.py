@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import time
 from pathlib import Path
@@ -17,7 +18,8 @@ from generator.build_city import build, write
 from generator.graphs import boolean_closure, groups_of
 from generator.narrative import reachable
 from generator.scenarios import ScenarioError, apply_scenario
-from generator.sectors import scale_composition
+from generator.sectors import load_design, scale_composition
+from generator.vulns import FeedCacheError, fix_info, join_vulnerabilities, load_feed_context
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
@@ -111,20 +113,39 @@ def test_path1_network_and_dependency_chain(demo: dict[str, Any]) -> None:
         assert g[h][f"{h}:water"] == [dep["pump_station"]]
 
 
-def test_path2_reaches_substations_telecom_and_signals(demo: dict[str, Any]) -> None:
-    n = demo["narrative"]
+def _assert_path2_cascades(city: dict[str, Any]) -> None:
+    n = city["narrative"]
     vpn, scada = n["path2"]["network"]
-    pairs = {(e["src"], e["dst"]) for e in demo["network_edges"]}
+    pairs = {(e["src"], e["dst"]) for e in city["network_edges"]}
     subs = n["path2"]["substations"]
     assert (vpn, scada) in pairs and len(subs) >= 6
     assert all((scada, s) in pairs for s in subs)
-    by_id = {a["asset_id"]: a for a in demo["assets"]}
-    fed_types = {
-        by_id[d["dst"]]["asset_type"]
-        for d in demo["dependencies"]
-        if d["dep_type"] == "power" and d["src"] in subs
-    }
-    assert {"core_exchange", "traffic_controller"} <= fed_types
+    # The cascade itself, not just "some feeder is controlled" (D-115).
+    down = boolean_closure(city["dependencies"], {scada})
+    types = {a["asset_id"]: a["asset_type"] for a in city["assets"]}
+    assert sum(types[d] == "core_exchange" for d in down) >= 1
+    assert sum(types[d] == "traffic_controller" for d in down) >= 2
+    consumers = n["path2"]["consumers"]
+    assert consumers["core_exchange"] and len(consumers["traffic_controller"]) >= 2
+    assert all(i in down for ids in consumers.values() for i in ids)
+
+
+def test_path2_reaches_substations_telecom_and_signals(demo: dict[str, Any]) -> None:
+    _assert_path2_cascades(demo)
+
+
+@pytest.mark.parametrize("seed", [10, 23, 26, 31, *range(1, 21)])
+def test_narrative_holds_for_other_seeds(seed: int) -> None:
+    """Seed 42 must not be lucky: every invariant holds across seeds (review finding, D-115)."""
+    city = build("demo", "baseline", seed=seed)
+    _assert_path2_cascades(city)
+    anchors = city["narrative"]["test_anchors"]
+    deps = city["dependencies"]
+    h = anchors["dual_fed_hospital"]
+    for f in groups_of(deps)[h][f"{h}:power"]:
+        assert h not in boolean_closure(deps, {f})
+    d, s = anchors["diesel_hospital"], anchors["diesel_provider"]
+    assert d not in boolean_closure(deps, {s}, ignore={(d, f"{d}:power")})
 
 
 def test_narrative_assets_carry_their_cves_and_weaknesses(demo: dict[str, Any]) -> None:
@@ -204,15 +225,49 @@ def test_diesel_anchor_rides_through_its_feeder_outage(demo: dict[str, Any]) -> 
 def test_hospitals_mix_dual_and_single_fed(demo: dict[str, Any]) -> None:
     g = groups_of(demo["dependencies"])
     hospitals = [a["asset_id"] for a in demo["assets"] if a["asset_type"] == "hospital"]
-    sizes = {len(g[h][f"{h}:power"]) for h in hospitals}
-    assert sizes == {1, 2}
+    feeds = {h: len(g[h][f"{h}:power"]) for h in hospitals}
+    assert sorted(feeds.values()) == [1] * 6 + [2] * 6  # exactly half dual-fed (D-113)
     for h in hospitals:
-        tol = [
+        tols = [
             d["tolerance_hours"]
             for d in demo["dependencies"]
             if d["redundancy_group"] == f"{h}:power"
-        ][0]
-        assert (len(g[h][f"{h}:power"]) == 2 and tol == 24) or 4 <= tol <= 12
+        ]
+        assert (feeds[h] == 2 and tols[0] == 24) or (feeds[h] == 1 and 4 <= tols[0] <= 12)
+    for h in demo["narrative"]["path1"]["dependency"]["hospitals"]:
+        assert feeds[h] == 1  # path 1's "single-fed" hospitals: single power feed, single water
+
+
+def test_fix_fields_follow_nvd(demo: dict[str, Any]) -> None:
+    rows = {v["cve_id"]: v for v in demo["vulnerabilities"]}
+    for cve in ("CVE-2023-6448", "CVE-2015-9280"):  # fixed in VisiLogic 9.9.00 / MailEnable 8.60
+        assert rows[cve]["fix_available"] is True and rows[cve]["fix_type"] in ("patch", "upgrade")
+    for v in rows.values():
+        assert v["fix_available"] == (v["fix_type"] != "none")
+
+
+def test_fix_info_rules() -> None:
+    assert fix_info({"has_patch_ref": True}) == (True, "patch")
+    assert fix_info({"description": "Foo before 9.9.00 allows x"}) == (True, "upgrade")
+    assert fix_info({"description": "x", "reference_tags": ["Vendor Advisory"]}) == (True, "patch")
+    assert fix_info({"description": "x", "reference_tags": ["Mitigation"]}) == (True, "config")
+    assert fix_info({"description": "x", "reference_tags": ["Third Party Advisory"]}) == (
+        False,
+        "none",
+    )
+    assert fix_info(None) == (False, "none")
+
+
+def test_misspelled_narrative_family_aborts(demo: dict[str, Any]) -> None:
+    plc = demo["narrative"]["roles"]["unitronics_plc"]
+    with pytest.raises(FeedCacheError):
+        join_vulnerabilities(
+            copy.deepcopy(demo["assets"]),
+            load_design(),
+            42,
+            {plc: ("no_such_family", 1)},
+            load_feed_context(),
+        )
 
 
 def test_vulnerabilities_only_from_cve_list(demo: dict[str, Any]) -> None:
@@ -256,6 +311,7 @@ def test_scenario_effects(demo: dict[str, Any]) -> None:
     roles = demo["narrative"]["roles"]
     vc = build("demo", "vendor_compromise")
     by_id = {a["asset_id"]: a for a in vc["assets"]}
+    assert vc["vendors"] == demo["vendors"]  # VND-01 already shares creds in baseline
     assert by_id[roles["vpn_gateway"]]["exposure_class"] == "internet"
     assert "shared_vendor_creds" in by_id[roles["power_scada"]]["weaknesses"]
     bot = build("demo", "iot_botnet")
@@ -272,20 +328,25 @@ def test_scenario_effects(demo: dict[str, Any]) -> None:
 
 
 def test_bad_scenario_override_is_rejected(demo: dict[str, Any]) -> None:
-    with pytest.raises(ScenarioError):
-        apply_scenario(
-            [
-                {
-                    "target": "assets",
-                    "select": {"asset_type": ["no_such_type"]},
-                    "add_weaknesses": ["snmp_misconfig"],
-                }
-            ],
-            demo["assets"],
-            demo["network_edges"],
-            demo["vendors"],
-            demo["narrative"]["roles"],
-        )
+    roles = demo["narrative"]["roles"]
+    args = copy.deepcopy((demo["assets"], demo["network_edges"], demo["vendors"], roles))
+    bad_overrides = [
+        {
+            "target": "assets",
+            "select": {"asset_type": ["no_such_type"]},
+            "add_weaknesses": ["snmp_misconfig"],
+        },
+        {"target": "assets", "select": {"role": "no_such_role"}, "set": {"exposure_class": "ot"}},
+        {
+            "target": "vendors",
+            "select": {"vendor_of_role": "vpn_gateway"},
+            "set": {"shared_creds": True},
+        },  # already true in baseline: a no-op
+        {"target": "edges", "select": {"src_role": "jump_host", "dst_type": "scada_server"}},
+    ]
+    for ov in bad_overrides:
+        with pytest.raises(ScenarioError):
+            apply_scenario([ov], *args)
     with pytest.raises(KeyError):
         build("demo", "no_such_scenario")
 

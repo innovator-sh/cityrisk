@@ -77,8 +77,11 @@ def build_network(assets: list[Asset], design: dict[str, Any], seed: int) -> lis
                 # counts stay linear in city size (state profile; defects.md D-109). Small groups
                 # (every demo group) still get every pair.
                 k = min(len(srcs), int(design["edges"]["max_fan_in"]))
-                window = {(srcs[(i + j) % len(srcs)]["asset_id"], d["asset_id"])
-                          for i, d in enumerate(dsts) for j in range(k)}
+                window = {
+                    (srcs[(i + j) % len(srcs)]["asset_id"], d["asset_id"])
+                    for i, d in enumerate(dsts)
+                    for j in range(k)
+                }
                 # Draw edge attributes in (src, dst) order, independent of how the window was built.
                 pairs = [
                     (s, d) for s in srcs for d in dsts if (s["asset_id"], d["asset_id"]) in window
@@ -102,6 +105,22 @@ def _dep(src: str, dst: str, dep_type: str, group: str, tolerance: float) -> dic
     }
 
 
+def _exact_share(
+    rng: np.random.Generator, assets: list[Asset], share: dict[str, float], enabled: bool
+) -> set[str]:
+    """Pick exactly round(share x n) assets of each type (without replacement), not a coin flip
+    per asset, so the dual/single mix is what the design says (D-113)."""
+    chosen: set[str] = set()
+    if not enabled:
+        return chosen
+    for atype in sorted(share):
+        pool = [a["asset_id"] for a in assets if a["asset_type"] == atype]
+        n = min(len(pool), round(share[atype] * len(pool)))
+        if n:
+            chosen |= {pool[int(i)] for i in rng.choice(len(pool), size=n, replace=False)}
+    return chosen
+
+
 def _tol(rng: np.random.Generator, spec: Any) -> int:
     if isinstance(spec, list):
         return int(rng.integers(spec[0], spec[1] + 1))
@@ -119,13 +138,16 @@ def build_dependencies(
 
     # Power: substations feed every consumer type listed (power-sector control assets excluded).
     pw = cfg["power"]
-    for a in sorted(assets, key=lambda x: x["asset_id"]):
-        spec = pw["tolerance"].get(a["asset_type"])
-        if spec is None or a["sector"] in pw["consumers_exclude_sectors"] or not substations:
-            continue
-        dual = len(substations) > 1 and rng.random() < pw["dual_fed_share"].get(
-            a["asset_type"], 0.0
-        )
+    consumers = [
+        a
+        for a in sorted(assets, key=lambda x: x["asset_id"])
+        if pw["tolerance"].get(a["asset_type"]) is not None
+        and a["sector"] not in pw["consumers_exclude_sectors"]
+    ]
+    dual_ids = _exact_share(rng, consumers, pw["dual_fed_share"], enabled=len(substations) > 1)
+    for a in consumers if substations else []:
+        spec = pw["tolerance"][a["asset_type"]]
+        dual = a["asset_id"] in dual_ids
         idx = rng.choice(len(substations), size=2 if dual else 1, replace=False)
         if isinstance(spec, dict):
             tol = spec["dual"] if dual else _tol(rng, spec["single"])
@@ -157,10 +179,14 @@ def build_dependencies(
                     wt["treatment_to_pump_tolerance"],
                 )
             )
-    for h in t.get("hospital", []):
-        if not pumps:
-            break
-        dual = len(pumps) > 1 and rng.random() < wt["hospital"]["dual_share"]
+    water_dual = _exact_share(
+        rng,
+        t.get("hospital", []),
+        {"hospital": wt["hospital"]["dual_share"]},
+        enabled=len(pumps) > 1,
+    )
+    for h in t.get("hospital", []) if pumps else []:
+        dual = h["asset_id"] in water_dual
         idx = rng.choice(len(pumps), size=2 if dual else 1, replace=False)
         for i in sorted(int(j) for j in idx):
             deps.append(

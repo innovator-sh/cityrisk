@@ -2443,7 +2443,7 @@
       "zone": "SYNTHETIC"
     },
     "purdue_level": 1,
-    "restore_time_hours": 6,
+    "restore_time_hours": 18,
     "sector": "power",
     "txn_per_hr": 0,
     "vendor_id": "VND-01",
@@ -2661,7 +2661,7 @@
       "zone": "SYNTHETIC"
     },
     "purdue_level": 1,
-    "restore_time_hours": 13,
+    "restore_time_hours": 6,
     "sector": "power",
     "txn_per_hr": 0,
     "vendor_id": "VND-01",
