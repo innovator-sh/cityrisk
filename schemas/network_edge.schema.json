@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityrisk.invalid/schemas/v1/network_edge.schema.json",
+  "title": "NetworkEdge",
+  "description": "Directed network conduit src -> dst (research.md §6.3). Schema version v1; frozen after P0 (changes need v2 + migration note).",
+  "x-schema-version": "v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "src",
+    "dst",
+    "segmentation",
+    "mfa",
+    "monitored",
+    "crosses_zone",
+    "protocol"
+  ],
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}-\\d{3,4}$"
+    },
+    "dst": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}-\\d{3,4}$"
+    },
+    "segmentation": {
+      "enum": [
+        "flat",
+        "vlan",
+        "firewalled",
+        "unidirectional"
+      ]
+    },
+    "mfa": {
+      "type": "boolean"
+    },
+    "monitored": {
+      "type": "boolean"
+    },
+    "crosses_zone": {
+      "type": "boolean"
+    },
+    "protocol": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

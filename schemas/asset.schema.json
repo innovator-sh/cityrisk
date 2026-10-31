@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityrisk.invalid/schemas/v1/asset.schema.json",
+  "title": "Asset",
+  "description": "A city asset (research.md §6.1). Schema version v1; frozen after P0 (changes need v2 + migration note).",
+  "x-schema-version": "v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "name",
+    "sector",
+    "asset_type",
+    "zone",
+    "purdue_level",
+    "lat",
+    "lon",
+    "exposure_class",
+    "edr",
+    "patchable",
+    "patch_window_days",
+    "population_served",
+    "life_safety",
+    "restore_time_hours",
+    "provenance"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}-\\d{3,4}$",
+      "description": "Prefix + 3-4 digits; widened from §6.1's \\d{3} for the state profile (defects.md D-003)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Fictional name."
+    },
+    "sector": {
+      "enum": [
+        "power",
+        "water",
+        "telecom",
+        "health",
+        "transport",
+        "iccc_iot",
+        "it_support",
+        "finance"
+      ]
+    },
+    "asset_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "e.g. plc, hmi, scada_server, vpn_gateway, jump_host, pump_station, hospital."
+    },
+    "zone": {
+      "enum": [
+        "internet",
+        "dmz",
+        "corp_it",
+        "ot_l3",
+        "ot_l2",
+        "ot_l1"
+      ]
+    },
+    "purdue_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "lon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "exposure_class": {
+      "enum": [
+        "internet",
+        "vendor",
+        "corp_it",
+        "ot"
+      ]
+    },
+    "exposed_services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "os_firmware": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "vendor_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "cpe_list": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "weaknesses": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "items": {
+        "enum": [
+          "default_creds",
+          "snmp_misconfig",
+          "remote_access_unrestricted",
+          "legacy_os",
+          "shared_vendor_creds",
+          "flat_it_ot"
+        ]
+      }
+    },
+    "edr": {
+      "type": "boolean"
+    },
+    "patchable": {
+      "type": "boolean"
+    },
+    "patch_window_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "population_served": {
+      "type": "number",
+      "minimum": 0,
+      "description": "number, not integer: the §16 fixture uses 20/24 (D-002)."
+    },
+    "life_safety": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "icu_beds": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "txn_per_hr": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "restore_time_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "owner": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "provenance": {
+      "type": "object",
+      "description": "field name -> provenance badge kind",
+      "propertyNames": {
+        "pattern": "^[a-z_]+$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "FEED",
+          "MODEL",
+          "GRAPH",
+          "ASSUMPTION",
+          "SYNTHETIC"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityrisk.invalid/schemas/v1/vendor.schema.json",
+  "title": "Vendor",
+  "description": "A supplier with remote access (research.md §6.5). Schema version v1; frozen after P0 (changes need v2 + migration note).",
+  "x-schema-version": "v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "vendor_id",
+    "name",
+    "remote_access",
+    "shared_creds",
+    "sbom_format"
+  ],
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remote_access": {
+      "type": "boolean"
+    },
+    "shared_creds": {
+      "type": "boolean"
+    },
+    "sbom_format": {
+      "enum": [
+        "SPDX",
+        "CycloneDX",
+        "none"
+      ]
+    }
+  }
+}

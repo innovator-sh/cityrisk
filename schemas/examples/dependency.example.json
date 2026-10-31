@@ -1,0 +1,1 @@
+{"src": "PWR-003", "dst": "HLT-002", "dep_type": "power", "redundancy_group": "HLT-002-power", "tolerance_hours": 8}

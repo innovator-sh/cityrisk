@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityrisk.invalid/schemas/v1/dependency.schema.json",
+  "title": "Dependency",
+  "description": "Provider -> consumer service dependency (research.md §6.2). A redundancy group is lost only when all its providers are down; the consumer fails once a group has been lost for >= tolerance_hours (D-016). Schema version v1; frozen after P0 (changes need v2 + migration note).",
+  "x-schema-version": "v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "src",
+    "dst",
+    "dep_type",
+    "redundancy_group",
+    "tolerance_hours"
+  ],
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}-\\d{3,4}$",
+      "description": "provider"
+    },
+    "dst": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}-\\d{3,4}$",
+      "description": "consumer"
+    },
+    "dep_type": {
+      "enum": [
+        "power",
+        "water",
+        "telecom",
+        "control",
+        "data"
+      ]
+    },
+    "redundancy_group": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tolerance_hours": {
+      "type": "number",
+      "minimum": 0,
+      "description": "backup duration for this group"
+    }
+  }
+}
