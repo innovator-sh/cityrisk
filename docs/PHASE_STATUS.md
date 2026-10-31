@@ -9,14 +9,40 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
-| P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
+| P5 Dynamics + planner | `phase-5-dynamics-planner` | PARTIAL 2026-11-01: P5-3 uncertainty, P5-4 planner, `/uncertainty`, `/plan` merged; P5-1/P5-2 (replay, timeline) wait for P3-INT (D-501) |
 | P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode and the real P4 API done 2026-10-31; P5 and P7 routes pending |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
 ## Blocked
 
-(none)
+- **P5-1 / P5-2 (replay, LR timeline, `/timeline`, `/replay/*`)** wait for P3-INT (`engine/lr.py`, `tests/fixtures/ml_stub/`, `make ml-verify`) to be merged from `phase-3-ml-integration` into `main` (defects.md D-501). P5-3 (uncertainty) and P5-4 (planner) are done and merged.
+
+## Decisions and follow-ups (as of 2026-11-01)
+
+One list of everything that still needs a decision or handling. IDs point to `docs/phases/defects.md`.
+
+**Decisions for the project owner**
+1. **How P3 reaches `main`** (D-501): Manav merges `main` into `phase-3-ml-integration` himself, or the core team merges it on a separate integration branch without touching his. Blocks P5-1/P5-2. A dry run conflicts only in `PHASE_STATUS.md`, `defects.md` and `tests/test_stubs.py`.
+2. **Dataset-derived files in git** (D-033): P3 commits `cityrisk_ml_drop.zip` (726 KB) with HAI/MSU replay and calibration parquet. The rule so far keeps these local (`.gitignore`). Decide: keep them out of the repo (local and deploy only), or commit them with attribution under each dataset's licence (HAI: CC BY-SA 4.0). Decide before P3 merges.
+3. **Rate limit for the demo** (D-614): one dashboard session uses close to 60 requests a minute. Keep 60/min, or raise the default (`CITYRISK_RATE_LIMIT`).
+4. **Organiser questions** (D-035): offline judging or not, hardware, time slot. The answer settles D-406 (Swagger assets) and part of D-033.
+5. **Deviations from research.md to acknowledge:** `entry_weight.ot` = 0.0, not 0.15 (D-101). A patch is refused when no vendor fix exists (D-513). Compute-size assumption keys are read-only through the API, and unbounded ones accept up to 10x their configured value (D-402, D-411). City risk is labelled `city_risk`, not "P50" (D-407).
+
+**For the ML collaborator (P3)**
+6. Add `models/metrics.json` (and `models/README.md` hashes, `models/splits.json`) per the delivery contract, so `make ml-verify` passes and MODEL badges can appear. Neither the branch nor the zip has `metrics.json` today.
+7. Run the CVE model (`cve_xgb`, still pending) with `feeds/cve_list.yaml`. Confirm the MSU gate and trailing smoothing (D-023) and the NVD 2.0 source (D-036).
+
+**For the frontend collaborator (P6)**
+8. Add `/uncertainty` (P10/P50/P90; `/city` `band` once computed) and `/plan` (ours vs CVSS-first curves, OT refusals) to the dashboard, and regenerate the typed client from `web/src/api/openapi.json`. Step the budget slider in whole hours (D-509).
+9. D-615: the three mypy errors did not reproduce on macOS with a fresh `make setup` (mypy 2.4.1, numpy 2.4.6). Share the versions that fail.
+10. D-609 (KEV markers vs replay time axis) waits for P5-2's timeline.
+
+**For the core team (P5, P8)**
+11. P5-1/P5-2 once P3-INT is on `main`.
+12. P8: Swagger UI assets offline (D-406). Run one uvicorn worker with `--proxy-headers`, and measure memory on the deploy tier (D-412 residual). Persist plans in `make precompute` the way uncertainty is (D-514). A first plan or band for new inputs still holds the engine lock for 2-6 s (D-509 residual). Check the image size (D-034).
+13. Watch item: Starlette deprecates `httpx` in its TestClient in favour of `httpx2`. Tests pass; no change yet.
+14. Demo wording: planner results come from the synthetic city and the configured control strengths. Say "on our synthetic city", never a real-world percentage (`docs/PERFORMANCE.md`).
 
 ---
 
@@ -314,3 +340,16 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Defects: opened D-601…D-615. **OPEN:** D-609 (KEV markers vs replay axis, P5), D-614 (rate limit vs one dashboard session, P8: set `CITYRISK_RATE_LIMIT` >= 240/minute or `off`), D-615 (`mypy engine api` reports 3 errors on unmodified main in a fresh venv: engine owner). D-610 notes the one unresolved gap: `reach` is not served, so the Why tab stops at the local chance and the final chance.
 - Not done yet: `/plan`, `/timeline`, `/replay/*`, `/uncertainty` on real data (P5); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
 - Next for P6 when P5 lands: merge `main`, `npm run gen:api`, replace the hand-typed `Plan`/`Timeline`/`Uncertainty` types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.
+
+## P5 — Dynamics and planner — PARTIAL 2026-11-01 (P5-3, P5-4, routes merged; P5-1, P5-2 pending D-501)
+- Commits: P5-3 1388962 (uncertainty, test-first), P5-4 d95c23b (planner, test-first), P5-5 96ba840 (`/uncertainty`, `/plan`, `/city` band), P5-R1 c2a04b2 (gate-review fixes), 00c6e7f (merge of `main` with P6).
+- Acceptance for the merged part, run locally on the merged code: ruff and `mypy --strict engine api` clean; `make test` 535 passed; web lint, build and 48 unit tests green. Planner on demo: 5.6 s (target < 20 s). Startup including the default plan: 7.7 s (target < 40 s). `/whatif` p95 unchanged.
+- Produced:
+  - `engine/uncertainty.py`: 40 outer draws (p_local, f ~ Beta(mean, 20) by inverse CDF from fixed uniforms; tolerance x U(0.7, 1.3)) x 1,000 inner trials, giving P10/P50/P90 for P, Impact({a}) and city risk. Demo: 9.8M / 16.6M / 29.6M PHE around a 17.9M point estimate; 3.1 s. Cache: `<CITYRISK_CACHE_DIR, default data/city/cache>/<scenario>/uncertainty.json`, keyed by an input hash (`make precompute` in P8 should build it).
+  - `engine/planner.py`: greedy risk removed per hour vs a CVSS-first baseline under `planner.budget_hours` (40 h). The OT rule and no-fix refusals come first, with alternatives tagged `compensating_for`. Exact by construction: each step equals a full what-if. On the synthetic demo city at 40 h, ours removes 99.9 % of modelled risk in 21 steps and CVSS-first 41.4 % (only 8 of 32 CVEs are patchable).
+  - Routes: `GET /api/uncertainty?scenario=` (computed on demand and cached; `cached`, `computed_at`), and `POST /api/plan {budget_hours?, scenario?}` (ours/baseline steps, both curves as `[{hours, city_risk}]`, `ot_refusals`, `candidates_considered`). The budget is rounded down to whole hours, which is exact, and capped at 400. `/city` and `/scenario` fill `band` when an uncertainty run exists. `CITYRISK_CACHE_DIR` env var.
+  - Engine additions: `risk.unique_rows` (exact, about 30x faster than `np.unique(axis=0)`; engine outputs bit-identical to before), a no-fix patch refusal in `whatif`.
+- Threat-level thresholds (for P5-2): `threat_level_ratios` elevated 1.1, high 1.3; `/city` still reports `baseline`.
+- Deviations: D-513 (no-fix refusal), D-514 (only the served scenario's default plan is precomputed).
+- Defects: opened D-501…D-514; D-501 OPEN (blocks P5-1/P5-2); D-509, D-514 carry P8 follow-ups.
+- Open for next: P5-1 replay adapters and P5-2 LR timeline on `engine.lr` and the stub drop, then `/timeline`, `/replay/*`, live `threat_level` in `/city`, `test_hai_attack_raises_p`, `test_lr_update_monotone`, `test_sse_stream`.

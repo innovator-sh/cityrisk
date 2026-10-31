@@ -21,10 +21,10 @@ import numpy as np
 import numpy.typing as npt
 
 from cityrisk.config import Action, load_actions
-from cityrisk.models import Asset, Dependency, ExposureClass, NetworkEdge
+from cityrisk.models import Asset, Dependency, ExposureClass, NetworkEdge, Vulnerability
 from engine.attack_mc import MC_KEYS, run
 from engine.provenance import Badge, graph_badge
-from engine.risk import RISK_KEYS, set_down_ever, set_impacts, trial_impacts
+from engine.risk import RISK_KEYS, set_down_ever, set_impacts, trial_impacts, unique_rows
 from engine.state import CityState
 
 
@@ -146,6 +146,18 @@ def _ot_refusal(asset: Asset, spec: Action, max_window: int) -> str | None:
     return None
 
 
+def _patch_refusal(
+    asset: Asset, cve_id: str, vulns: list[Vulnerability], spec: Action, max_window: int
+) -> str | None:
+    """Why a patch is refused: the OT rule (§10.9), or no fix exists (D-513); None if allowed."""
+    reason = _ot_refusal(asset, spec, max_window)
+    if reason is not None:
+        return reason
+    if spec.target == "vuln" and any(v.cve_id == cve_id and not v.fix_available for v in vulns):
+        return f"No fix available: {cve_id} has no vendor fix (fix_type none)"
+    return None
+
+
 def _alternatives(state: CityState, asset_id: str) -> tuple[ActionInstance, ...]:
     """Compensating actions for a refused patch that would actually change something."""
     specs = _actions()
@@ -159,7 +171,8 @@ def _alternatives(state: CityState, asset_id: str) -> tuple[ActionInstance, ...]
         ActionInstance("disable_service", asset_id),
         ActionInstance("remove_exposure", asset_id),
     ]
-    return tuple(c for c in candidates if _apply_one(state.copy(), specs[c.id], c))
+    useful = (c for c in candidates if _apply_one(state.copy(), specs[c.id], c))
+    return tuple(dict.fromkeys(useful))  # parallel edges would repeat an alternative (D-512)
 
 
 @dataclass(frozen=True)
@@ -196,7 +209,9 @@ def candidate_actions(state: CityState, asset_id: str) -> list[Candidate]:
         for target in targets:
             act = ActionInstance(spec.id, target)
             if _apply_one(state.copy(), spec, act):
-                out.append(Candidate(act, _ot_refusal(asset, spec, max_window)))
+                cve = target.partition(":")[2]
+                vulns = state.vulns[asset_id]
+                out.append(Candidate(act, _patch_refusal(asset, cve, vulns, spec, max_window)))
     return out
 
 
@@ -216,7 +231,8 @@ def apply(state: CityState, actions: list[ActionInstance]) -> tuple[CityState, l
                 raise ValueError(f"{act.id}: vuln target must be ASSET:CVE, got {act.target!r}")
             if all(v.cve_id != cve_id for v in new.vulns[asset_id]):
                 raise ValueError(f"{act.id}: {cve_id} is not on {asset_id}")
-            reason = _ot_refusal(new.assets[new.index[asset_id]], spec, max_window)
+            asset = new.assets[new.index[asset_id]]
+            reason = _patch_refusal(asset, cve_id, new.vulns[asset_id], spec, max_window)
             if reason is not None:
                 refusals.append(Refusal(act, reason, _alternatives(new, asset_id)))
                 continue
@@ -234,7 +250,7 @@ def _tolerance_only_impacts(
     was down at some time; all other sets keep their impact, so only those sets are re-cascaded.
     """
     assert before.groups is not None
-    unique, inverse = np.unique(compromised, axis=0, return_inverse=True)
+    unique, inverse = unique_rows(compromised)
     imp_b = set_impacts(before, unique)
     down = set_down_ever(before, unique)
     affected = np.zeros(len(unique), dtype=bool)
@@ -245,7 +261,7 @@ def _tolerance_only_impacts(
     imp_a = imp_b.copy()
     if affected.any():
         imp_a[affected] = set_impacts(after, unique[affected])
-    return imp_b[inverse.ravel()], imp_a[inverse.ravel()]
+    return imp_b[inverse], imp_a[inverse]
 
 
 def run_whatif(

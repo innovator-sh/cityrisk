@@ -404,6 +404,77 @@ class WhatIfOut(_Out):
     assumptions_overridden: list[str] = Field(description="session and request override keys")
 
 
+# ---- /uncertainty, /plan (P5) -----------------------------------------------------------------
+
+
+class AssetBand(_Out):
+    asset_id: str
+    P: Band
+    impact: Band
+
+
+class UncertaintyOut(_Out):
+    scenario: str
+    city_risk: Band
+    assets: list[AssetBand]
+    outer_draws: Number
+    inner_trials: Number
+    concentration: Number
+    seed: int
+    computed_at: str
+    cached: bool
+    assumptions_overridden: list[str]
+
+
+class PlanIn(_Out):
+    budget_hours: StrictFloat | StrictInt | None = Field(
+        None, gt=0, allow_inf_nan=False, description="default planner.budget_hours (40 h)"
+    )
+    scenario: str | None = None
+
+
+class AlternativeOut(_Out):
+    id: str
+    target: str
+    compensating_for: str = Field(description="CVE whose OT-refused patch this replaces")
+
+
+class OTRefusalOut(_Out):
+    action: ActionOut
+    reason: str
+    alternatives: list[AlternativeOut]
+
+
+class PlanStepOut(_Out):
+    rank: int
+    action: ActionOut
+    effort_hours: Number
+    delta: Number
+    city_risk_after: Number
+    cumulative_hours: Number
+    compensating_for: list[str]
+
+
+class CurvePoint(_Out):
+    hours: Number
+    city_risk: Number
+
+
+class PlanOut(_Out):
+    scenario: str
+    before: Number
+    budget_hours: Number
+    ours: list[PlanStepOut]
+    baseline: list[PlanStepOut] = Field(description="patch by descending CVSS, OT rule applied")
+    ours_curve: list[CurvePoint]
+    baseline_curve: list[CurvePoint]
+    ot_refusals: list[OTRefusalOut]
+    candidates_considered: Number
+    trials: int
+    seed: int
+    assumptions_overridden: list[str]
+
+
 # ---- /assumptions ------------------------------------------------------------------------------
 
 

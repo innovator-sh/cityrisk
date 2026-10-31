@@ -43,6 +43,9 @@ web/dist/
 .idea/
 .vscode/
 
+# P5: uncertainty/plan caches are generated per machine (defects.md D-506, D-012)
+data/city/cache/
+
 # Kaggle run artefacts dropped in the repo root (ML drops, result bundles).
 # They are inputs to `make ml-verify`, never repository content, and a raw NVD
 # bundle is far over GitHub's 100 MB limit.

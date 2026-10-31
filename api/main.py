@@ -9,18 +9,24 @@ only read results. No network access happens at runtime (research.md §0.2).
 from __future__ import annotations
 
 import logging
+import math
 import sys
 import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.telemetry import TelemetryConfig
 from limits import parse as parse_limit
 from starlette.middleware.gzip import GZipMiddleware
 
 from api.deps import ResultStore, SessionStore
+from api.dynamics import DynamicsStore
 from api.middleware import (
     BodyLimitMiddleware,
     ErrorJSONMiddleware,
@@ -37,7 +43,9 @@ from api.routers import (
     health,
     model_card,
     paths,
+    plan,
     scenario,
+    uncertainty,
     whatif,
 )
 from api.settings import Settings
@@ -57,6 +65,8 @@ ROUTERS = (
     scenario,
     assumptions,
     model_card,
+    uncertainty,
+    plan,
 )
 RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
 GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x
@@ -91,6 +101,22 @@ def _configure_logging() -> None:
     log.setLevel(logging.INFO)
 
 
+def _finite(obj: Any) -> Any:
+    """Replace NaN/inf with their text so a 422 body can always be encoded (D-507)."""
+    if isinstance(obj, float) and not math.isfinite(obj):
+        return str(obj)
+    if isinstance(obj, dict):
+        return {k: _finite(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_finite(v) for v in obj]
+    return obj
+
+
+async def _validation_error(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, RequestValidationError)
+    return JSONResponse({"detail": _finite(jsonable_encoder(exc.errors()))}, status_code=422)
+
+
 def _assumptions_for(profile: str) -> Assumptions:
     try:
         load_profile(profile)
@@ -122,7 +148,10 @@ def create_app(
         t0 = time.perf_counter()
         store = ResultStore(settings.data_dir, base, settings.scenario, settings.result_cache)
         stage_ms = store.load_all()
+        dynamics = DynamicsStore(store, settings.cache_dir, settings.result_cache)
+        stage_ms[settings.scenario].update(dynamics.warm())  # P5: default plan, cached bands
         app.state.store = store
+        app.state.dynamics = dynamics
         app.state.sessions = SessionStore(settings.session_cap)
         app.state.stage_ms = stage_ms
         app.state.startup_ms = 1000 * (time.perf_counter() - t0)
@@ -152,6 +181,7 @@ def create_app(
         telemetry=TELEMETRY_OFF,
     )
     app.state.settings = settings
+    app.add_exception_handler(RequestValidationError, _validation_error)
     for module in ROUTERS:
         app.include_router(module.router, prefix="/api")
 

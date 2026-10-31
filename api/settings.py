@@ -16,6 +16,7 @@ read from the environment.
 | ``CITYRISK_MAX_BODY_BYTES`` | ``65536`` | largest request body accepted (413 above it) |
 | ``CITYRISK_COOKIE_SECURE`` | ``0`` | ``1`` sets ``Secure`` on the session cookie (HTTPS deploys) |
 | ``CITYRISK_COOKIE_SAMESITE`` | ``lax`` | ``lax``, ``strict`` or ``none`` (``none`` needs Secure) |
+| ``CITYRISK_CACHE_DIR`` | ``<data dir>/cache`` | uncertainty cache files (P5; D-012) |
 
 Sessions, cached results and the rate limiter live in one process: run a single worker.
 """
@@ -73,6 +74,7 @@ class Settings:
     max_body_bytes: int
     cookie_secure: bool
     cookie_samesite: SameSite
+    cache_dir: Path
 
     @classmethod
     def from_env(
@@ -101,10 +103,12 @@ class Settings:
             raise ValueError(f"CITYRISK_COOKIE_SAMESITE must be lax, strict or none: {samesite!r}")
         if samesite == "none" and secure_raw != "1":
             raise ValueError("CITYRISK_COOKIE_SAMESITE=none needs CITYRISK_COOKIE_SECURE=1")
+        data = Path(data_dir) if data_dir is not None else Path(_env("CITYRISK_DATA_DIR"))
+        cache_env = os.environ.get("CITYRISK_CACHE_DIR")
         return cls(
             profile=profile or _env("CITYRISK_PROFILE"),
             scenario=scenario or _env("CITYRISK_SCENARIO"),
-            data_dir=Path(data_dir) if data_dir is not None else Path(_env("CITYRISK_DATA_DIR")),
+            data_dir=data,
             cors_origins=origins,
             rate_limit=None if rate.strip().lower() == "off" else rate.strip(),
             session_cap=_positive_int("CITYRISK_SESSION_CAP"),
@@ -113,4 +117,5 @@ class Settings:
             max_body_bytes=_positive_int("CITYRISK_MAX_BODY_BYTES"),
             cookie_secure=secure_raw == "1",
             cookie_samesite=cast(SameSite, samesite),
+            cache_dir=Path(cache_env) if cache_env else data / "cache",
         )

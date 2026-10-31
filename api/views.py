@@ -16,6 +16,7 @@ from api.schemas import (
     AssetOut,
     AssetRecordOut,
     Badge,
+    Band,
     CityOut,
     ContributionOut,
     HopOut,
@@ -56,7 +57,15 @@ def record_badge(asset: Asset, field: str) -> Badge:
     return Badge(kind=kind, detail=f"asset record provenance: {field}")
 
 
-def city_payload(res: Results, profile: str, overrides: Mapping[str, Any]) -> CityOut:
+def band_out(values: Any, b: Badge | EngineBadge) -> Band:
+    """P10/P50/P90 from a length-3 sequence (UncertaintyResult rows)."""
+    lo, mid, hi = (float(v) for v in values)
+    return Band(p10=num(lo, b), p50=num(mid, b), p90=num(hi, b))
+
+
+def city_payload(
+    res: Results, profile: str, overrides: Mapping[str, Any], band: Band | None = None
+) -> CityOut:
     st = res.state
     counts = Counter(a.sector for a in st.assets)
     g = res.gateway
@@ -70,7 +79,7 @@ def city_payload(res: Results, profile: str, overrides: Mapping[str, Any]) -> Ci
         sectors=[SectorCount(sector=s, count=n) for s, n in sorted(counts.items())],
         city_risk=num(res.risk.city_risk, res.b(res.risk.badges["city_risk"])),
         city_risk_se=num(res.risk.city_risk_se, res.b(res.risk.badges["city_risk_se"])),
-        band=None,
+        band=band,
         unit="PHE",
         top_gateways=[
             TopGateway(

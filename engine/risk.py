@@ -79,10 +79,27 @@ def set_down_ever(state: CityState, sets: BoolArray) -> BoolArray:
     return result
 
 
+def unique_rows(sets: BoolArray) -> tuple[BoolArray, npt.NDArray[np.intp]]:
+    """Unique rows of a boolean matrix and the inverse index: ``unique[inverse] == sets``.
+
+    Rows are packed to bytes and deduplicated as 1-D keys: the same sets as
+    ``np.unique(axis=0)`` (in another order) about 30x faster, because that lexsorts every
+    column (D-502). Impacts are per set and batch-independent (D-209), so order never matters.
+    """
+    if sets.shape[0] == 0:
+        return sets.copy(), np.zeros(0, dtype=np.intp)
+    if sets.shape[1] == 0:  # a city with no assets: every row is the empty set (D-512)
+        return sets[:1].copy(), np.zeros(sets.shape[0], dtype=np.intp)
+    packed = np.ascontiguousarray(np.packbits(sets, axis=1))
+    keys = packed.view(np.dtype((np.void, packed.shape[1])))[:, 0]
+    _, first, inverse = np.unique(keys, return_index=True, return_inverse=True)
+    return sets[first], inverse.ravel()
+
+
 def trial_impacts(state: CityState, compromised: BoolArray) -> FloatArray:
     """Impact per trial [T] (unique compromised sets go through the cascade once)."""
-    unique, inverse = np.unique(compromised, axis=0, return_inverse=True)
-    result: FloatArray = set_impacts(state, unique)[inverse.ravel()]
+    unique, inverse = unique_rows(compromised)
+    result: FloatArray = set_impacts(state, unique)[inverse]
     return result
 
 

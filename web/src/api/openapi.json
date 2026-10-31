@@ -82,6 +82,53 @@
         "title": "ActionSpecOut",
         "type": "object"
       },
+      "AlternativeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "compensating_for": {
+            "description": "CVE whose OT-refused patch this replaces",
+            "title": "Compensating For",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "compensating_for"
+        ],
+        "title": "AlternativeOut",
+        "type": "object"
+      },
+      "AssetBand": {
+        "additionalProperties": false,
+        "properties": {
+          "P": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Band"
+          }
+        },
+        "required": [
+          "asset_id",
+          "P",
+          "impact"
+        ],
+        "title": "AssetBand",
+        "type": "object"
+      },
       "AssetDetailOut": {
         "additionalProperties": false,
         "properties": {
@@ -888,6 +935,23 @@
         "title": "ControlTarget",
         "type": "object"
       },
+      "CurvePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "hours",
+          "city_risk"
+        ],
+        "title": "CurvePoint",
+        "type": "object"
+      },
       "Edge": {
         "additionalProperties": false,
         "properties": {
@@ -1459,6 +1523,32 @@
         "title": "Number",
         "type": "object"
       },
+      "OTRefusalOut": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionOut"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeOut"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "alternatives"
+        ],
+        "title": "OTRefusalOut",
+        "type": "object"
+      },
       "PathOut": {
         "additionalProperties": false,
         "properties": {
@@ -1510,6 +1600,171 @@
           "paths"
         ],
         "title": "PathsOut",
+        "type": "object"
+      },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_hours": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "gt": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "default planner.budget_hours (40 h)",
+            "title": "Budget Hours"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          }
+        },
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "PlanOut": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions_overridden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "baseline": {
+            "description": "patch by descending CVSS, OT rule applied",
+            "items": {
+              "$ref": "#/components/schemas/PlanStepOut"
+            },
+            "title": "Baseline",
+            "type": "array"
+          },
+          "baseline_curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "title": "Baseline Curve",
+            "type": "array"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "budget_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "candidates_considered": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "ot_refusals": {
+            "items": {
+              "$ref": "#/components/schemas/OTRefusalOut"
+            },
+            "title": "Ot Refusals",
+            "type": "array"
+          },
+          "ours": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStepOut"
+            },
+            "title": "Ours",
+            "type": "array"
+          },
+          "ours_curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "title": "Ours Curve",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario",
+          "before",
+          "budget_hours",
+          "ours",
+          "baseline",
+          "ours_curve",
+          "baseline_curve",
+          "ot_refusals",
+          "candidates_considered",
+          "trials",
+          "seed",
+          "assumptions_overridden"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanStepOut": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionOut"
+          },
+          "city_risk_after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "compensating_for": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Compensating For",
+            "type": "array"
+          },
+          "cumulative_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "effort_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "action",
+          "effort_hours",
+          "delta",
+          "city_risk_after",
+          "cumulative_hours",
+          "compensating_for"
+        ],
+        "title": "PlanStepOut",
         "type": "object"
       },
       "RefOut": {
@@ -1786,6 +2041,67 @@
           "warnings"
         ],
         "title": "TraceOut",
+        "type": "object"
+      },
+      "UncertaintyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/AssetBand"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "assumptions_overridden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string"
+          },
+          "concentration": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "inner_trials": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "outer_draws": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario",
+          "city_risk",
+          "assets",
+          "outer_draws",
+          "inner_trials",
+          "concentration",
+          "seed",
+          "computed_at",
+          "cached",
+          "assumptions_overridden"
+        ],
+        "title": "UncertaintyOut",
         "type": "object"
       },
       "ValidationError": {
@@ -2669,6 +2985,47 @@
         ]
       }
     },
+    "/api/plan": {
+      "post": {
+        "operationId": "post_plan_api_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Plan",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/api/scenario/{name}": {
       "get": {
         "operationId": "scenario_api_scenario__name__get",
@@ -2708,6 +3065,57 @@
         "summary": "Scenario",
         "tags": [
           "scenario"
+        ]
+      }
+    },
+    "/api/uncertainty": {
+      "get": {
+        "operationId": "get_uncertainty_api_uncertainty_get",
+        "parameters": [
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UncertaintyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Uncertainty",
+        "tags": [
+          "uncertainty"
         ]
       }
     },
