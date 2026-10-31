@@ -26,8 +26,8 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-009 | P0 | minor | Spec says Node 20; dev machine runs Node 24 | RESOLVED | no | CI green on Node 20 |
 | D-010 | P0, P2 | build | `mypy --strict` fails on untyped scipy/networkx | VERIFIED affa836 | no | `make lint` |
 | D-011 | P0 | build | setuptools rejects a flat layout with many top-level packages | VERIFIED be70138 | no | `make setup` |
-| D-012 | P0, P1, P4, P5, P8 | build | Scenario/cache directory layout inconsistent across phases | RESOLVED | no | P1 acceptance; `/scenario` smoke |
-| D-013 | P1 | breaks-test | Byte-identical outputs need explicit serialisation rules | RESOLVED | no | same-seed sha256 test |
+| D-012 | P0, P1, P4, P5, P8 | build | Scenario/cache directory layout inconsistent across phases | VERIFIED fdad5f9 | no | P1 acceptance; `/scenario` smoke |
+| D-013 | P1 | breaks-test | Byte-identical outputs need explicit serialisation rules | VERIFIED fdad5f9 | no | same-seed sha256 test |
 | D-014 | P3 | minor | MSU LR table calibrated on the rows that are replayed | RESOLVED | no | `ml-verify` calib ∩ replay = ∅ |
 | D-015 | P2 | breaks-test | Fixture needs entry weight 0 for non-entry nodes | RESOLVED | no | `test_fixture.py` P(B) = 0.432 |
 | D-016 | P2 | breaks-test | Cascade tolerance must be `>=`, not `>` | RESOLVED | yes (§10.5 wording) | `test_fixture.py` Impact({B}) = 200 |
@@ -58,13 +58,20 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
 | D-101 | P2 (found in P1) | breaks-test | "Remove IT→OT edges → OT loss ≤ 1 %" conflicts with the OT entry weight 0.15 | OPEN | yes (§16.2 threshold) | P2 decision + rewritten test |
 | D-102 | P1, P2 | build | Generator needs named RNG streams before P2 creates `engine/rng.py` | RESOLVED | no | `cityrisk/rng.py`; engine re-exports |
-| D-103 | P1 | minor | CNA CVSS fallback taken from the NVD record, not only a hand file | RESOLVED | no | `test_pick_cvss_falls_back_to_cna` |
-| D-104 | P1 | minor | EPSS API does not report the model version; bulk CSV header does | RESOLVED | no | `test_epss_model_version_recorded` |
-| D-105 | P1, P2 | breaks-test | ATT&CK T0812 (research §10.3 candidate) absent from ICS collection 20.0 | RESOLVED | yes (§10.3 list) | `test_attack_ics_has_research_candidates` |
-| D-106 | P1 | minor | CVE list needs a product `family` so one asset never mixes vendors | RESOLVED | no | `test_cve_families_are_single_asset_type` |
-| D-107 | P1 | breaks-test | `build_meta.json` git sha would make every post-commit rebuild differ | RESOLVED | no | `test_committed_city_matches_a_fresh_build` |
-| D-108 | P1 | minor | City design values need a config home (no magic numbers in code) | RESOLVED | no | `config/city_design.yaml` |
-| D-109 | P1, P2 | build | "All-pairs" edge rules grow quadratically: state profile had 378k edges | RESOLVED | no | `build("state")`: 13,127 edges |
+| D-103 | P1 | minor | CNA CVSS fallback taken from the NVD record, not only a hand file | VERIFIED 6962ef7 | no | `test_pick_cvss_falls_back_to_cna` |
+| D-104 | P1 | minor | EPSS API does not report the model version; bulk CSV header does | VERIFIED 0bdb2ea | no | `test_epss_model_version_recorded` |
+| D-105 | P1, P2 | breaks-test | ATT&CK T0812 (research §10.3 candidate) absent from ICS collection 20.0 | VERIFIED 0bdb2ea | yes (§10.3 list) | `test_attack_ics_has_research_candidates` |
+| D-106 | P1 | minor | CVE list needs a product `family` so one asset never mixes vendors | VERIFIED fdad5f9 | no | `test_cve_families_are_single_asset_type` |
+| D-107 | P1 | breaks-test | `build_meta.json` git sha would make every post-commit rebuild differ | VERIFIED fdad5f9 | no | `test_committed_city_matches_a_fresh_build` |
+| D-108 | P1 | minor | City design values need a config home (no magic numbers in code) | VERIFIED fdad5f9 | no | `config/city_design.yaml` |
+| D-109 | P1, P2 | build | "All-pairs" edge rules grow quadratically: state profile had 378k edges | VERIFIED fdad5f9 | no | `build("state")`: 13,127 edges |
+| D-110 | P1 | should-fix | `fix_available` was false for patched KEV CVEs (Patch tag only) | VERIFIED fdad5f9 | no | `test_fix_fields_follow_nvd`, `test_fix_info_rules` |
+| D-111 | P1, P5 | minor | CVSS source labels (CISA) and v4.0 scores sharing `cvss_base` | VERIFIED 6962ef7 | no | `test_pick_cvss_labels_cisa_sources` |
+| D-112 | P1 | should-fix | No `.gitattributes`; numpy unpinned (byte-identity across machines) | VERIFIED b0b5dc1 | no | `.gitattributes`; `numpy>=2.4,<2.5` |
+| D-113 | P1 | minor | Hospital mix drawn per hospital (11/12 dual-fed); "single-fed" ambiguous | VERIFIED fdad5f9 | yes (§6.6 reading) | `test_hospitals_mix_dual_and_single_fed` |
+| D-114 | P1, P2 | should-fix | Build-metadata hash covered unrelated files, missed real inputs | VERIFIED fdad5f9 | no | committed-city tests stay green when P2 edits config |
+| D-115 | P1, P2 | should-fix | Path-2 cascade to exchanges only held by luck at seed 42 | VERIFIED fdad5f9 | no | `test_narrative_holds_for_other_seeds` |
+| D-116 | P1 | minor | Scenario overrides could silently do nothing or raise the wrong error | VERIFIED fdad5f9 | no | `test_bad_scenario_override_is_rejected` |
 
 ---
 
@@ -172,7 +179,11 @@ Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D
 
 ### P1 — Feeds and generator
 
+Verified this phase: D-012, D-013, D-103–D-116. Still open or pending: D-101 (OPEN, user decision at P2), D-102 (RESOLVED; P2's `engine/rng.py` re-export completes it). A read-only phase-gate review (12 findings, none critical) produced D-110–D-116 and the D-101 addendum.
+
 **D-101 — OT-isolation test vs OT entry weight (OPEN, P2 decides).** *Where:* P2-10 `test_remove_it_ot_edges`, research.md §16.2 vs §10.3. *Problem:* OT assets keep a direct entry weight of 0.15. With every IT→OT edge at f = 0, each OT asset still has P ≥ 0.15 · p_local ≥ 0.15 · P_before, so OT loss cannot drop much below about 15 % of baseline, never ≤ 1 %. *Proposed resolution:* assert that, with all IT→OT edges at f = 0, OT loss equals the "OT direct entry only" baseline within MC error (the network-attributable part goes to zero), instead of a fixed 1 %. *Close by:* P2 records the decision and the rewritten test.
+
+*Phase-gate review addendum (approximate; the reviewer re-implemented §10 roughly, 2–3k trials; P2 must measure):* the same OT entry weight also weakens a demo beat. The Unitronics PLC tops G (≈31 % of city risk), ahead of the power SCADA (≈23 %) and the vendor VPN (≈21 %). Segmenting jump host → HMI removes only ≈7 %, because the PLC (p_local 0.85 from its KEV floor) can be entered directly at weight 0.15. research.md §18's "segment jump host→HMI: big drop" is therefore weakly supported. The KEV-VPN-vs-decoy, MFA-vs-decoy-patch and backup-tolerance tests are reported to hold (G(VPN) ≈ 7.3 M vs G(mail) ≈ 43). **Decision for the user at P2:** keep `entry_weight.ot = 0.15` and reword the demo beat, or limit direct OT entry (a §11 value change), and record the choice here.
 
 **D-102 — shared RNG helper.** *Where:* P2-2 puts `stream()` in `engine/rng.py`, but the P1 generator needs the same stable named streams first. *Resolution:* `cityrisk/rng.py` defines `stream(seed, name)` (crc32 of the name, never `hash()`); P2's `engine/rng.py` re-exports it so `engine/` keeps importing only allowed packages. *Proof:* generator determinism tests; P2 architecture test.
 
@@ -189,6 +200,20 @@ Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D
 **D-108 — city design lives in config.** *Where:* P1-B1–B3 (sector compositions, ranges, backup durations, edge and dependency rules). *Problem:* CLAUDE.md forbids magic numbers in code, and P1 needs dozens of synthetic design values. *Resolution:* `config/city_design.yaml` holds them all (every value `SYNTHETIC`). One builder serves all sectors (`build_sector`) instead of seven near-identical functions, because the sectors differ only in configuration. Other profiles scale the demo composition by largest remainder. *Proof:* generator tests; `test_scale_composition_matches_targets`.
 
 **D-109 — edge counts at scale.** *Where:* P1-B3 rules with `mode: all` and the redundant signalling group. *Problem:* every-source-to-every-destination rules grow quadratically. The `state` profile (5,000 assets) produced 377,989 network edges and 46,018 dependencies, far beyond the sparse operation research.md §4.2 expects and too large for P2's Monte Carlo. *Resolution:* `edges.max_fan_in: 3` (each destination connects from at most 3 sources, a round-robin window, drawn in sorted order) and `control.max_redundant_providers: 2`. Demo groups are all within the caps, so the demo city is byte-identical to the uncapped build. *Result:* demo 161 edges / 176 dependencies; city 1,594 / 1,125; state 13,127 / 9,388 (average out-degree about 2.6). *Proof:* profile builds recorded in the P1 handoff.
+
+**D-110 — fix fields.** *Where:* `generator/vulns.py` (P1-B6). *Problem:* `fix_available`/`fix_type` came only from NVD's "Patch" reference tag, so 19 of 32 demo rows said "no fix". That included the three KEV FortiOS CVEs, CVE-2023-6448 (fixed in VisiLogic 9.9.00, research.md §19) and the decoy (MailEnable "before 8.60"). *Resolution:* the NVD cache now keeps every reference tag (re-fetched 2026-10-31). `fix_info` applies, in order: Patch tag → `patch`; version wording ("before", "prior to", "through", "and earlier") → `upgrade`; Vendor Advisory or Release Notes tag → `patch`; Mitigation tag → `config`; otherwise `none`. It is a documented heuristic over FEED data, not a vendor-confirmed fix status. *Proof:* `test_fix_fields_follow_nvd`, `test_fix_info_rules`.
+
+**D-111 — CVSS source and version.** *Where:* `feeds/fetch_nvd.py::pick_cvss`. *Problem:* every non-NVD metric was labelled CNA, although the schema has CISA. Two listed CVEs (CVE-2025-12768, CVE-2025-13036, Rockwell PSIRT) have only CVSS v4.0 scores, which share the `cvss_base` column with v3.1. *Resolution:* sources ending `@hq.dhs.gov` / `@cisa.dhs.gov` (CISA ICS-CERT as CNA) are labelled `CISA`; the three current non-NVD picks are genuine vendor CNAs (Siemens, Rockwell). The version stays visible in `cvss_vector` (`CVSS:4.0/…`); the frozen v1 schema has no version column. P5's CVSS-first baseline must treat v4.0 and v3.1 scores as comparable only approximately (noted for P5). *Proof:* `test_pick_cvss_labels_cisa_sources`.
+
+**D-112 — byte-identity across machines.** *Problem:* a Windows checkout with `core.autocrlf=true` rewrites committed LF files and breaks every sha256 check. NumPy gives no cross-release promise for `Generator.integers/choice/normal` (NEP 19), so a newer numpy in CI could change every generated byte. *Resolution:* `.gitattributes` (`* text=auto eol=lf`, `data/** -text`); `numpy>=2.4,<2.5` in pyproject. *Proof:* committed-city tests in CI.
+
+**D-113 — hospital mix and "single-fed".** *Where:* P1-B3 and B4, research.md §6.6 ("some dual-fed with 24 h diesel; others single-fed with 4–12 h diesel"; path 1 "→ 3 hospitals", phase guide "3 single-fed hospitals"). *Problem:* dual feeding was a coin flip per hospital, giving 11 of 12 dual-fed at seed 42, and the path-1 hospitals were dual-fed for power. *Resolution:* exactly `round(share × n)` consumers per type are dual-fed (6 of 12 hospitals), and the path-1 hospitals are chosen among single power-fed hospitals; their water comes only from the narrative pump. "Single-fed" is read as single power feed plus single water feed. *Proof:* `test_hospitals_mix_dual_and_single_fed`.
+
+**D-114 — build-metadata hash scope.** *Where:* `generator/build_city.py::inputs_sha256` (D-107). *Problem:* the hash covered every `config/*` and `cityrisk/*.py` file, including files the generator never reads (`actions.json`, `controls.json`, `mc_trials`). P2 adding `config/attack_map.yaml` or lowering `mc_trials` would therefore make P1's committed data drift and conflict across parallel branches. It also missed `data/feeds/cna_cvss.json`, the feed loaders and the schemas. *Resolution:* an explicit `INPUT_FILES` list of what the build reads, plus feed shas, plus the effective values (seed, chosen profile's sector counts, scenario and overrides). *Proof:* committed-city tests; P2 can edit other config without touching `data/city/`.
+
+**D-115 — path-2 cascade robustness.** *Where:* `generator/narrative.py` (P1-B4). *Problem:* "substations feed exchanges and signals" was checked as "some feeder in the power group is SCADA-controlled". Core exchanges are always dual-fed, so with one uncontrolled feeder a SCADA compromise took down no exchange. Seed 42 happened to work; seeds 10, 23, 26 and 31 did not, while every test passed. *Resolution:* the cascade itself is checked with `boolean_closure(deps, {power_scada})`. A consumer that escapes it gets an all-controlled power group; `narrative.json` lists the path-2 consumers; `assert_narrative` and a 24-seed test enforce it. *Proof:* `test_narrative_holds_for_other_seeds`.
+
+**D-116 — scenario validation.** *Where:* `generator/scenarios.py`, `config/scenarios.yaml`. *Problem:* the vendor_compromise override `shared_creds: true` was a no-op (VND-01 already shares credentials in baseline), contradicting "never silently do nothing". Unknown roles or a missing `set` raised KeyError. *Resolution:* the no-op override is removed. Overrides that change nothing, unknown roles and missing `set` now raise ScenarioError. *Proof:* `test_bad_scenario_override_is_rejected`.
 
 ### P2 — Engine core
 

@@ -5,7 +5,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | Phase | Branch | Status |
 |---|---|---|
 | P0 Scaffold | `phase-0-scaffold` | DONE 2026-10-31 |
-| P1 Feeds + generator | `phase-1-feeds-generator` | not started |
+| P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
 | P2 Engine core | `phase-2-engine-core` | not started |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
 | P4 API | `phase-4-api` | not started |
@@ -47,3 +47,45 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - `load_assumptions(path)` accepts the fixture-only file P2 needs (D-015).
   - Environment: Python 3.11.0, numpy 2.4.6, pandas **3.1.0** (copy-on-write and string dtype defaults), scipy 1.17.1, pydantic 2.14.2, fastapi 0.162.0, httpx 0.28.1, mypy 2.4.1, ruff 0.17.3, pytest 9.2.0.
   - D-009 stays open until GitHub Actions shows a green run on Node 20.
+
+## P1 — Feed cache and synthetic city generator — DONE 2026-10-31
+- Commit: b0b5dc1. Steps: P1-A1 e04f3e4 … P1-A6 0bdb2ea, P1-B1 1695740 … P1-B8 2a7a896. Phase-gate review fixes: P1-R1 6962ef7, P1-R2 fdad5f9, P1-R3 b0b5dc1.
+- Acceptance: all green, run from a fresh clone of the branch:
+  ```
+  CITYRISK_ALLOW_NET=1 make feeds -> kev 1766 (catalog 2026.10.30), attack_ics 104 (collection 20.0),
+                                     epss 43 (model v2026.06.15, scores 2026-10-30), nvd 43
+  make feeds (offline; also with outbound network denied by sandbox-exec) -> cache verified against manifest
+  make seed (demo, cold process)   -> 0.22 s wall (build 0.07 s); same for all four scenarios
+  git status after make seed for every scenario -> clean (no diff)
+  make lint -> clean | make test -> 146 passed (also with network denied)
+  PYTHONHASHSEED 0 / 1 / 12345    -> byte-identical to the committed data
+  city profile  -> 600 assets, 1,594 edges, 1,119 dependencies (0.2 s)
+  state profile -> 5,000 assets, 13,127 edges, 9,387 dependencies (about 3 s)
+  ```
+- Produced:
+  - `data/feeds/`: `kev.json`, `epss.json`, `nvd.json` (with reference tags), `attack_ics.json`, `cna_cvss.json` (empty fallback), `manifest.json`; `feeds/cve_list.yaml` (43 CVEs, 24 product families).
+  - `data/city/{baseline,vendor_compromise,iot_botnet,insider_sldc}/`: `assets.json, dependencies.csv, network_edges.csv, vulnerabilities.csv, vendors.csv, narrative.json, build_meta.json`.
+  - Loaders: `feeds.fetch_kev.load_kev()`, `feeds.fetch_nvd.load_nvd()`, `feeds.fetch_epss.load_epss()`, `feeds.fetch_attack_ics.load_attack_ics()`, `feeds.manifest.read_manifest()`.
+  - Helpers: `cityrisk.io.read_csv(path, model)` (typed for the strict models), `read_json`; `cityrisk.rng.stream(seed, name)`.
+  - Build entry point: `generator.build_city.build(profile, scenario="baseline", seed=None)`.
+  - Design config: `config/city_design.yaml`.
+- Narrative and anchor IDs (demo baseline; machine-readable in `data/city/baseline/narrative.json`):
+  - **Vendor VPN `PWR-001`** (FortiOS family): KEV CVE-2018-13379, CVE-2022-42475, CVE-2023-27997, all ransomware "Known"; `shared_vendor_creds`.
+  - **Path 1:** `PWR-001` → `PWR-002` jump host → `WTR-002` water HMI → `WTR-004` Unitronics PLC (CVE-2023-6448, `default_creds`, unpatchable) → `WTR-009` "Water Pump Stn-2" → hospitals `HLT-001`, `HLT-004`, `HLT-006` (single-fed).
+  - **Path 2:** `PWR-001` → `PWR-003` power SCADA → 9 substations. A SCADA compromise reaches exchanges `TEL-002`, `TEL-003` and traffic controllers `ICC-007, ICC-009, ICC-010, ICC-011, ICC-012`.
+  - **Segment edge:** `PWR-002` → `WTR-002`.
+  - **Decoy `ITS-001`:** CVE-2015-9280 (MailEnable), CVSS 10.0, EPSS 0.018, not in KEV, no path into OT.
+  - **Replay targets:** HAI → `WTR-009`; MSU → `PWR-015` "Substation-07".
+  - **Anchors:** dual-fed hospital `HLT-002`; diesel hospital `HLT-008` fed by `PWR-018` (restore 6 h, diesel 8 h).
+- Demo counts for the runtime budget (§10.10 estimated ~260 edges / ~150 dependencies): 90 assets, **161 network edges, 168 dependencies**, 32 vulnerabilities.
+- `feeds/cve_list.yaml` sent to the ML collaborator: **not yet**. Send it with `config/assumptions.yaml` (seed, lr_bins, lr_clip); the P3 contract needs both.
+- Deviations from research.md: D-105 (ATT&CK T0812 absent from collection 20.0), D-113 ("single-fed" read as single power and single water feed). D-101 is open (the §16.2 "≤ 1 %" threshold; decision at P2).
+- Defects: opened D-101…D-116; verified D-012, D-013, D-103…D-116; D-102 RESOLVED (P2 completes it); D-101 OPEN.
+- Open for next phase (P2):
+  - **D-101 needs your decision before P2's ranking tests.** The OT entry weight 0.15 makes "remove IT→OT edges → OT loss ≤ 1 %" impossible and weakens the "segment jump host → HMI" demo beat (approximate review numbers in D-101).
+  - `engine/rng.py` re-exports `cityrisk.rng.stream` (D-102). Load CSVs with `cityrisk.io.read_csv`, then the models.
+  - ATT&CK IDs come from `data/feeds/attack_ics.json`. T0812 is absent, so map default credentials to T0859 (D-105).
+  - Assets with neither CVEs nor floor weaknesses (hospitals, directory/file servers, signal controllers) have p_local 0 and fail only through cascades.
+  - Two historian CVEs carry CVSS v4.0 scores in `cvss_base` (vector shows the version, D-111).
+  - Editing `config/assumptions.yaml`, `profiles.yaml` or `actions.json` does not touch `data/city/` (D-114). Changing any generator input requires `make seed` for all four scenarios and committing the result.
+  - GitHub Actions status is still unconfirmed (D-009); the repo is private.
