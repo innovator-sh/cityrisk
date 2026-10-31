@@ -35,6 +35,11 @@ dev = [
     "scipy-stubs",
     "types-PyYAML",
 ]
+# Optional LLM explainer, off by default (P7-4; D-708): the official Claude SDK, imported only
+# when CITYRISK_LLM=1. 2.x sends API version 2026-10-21.
+llm = [
+    "anthropic>=2.0,<3",
+]
 
 # Flat layout with several top-level packages: setuptools refuses to auto-discover (D-011).
 [tool.setuptools.packages.find]
@@ -60,6 +65,11 @@ plugins = ["pydantic.mypy"]
 # ml/replay.py reads parquet with pandas, which ships no type stubs (P5-1).
 [[tool.mypy.overrides]]
 module = ["pandas", "pandas.*"]
+ignore_missing_imports = true
+
+# llm/provider.py imports the optional anthropic SDK lazily; CI may not install the llm extra.
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

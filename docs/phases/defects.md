@@ -138,6 +138,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-705 | P7 | minor | Facts `numbers` and validator could disagree on formats | RESOLVED | no | `test_explain_numbers_grounded` |
 | D-706 | P7 | minor | Incident draft `first_observed` source unstated | RESOLVED | no | `test_incident_draft_fields_from_config` |
 | D-707 | P7 | minor | Which compliance references apply to an asset | RESOLVED | no | `test_compliance_only_from_config` |
+| D-708 | P7 | minor | "Temperature 0" cannot be sent to current Claude models | RESOLVED | no | `test_claude_request_shape` |
 | D-601 | P6 | minor | Mock API serves a recorded engine snapshot, not the guide's "obviously fake" values | RESOLVED | no (P6-1 wording) | `web/mock/record_snapshot.py`; MOCK flag in the header; contract tests |
 | D-602 | P6 | minor | Provenance rendered as a shape mark with a hover tooltip, not a coloured chip | RESOLVED | no (P6-3 wording) | `data-badge` on every mark; badge unit and e2e tests |
 | D-603 | P0, P6 | minor | Vite 5 stays; Recharts 2 is upstream-deprecated (closes D-039) | RESOLVED | no | `npm audit --omit=dev` reports 0 |
@@ -504,6 +505,8 @@ Verified this phase (index updated): D-022, D-023, D-024, D-301, D-302, D-303. O
 **D-706 — first observed.** *Where:* P7-6. *Resolution:* the timestamp of the first attack-labelled timeline point for the asset in the current buffer, else `null` (no anomaly seen). *Proof:* `test_incident_draft_fields_from_config`.
 
 **D-707 — compliance references for an asset.** *Where:* P7-5. *Resolution:* refs for each action that applies to the asset (its candidate actions, D-405), from `controls.json` `actions`; `topics.asset_inventory` always; `topics.vendor` when the asset has a vendor; `topics.incident_draft` for power-sector assets (CEA Regulations 2026). Nothing outside `controls.json`; `verified: false` refs carry `tag: "UNVERIFIED"` (none today). *Proof:* `test_compliance_only_from_config`.
+
+**D-708 — temperature 0 and the Claude backend.** *Where:* P7-4 ("Temperature 0", "JSON mode on"), research.md §15. *Problem:* current Claude models reject `temperature` (HTTP 400), and so does every model on API version `2026-10-21`; the official Python SDK 2.x has no such parameter. *Resolution:* two backends. The Claude backend (default when `CITYRISK_LLM_BASE_URL` is unset) goes through the official `anthropic` SDK, an optional extra (`pip install -e .[llm]`) imported only when the LLM is on, so the default install and the tests never need it. It sends no temperature, gets JSON through structured outputs (`output_config.format`, a JSON schema for `{summary, why, fix}`), takes the model from `CITYRISK_LLM_MODEL` (default `claude-opus-5-5`) and turns on the server-side refusal fallback where the model supports it. The local backend (`CITYRISK_LLM_BASE_URL`, an OpenAI-compatible server, §15's sovereign option) sends temperature 0 and JSON mode as the guide says. Correctness never rests on temperature: the validator strips ungrounded sentences, any failure, refusal or malformed reply falls back to the template, and the API keeps one brief per asset and result set, so a page reload shows the same text. *Proof:* `test_claude_request_shape`, `test_local_request_shape`, `test_llm_failure_falls_back_to_template`.
 
 
 ### P8 — Ship
