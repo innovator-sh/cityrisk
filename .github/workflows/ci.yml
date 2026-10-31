@@ -30,6 +30,8 @@ jobs:
       # tests/conftest.py blocks all non-loopback network access unless CITYRISK_ALLOW_NET=1
       - name: Test (network disabled inside tests)
         run: make test
+        env:
+          CITYRISK_SKIP_PERF: "1"  # p95 timing is checked locally and by make bench (phase_4_api.md P4-6)
 
       - name: Web lint + build
         working-directory: web
