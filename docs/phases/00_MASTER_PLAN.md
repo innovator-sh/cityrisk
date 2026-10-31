@@ -74,6 +74,7 @@ Critical path: **P0 → P1 → P2 → P4 → P5 → P8**. P3 and P6 are slack co
 - **Offline at demo time:** no network calls outside `feeds/` (dev-time only). Tests run with network disabled.
 - **Licences:** our code Apache-2.0. HAI and MSU data are never committed (`data/external/` is git-ignored).
 - **Commit discipline:** one commit per numbered step in a phase guide; message prefix `P<n>-<step>:`.
+- **Branching:** one branch per phase; bring it up to date with `git merge main` before work starts; merge into `main` by pull request as soon as the phase's acceptance passes (critical path in order P1 → P2 → P4 → P5 → P8; P3 and P6 whenever ready). Shared files are append-only per phase. Defect IDs are phase-prefixed (`D-<phase><nn>`, see `defects.md`).
 - **Stop conditions:** if an acceptance check cannot pass because of an upstream defect, do not patch around it. Write the defect into `docs/PHASE_STATUS.md` under `Blocked`, and stop.
 
 ---

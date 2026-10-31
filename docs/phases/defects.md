@@ -4,7 +4,8 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 
 ## How to use
 
-- **New finding:** add a row to the index and a short entry under the current phase's log, using the next free ID. State where it is (file + §), what breaks, the resolution, and the test that will prove it.
+- **IDs:** D-001…D-041 are the pre-P0 and P0 series. From P1 on, IDs carry the phase number so parallel branches never collide: P1 → D-101, D-102…; P2 → D-201…; P3 → D-301…; P4 → D-401…; P5 → D-501…; P6 → D-601…; P7 → D-701…; P8 → D-801….
+- **New finding:** add a row to the index and a short entry under the current phase's log, using the next free ID in your phase's series. State where it is (file + §), what breaks, the resolution, and the test that will prove it.
 - **Status:** `OPEN` = needs a decision or work · `RESOLVED` = guide or spec fixed, not yet proven · `VERIFIED` = the named test passed (add the commit sha) · `WONTFIX` = accepted with a reason (user-visible ones also go into `docs/LIMITATIONS.md`).
 - **Severity:** `blocks-demo` · `breaks-test` (a phase's acceptance would fail as written) · `build` (setup, tooling, integration) · `minor`.
 - **Dev? = yes:** the resolution deviates from `research.md`. `research.md` is never edited silently; every deviation is listed here and in the phase handoff block.
