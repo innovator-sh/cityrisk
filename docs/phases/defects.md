@@ -23,19 +23,19 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-006 | P0, P5 | minor | Constants introduced by later phases | VERIFIED 816a261 | yes (adds keys to §11) | `test_config_loads` |
 | D-007 | P0, P3 | build | `.gitignore` would ignore contract JSON files | VERIFIED be70138 | no | `git check-ignore` shows the 5 files tracked |
 | D-008 | P0, P6 | build | `create-vite@latest` scaffolds React 19; pins say React 18 | VERIFIED affa836 | no | `npm ls react vite` |
-| D-009 | P0 | minor | Spec says Node 20; dev machine runs Node 24 | RESOLVED | no | CI green on Node 20 |
+| D-009 | P0 | minor | Spec says Node 20; dev machine runs Node 24 | VERIFIED user-confirmed CI | no | CI green on Node 20 |
 | D-010 | P0, P2 | build | `mypy --strict` fails on untyped scipy/networkx | VERIFIED affa836 | no | `make lint` |
 | D-011 | P0 | build | setuptools rejects a flat layout with many top-level packages | VERIFIED be70138 | no | `make setup` |
 | D-012 | P0, P1, P4, P5, P8 | build | Scenario/cache directory layout inconsistent across phases | VERIFIED fdad5f9 | no | P1 acceptance; `/scenario` smoke |
 | D-013 | P1 | breaks-test | Byte-identical outputs need explicit serialisation rules | VERIFIED fdad5f9 | no | same-seed sha256 test |
 | D-014 | P3 | minor | MSU LR table calibrated on the rows that are replayed | RESOLVED | no | `ml-verify` calib ∩ replay = ∅ |
-| D-015 | P2 | breaks-test | Fixture needs entry weight 0 for non-entry nodes | RESOLVED | no | `test_fixture.py` P(B) = 0.432 |
-| D-016 | P2 | breaks-test | Cascade tolerance must be `>=`, not `>` | RESOLVED | yes (§10.5 wording) | `test_fixture.py` Impact({B}) = 200 |
-| D-017 | P2 | breaks-test | E1 and two-parent checks impossible through the schema path | RESOLVED | no | `test_propagation.py` |
-| D-018 | P2 | breaks-test | String in numpy seed list crashes | RESOLVED | no | `test_same_seed_identical` |
-| D-019 | P2, P5 | breaks-test | Common random numbers break if actions change array shapes | RESOLVED | no | `test_control_never_raises_risk` |
-| D-020 | P2 | build | P2's MODEL-branch test depended on the ML drop | RESOLVED | no | likelihood MODEL-branch unit test |
-| D-021 | P2, P3 | minor | MODEL badge source: model card vs `metrics.json` | RESOLVED | no | `test_provenance.py` |
+| D-015 | P2 | breaks-test | Fixture needs entry weight 0 for non-entry nodes | VERIFIED 5df6401 | no | `test_fixture.py` P(B) = 0.432 |
+| D-016 | P2 | breaks-test | Cascade tolerance must be `>=`, not `>` | VERIFIED 5df6401 | yes (§10.5 wording) | `test_fixture.py` Impact({B}) = 200 |
+| D-017 | P2 | breaks-test | E1 and two-parent checks impossible through the schema path | VERIFIED 5df6401 | no | `test_propagation.py` |
+| D-018 | P2 | breaks-test | String in numpy seed list crashes | VERIFIED d23517c | no | `test_same_seed_identical` |
+| D-019 | P2, P5 | breaks-test | Common random numbers break if actions change array shapes | VERIFIED d23517c | no | `test_control_never_raises_risk` |
+| D-020 | P2 | build | P2's MODEL-branch test depended on the ML drop | VERIFIED d23517c | no | likelihood MODEL-branch unit test |
+| D-021 | P2, P3 | minor | MODEL badge source: model card vs `metrics.json` | VERIFIED d23517c | no | `test_provenance.py` |
 | D-022 | P3, P5 | breaks-test | LR table bins, edges and score orientation underspecified | RESOLVED | no | `test_lr_table.py` rebuild; `ml-verify` |
 | D-023 | P3 | minor | MSU has no gate; smoothing could read the future | OPEN | yes (adds a gate) | collaborator confirms; `ml-verify` |
 | D-024 | P3 | build | ML split tests needed datasets that are never committed | RESOLVED | no | `test_ml_splits.py` in CI |
@@ -56,8 +56,8 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | OPEN | no | P6 decision recorded |
 | D-040 | P0 | minor | Makefile deviates from the guide's literal lines (venv, guards) | VERIFIED e05add9 | no | `tests/test_stubs.py` |
 | D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
-| D-101 | P2 (found in P1) | breaks-test | "Remove IT→OT edges → OT loss ≤ 1 %" conflicts with the OT entry weight 0.15 | OPEN | yes (§16.2 threshold) | P2 decision + rewritten test |
-| D-102 | P1, P2 | build | Generator needs named RNG streams before P2 creates `engine/rng.py` | RESOLVED | no | `cityrisk/rng.py`; engine re-exports |
+| D-101 | P2 (found in P1) | breaks-test | "Remove IT→OT edges → OT loss ≤ 1 %" conflicts with the OT entry weight 0.15 | VERIFIED dcfbeae | yes (§11 `entry_weight.ot` 0.15 → 0.0) | `test_remove_it_ot_edges`; measurements below |
+| D-102 | P1, P2 | build | Generator needs named RNG streams before P2 creates `engine/rng.py` | VERIFIED dcfbeae | no | `cityrisk/rng.py`; engine re-exports |
 | D-103 | P1 | minor | CNA CVSS fallback taken from the NVD record, not only a hand file | VERIFIED 6962ef7 | no | `test_pick_cvss_falls_back_to_cna` |
 | D-104 | P1 | minor | EPSS API does not report the model version; bulk CSV header does | VERIFIED 0bdb2ea | no | `test_epss_model_version_recorded` |
 | D-105 | P1, P2 | breaks-test | ATT&CK T0812 (research §10.3 candidate) absent from ICS collection 20.0 | VERIFIED 0bdb2ea | yes (§10.3 list) | `test_attack_ics_has_research_candidates` |
@@ -72,6 +72,20 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-114 | P1, P2 | should-fix | Build-metadata hash covered unrelated files, missed real inputs | VERIFIED fdad5f9 | no | committed-city tests stay green when P2 edits config |
 | D-115 | P1, P2 | should-fix | Path-2 cascade to exchanges only held by luck at seed 42 | VERIFIED fdad5f9 | no | `test_narrative_holds_for_other_seeds` |
 | D-116 | P1 | minor | Scenario overrides could silently do nothing or raise the wrong error | VERIFIED fdad5f9 | no | `test_bad_scenario_override_is_rejected` |
+| D-201 | P2 | critical | Impact-cache eviction read keys it had just cleared (KeyError) | VERIFIED 4ef8316 | no | `test_cache_eviction_never_loses_a_value` |
+| D-202 | P2 | should-fix | `segment` on a unidirectional edge raised f from 0 to 0.1 (order-dependent) | VERIFIED 4ef8316 | no | `test_segment_never_undoes_a_stronger_control`, sweep |
+| D-203 | P2 | build | G re-ran every trial for every asset | VERIFIED 4ef8316 | no | `test_gateway_value_from_row_subsets_equals_full_rerun` |
+| D-204 | P2, P5 | should-fix | `apply()` refreshed away array-level edits (a patch could raise risk) | VERIFIED 4ef8316 | no | `test_apply_keeps_array_overrides` |
+| D-205 | P2, P5 | should-fix | `copy()` shared dependency arrays; uniforms cache too large at scale | VERIFIED 4ef8316 | no | `test_copy_does_not_share_dependency_arrays` |
+| D-206 | P2 | should-fix | CVE-model predictions used and MODEL-badged without a passed gate | VERIFIED 4ef8316 | no | `test_model_branch_needs_a_passed_gate` |
+| D-207 | P2 | minor | Action effects unvalidated; refusal alternatives could be no-ops | VERIFIED 4ef8316 | no | `test_invalid_action_effects_rejected`, OT-refusal test |
+| D-208 | P2 | minor | Cascade recovery rule reads §10.5 "when all its groups are back" differently | VERIFIED d23517c | yes (§10.5 reading) | `test_recovery_when_no_group_is_failing` |
+| D-209 | P2 | minor | Batched vs single impact differed by 1 ulp (cache-order dependence) | VERIFIED 4ef8316 | no | `test_impact_is_batch_independent` |
+| D-210 | P2 | minor | Trials ignored `profiles.yaml` `mc_trials` | VERIFIED 4ef8316 | no | `test_trials_come_from_the_profile` |
+| D-211 | P2, P5 | should-fix | Bench overstated what-if speed; `backup_upgrade` p95 was 0.98 s | VERIFIED 651ade5 | no | `make bench`; `test_tolerance_fast_path_equals_full_recompute` |
+| D-212 | P2, P4, P8 | build | `city` profile (600 assets) misses the startup and what-if budget | OPEN | no | measured numbers below; P4 serves `demo` |
+| D-213 | P2 | minor | Tests that proved less than claimed (no-op targets, same-process determinism, oracle %) | VERIFIED d23517c | no | `test_control_lowers_risk`, `test_determinism.py`, `test_fixture_pct.py` |
+| D-214 | P2 | minor | Badge details and architecture-test gaps | VERIFIED d23517c | no | provenance and transitive architecture tests |
 
 ---
 
@@ -216,6 +230,46 @@ Verified this phase: D-012, D-013, D-103–D-116. Still open or pending: D-101 (
 **D-116 — scenario validation.** *Where:* `generator/scenarios.py`, `config/scenarios.yaml`. *Problem:* the vendor_compromise override `shared_creds: true` was a no-op (VND-01 already shares credentials in baseline), contradicting "never silently do nothing". Unknown roles or a missing `set` raised KeyError. *Resolution:* the no-op override is removed. Overrides that change nothing, unknown roles and missing `set` now raise ScenarioError. *Proof:* `test_bad_scenario_override_is_rejected`.
 
 ### P2 — Engine core
+
+Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), D-015–D-021, D-101, D-102, D-201–D-211, D-213, D-214. Open: D-212. A read-only phase-gate review found 15 issues (one critical); D-201–D-214 record them. The same review cross-checked percolation against a brute-force BFS (40 random graphs) and the cascade against a scalar reference (60 random dependency graphs), with zero mismatches.
+
+**D-101 — resolution: `entry_weight.ot = 0.0` (measured 2026-10-31, demo baseline, 5,000 trials).** The user asked phase 2 to measure the question and settle it.
+
+| `entry_weight.ot` | city risk (PHE) | segment jump host → HMI | OT compromise left after cutting every IT→OT edge | top gateways by G |
+|---|---|---|---|---|
+| 0.15 (research.md §11) | 33,355,223 | −7.2 % | 80.7 % | PLC 31 %, SCADA 21 %, VPN 20 % |
+| 0.05 | 23,250,882 | −14.1 % | 54.3 % | VPN 34 %, SCADA 29 %, PLC 27 % |
+| **0.0 (decided)** | 17,874,513 | **−20.4 %** | **0.0 %** | **VPN 48 %**, SCADA 37 %, exchange 30 %, jump host 23 % |
+
+*Why:* at 0.15, about 81 % of OT compromise needs no network path, so no network control can touch it. That contradicts three other parts of research.md: the §16.1 oracle (which itself sets OT entry to 0 for its PLC), the §16.2 "≤ 1 %" test, and the §18 demo story (vendor VPN as the gateway, segmentation as the big lever). §0.2 names the §16 fixture as the oracle. *Decision:* OT assets are entered only through modelled network paths by default; insider access is modelled by the `insider_sldc` scenario. The value stays an editable ASSUMPTION (P4's `PUT /assumptions` can set 0.15 live, a sensitivity demo). `tests/test_config_loads.py` pins it as an explicit deviation. *Test (§16.2 as resolved):* with every IT→OT network edge at f = 0, no OT asset is compromised in any trial. With IT and OT fully separated (network edges and IT→OT service dependencies), OT-sector loss is ≤ 1 % of baseline (it is 0). The network cut alone leaves 2.9 % OT-zone loss, all from the 9 IT→OT service dependencies (e.g. a cell tower losing its corporate telecom exchange), which network segmentation cannot remove. *For P8:* LIMITATIONS must say "OT entered only via modelled network paths by default; insider access via scenario and the `entry_weight.ot` assumption".
+
+**D-201 — impact cache eviction (critical).** *Where:* `engine/risk.py::set_impacts`. *Problem:* past the size limit the cache was cleared before results were read back, so keys that had been hits raised KeyError. On demo, about 200 `backup_upgrade` what-ifs would trigger it, and on the city profile G alone would. *Resolution:* one cache per cascade signature, LRU over signatures; results are filled into the output before anything is evicted. *Proof:* `test_cache_eviction_never_loses_a_value`.
+
+**D-202 — controls that undo stronger controls.** *Where:* `engine/whatif.py`. *Problem:* `segment` set `firewalled` (f 0.1) even on a `unidirectional` edge (f 0): unidirectional then segment gave 32.08 vs 21.12, so `run_whatif` depended on action order and a control could raise risk. *Resolution:* segmentation applies only when it lowers `seg_base`; MFA and monitoring can only be switched on. *Proof:* `test_segment_never_undoes_a_stronger_control`; `test_no_control_ever_raises_risk` sweeps action × target combinations.
+
+**D-203 — G cost.** *Where:* `engine/risk.py::gateway_values`. *Problem:* G re-ran all T trials for every asset. *Resolution:* with common random numbers, making `a` uncompromisable can only change trials in which `a` was compromised, so only those rows are re-run (`percolate(rows=…)`). The result is bit-identical to a full rerun, and assets with P = 0 are skipped. Demo G: 3.4 s → 2.0 s. `ranked_gateway_values` adds the guide's top-N fallback (exact for the top N by R plus the narrative assets; `G_approx = R` elsewhere, flagged in `exact_mask` and the badge). *Proof:* `test_gateway_value_from_row_subsets_equals_full_rerun`, `test_ranked_fallback_marks_approximate_values`.
+
+**D-204 — overrides survive `apply()`.** *Problem:* `apply()` ends with `refresh()`, which recomputed p_local and f from records and silently dropped array-level edits (an f = 0 cut, P5's LR-updated priors, P5's Beta draws). A patch could then appear to raise risk (+83.81 on mini_city). *Resolution:* `CityState.override_p_local` and `override_edge_factor` record overrides that `refresh()` re-applies and `copy()` carries. *For P5:* an override pins the value, so a later what-if on that asset's vulnerabilities will not move it. P5's LR update should re-apply its odds multiplier after any `apply()`. *Proof:* `test_apply_keeps_array_overrides`.
+
+**D-205 — shared state in `copy()`.** *Problem:* `copy()` shared the mutable `DepGroups`, so jittering a copy's tolerances (P5-3) corrupted the baseline. The uniforms cache (16 entries) held about 1.8 GB at city size. *Resolution:* `DepGroups.copy()`; cache of 4. *Proof:* `test_copy_does_not_share_dependency_arrays`.
+
+**D-206 — CVE-model gate.** *Where:* `engine/likelihood.py`, contradicting D-021. *Problem:* a prediction was used, and badged `MODEL` with no metric, even with no passed `cve_xgb` gate. *Resolution:* a prediction is used only when `metrics.json` shows a passed gate; otherwise p_v = 0 with a warning and a GRAPH badge. EPSS covers every listed CVE today, so current results are unchanged. *Proof:* `test_model_branch_needs_a_passed_gate`.
+
+**D-207 — action validation.** *Problem:* effects were not validated (`bool("false")` is True, negative tolerance deltas, typos surfaced late); the OT rule ran before the CVE's existence check; refusal alternatives included no-ops. *Resolution:* `Action` validates effect keys against its target and value types (controls may only switch protections on; tolerance deltas > 0). Updated records are re-validated through the models, and alternatives are kept only if a dry run changes something. *Proof:* `test_invalid_action_effects_rejected`, `test_ot_rule_refuses_patch_with_alternatives`.
+
+**D-208 — cascade recovery rule.** *Where:* `engine/cascade.py`, research.md §10.5 ("a consumer comes back up when all its groups are back"). *Problem:* the code brings a consumer up as soon as no group is lost for ≥ its tolerance, which differs from the literal text. *Example:* power (tolerance 0, provider back at 2 h) plus water (tolerance 8 h, provider back at 6 h): the code gives 2 h lost, the literal reading 6 h. *Resolution:* kept, because it is physically right (the hospital runs on its water tanks once power returns), and pinned by a test. Deviates from §10.5's wording. *Proof:* `test_recovery_when_no_group_is_failing`.
+
+**D-209 — batch-independent impact.** *Problem:* `hours @ loss_rate` (BLAS) gave results differing by 1 ulp between batch and single-row calls, so cached impacts depended on call history. *Resolution:* row-wise sums. *Proof:* `test_impact_is_batch_independent`.
+
+**D-210 — trials from the profile.** *Problem:* only `assumptions.mc_trials` was read, so `profiles.state.mc_trials = 2000` never applied, and the guide's remedy ("reduce mc_trials in profiles.yaml") did nothing. *Resolution:* `CityState.mc_trials` comes from `profiles.yaml` for `assumptions.profile`; trial badges name the source, or say "override". *Proof:* `test_trials_come_from_the_profile`.
+
+**D-211 — what-if timing.** *Problem:* the bench timed only a cache-warm `segment` what-if (0.066 s). `backup_upgrade` changes cascade inputs and re-cascaded every unique set (p95 0.98 s on demo). *Resolution:* the bench times every action type over distinct targets from a cold cache. An exact tolerance-only fast path re-cascades only the sets in which every provider of the changed group is ever down (the Monte Carlo is unaffected by dependencies). Demo: `backup_upgrade` p95 0.98 → 0.21 s; worst p95 over all types 0.21 s. *Proof:* `make bench`, `test_tolerance_fast_path_equals_full_recompute`.
+
+**D-212 — city profile runtime (OPEN).** *Measured 2026-10-31 (600 assets, 1,594 edges, 1,119 dependencies, 5,000 trials):* every trial is a unique compromised set, so evaluation takes about 19 s cold. With exact G for only the top 20 + narrative assets (25), G takes 125 s; startup is 146 s; what-ifs run at about 0.9 s; peak RSS about 1 GB. research.md §10.10's budget is for the 90-asset demo, which meets it with wide margins. *Path:* fewer trials for `city` (`profiles.yaml`), a smaller top-N, and a faster cascade (restrict to the dependency subgraph, early exit for sets without dependency effects, numba; research.md §4.2 scale path). P4 serves `demo`. *Close by:* P8 or a scale follow-up records the chosen remedy.
+
+**D-213 — tests that proved less than they claimed.** *Problem:* 3 of 9 "control never raises risk" cases were exact no-ops. `test_same_seed_identical` could not catch salted `hash()` seeding. The oracle's percentage column was never compared with engine output. *Resolution:* `test_control_lowers_risk` (effective targets, delta < 0; remove_default_creds on a variant where its floor decides) plus the sweep. `test_determinism.py` compares digests across three `PYTHONHASHSEED` values in subprocesses. `test_fixture_pct.py` checks −70.4 / −2.8 / −80.4 against engine output (the oracle file is untouched).
+
+**D-214 — badge details and architecture test.** *Problem:* `trials` badges always said `mc_trials`; non-EDR assets carried an `edr_factor` assumption badge; the no-score contribution had a free-text ASSUMPTION badge; hop and changed-asset badges listed no assumption keys. The architecture test skipped relative and transitive imports. *Resolution:* truthful details (profile key or override, SYNTHETIC "no EDR", GRAPH for no score, keys listed). The architecture test resolves relative imports with importlib and walks first-party imports transitively. *Proof:* `tests/test_provenance.py`, `tests/test_architecture.py`.
 
 ### P3 — ML drop / P3-INT
 

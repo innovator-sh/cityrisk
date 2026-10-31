@@ -6,7 +6,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 |---|---|---|
 | P0 Scaffold | `phase-0-scaffold` | DONE 2026-10-31 |
 | P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
-| P2 Engine core | `phase-2-engine-core` | not started |
+| P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
 | P4 API | `phase-4-api` | not started |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
@@ -89,3 +89,38 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
   - Two historian CVEs carry CVSS v4.0 scores in `cvss_base` (vector shows the version, D-111).
   - Editing `config/assumptions.yaml`, `profiles.yaml` or `actions.json` does not touch `data/city/` (D-114). Changing any generator input requires `make seed` for all four scenarios and committing the result.
   - GitHub Actions status is still unconfirmed (D-009); the repo is private.
+
+## P2 — Engine core (test-first against the §16 oracle) — DONE 2026-10-31
+- Commit: d23517c. Steps: P2-1 5df6401 (oracle tests, written first and failing with ModuleNotFoundError) … P2-10 dcfbeae. Phase-gate review fixes: P2-R1 4ef8316, P2-R2 651ade5, P2-R3 d23517c.
+- Acceptance: all green, run from a fresh clone of the branch:
+  ```
+  pytest tests/test_fixture.py        -> every §16.1 row: analytic exact, Monte Carlo within 3 SE
+     MC on mini_city: P(A,B,M) 0.906/0.434/0.299; city risk 107.9 ± 1.4 (107.4); G(A,B,M) 104.9/86.8/3.0;
+     segment -70.3 % (-70.4), patch M -2.8 %, unidirectional -80.4 %
+  pytest tests/test_ranking_demo.py   -> green on demo (KEV VPN G about 230,000x the CVSS-10 decoy)
+  make bench (demo, cold)             -> startup 3.0 s (target < 20 s); worst what-if p95 0.21 s
+                                         (target < 1.0 s); G exact for all 90 assets
+  mypy --strict engine cityrisk       -> clean | make lint -> clean
+  make test                           -> 221 passed (also with outbound network denied)
+  engine/ imports nothing from api/web/llm/ml/feeds/generator, transitively (test_architecture.py)
+  make seed after P2                  -> no diff in data/city (P2's assumptions change does not touch it, D-114)
+  ```
+- Produced (P4 wraps exactly these):
+  - `state.CityState.from_dir(path, assumptions, predictions=None) -> CityState`. Overrides: `override_p_local(asset_id, v)`, `override_edge_factor(edge_index, v)`. `trace(asset_id) -> LikelihoodTrace`; `mc_trials` comes from profiles.yaml.
+  - `attack_mc.run(state, trials=None, seed=None) -> MCResult(compromised, P, trials, seed, badges)`; `attack_mc.top_paths(state, target, k=3) -> list[AttackPath(hops[Hop(asset_id, p_local, f_in, attack_ids)], prob)]`.
+  - `cascade.cascade(state, down0[U,V]) -> hours_lost[U,V]`; `impact.impact(state, hours_lost) -> [U]`.
+  - `risk.evaluate(state, trials=None, seed=None) -> RiskResult(city_risk, city_risk_se, P, impact_single, R, trials, seed, badges)`; `risk.city_risk(...) -> float`.
+  - `risk.gateway_values(state, trials=None, seed=None, assets=None) -> GatewayResult(G, G_se, exact_mask, computed, badges)`; `risk.ranked_gateway_values(state, risk_result, top_n, must_include=None)`; `risk.urgency_bands(G, assumptions) -> list['24h'|'7d'|'30d']`.
+  - `whatif.ActionInstance(id, target)` with targets `ASSET:CVE`, `SRC->DST`, `ASSET` or group id. `whatif.apply(state, actions) -> (CityState, [Refusal(action, reason, alternatives)])`; `whatif.run_whatif(state, actions, trials=None, seed=None) -> WhatIfResult(before, after, delta, delta_se, delta_pct, changed_assets, refusals, badges)`. `delta = after - before` (negative means risk removed).
+  - `provenance.Badge(kind, detail)`; every result dataclass has `badges: dict[field, Badge]`; `unbadged_numeric_fields(obj)` for P4's badge walker.
+  - `config/attack_map.yaml` (ATT&CK IDs, all checked against the cache; T0859 instead of the absent T0812).
+- Fixture: seed 42, 5,000 trials (profiles.demo), report checks at 20,000 trials (`tests/test_propagation.py`).
+- G is exact for all 90 demo assets; the top-N fallback (`ranked_gateway_values`) exists for larger profiles.
+- Deviations from research.md: **`entry_weight.ot` 0.15 → 0.0** (D-101, measured; table in defects.md); cascade recovery rule (D-208); §16.2 test as resolved in D-101; attack map uses T0859 for default credentials (D-105).
+- Defects: opened D-201…D-214. Verified D-009 (user confirmed GitHub Actions green), D-015–D-021, D-101, D-102, D-201–D-211, D-213, D-214. **D-212 OPEN:** the city profile (600 assets) misses the runtime budget: startup 146 s with top-25 G, what-ifs about 0.9 s.
+- Open for next phases:
+  - P4: serve the `demo` profile (D-212). `/whatif` p95 must be measured per action type (the slow type is `backup_upgrade`, now 0.21 s p95). Keep one process-wide `CityState` per scenario; the impact cache is process-local.
+  - P4/P7: `CityState.trace(asset_id)` gives the "why" trace (contributions with FEED/MODEL/ASSUMPTION badges, floors, EDR). Refusals carry only alternatives that would change something.
+  - P5: apply LR-updated priors with `override_p_local`, and re-apply them after any `apply()` (D-204). Copy before jittering tolerances (D-205). `backup_upgrade` what-ifs take the exact fast path, which matters for the planner's dependency candidates.
+  - P5: two historian CVEs are CVSS v4.0 in `cvss_base` (D-111); the CVSS-first baseline ranks them with v3.1 scores.
+  - P8: LIMITATIONS must state the D-101 default (OT entered only via modelled network paths; insider access via scenario and the assumption slider).
