@@ -19,7 +19,7 @@ test.describe('overview', () => {
   })
 
   test('shows a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
-    const status = page.getByRole('term').filter({ hasText: 'City risk' }).locator('..')
+    const status = page.locator('dl[aria-label="City status"]')
     await expect(status.locator('[data-badge="GRAPH"]').first()).toBeVisible()
     if (!REAL) await expect(page.getByTestId('mock-flag')).toBeVisible()
     else await expect(page.getByTestId('mock-flag')).toHaveCount(0)
@@ -64,7 +64,12 @@ test.describe('overview', () => {
   })
 
   test('shows the P10 to P90 range and the plan with both curves', async ({ page }) => {
-    await expect(page.getByText('Likely range')).toBeVisible()
+    await expect(page.locator('[data-term="likelyRange"]')).toBeVisible()
+    // Jargon has a plain definition on hover or focus.
+    await expect(page.locator('[data-term="phe"]').first()).toHaveAttribute(
+      'data-tip',
+      /Person-hour equivalents/,
+    )
     await expect(page.locator('#plan path.recharts-line-curve')).toHaveCount(2)
     await expect(page.locator('#plan [data-number]').first()).toBeVisible()
   })
@@ -103,10 +108,38 @@ test.describe('overview', () => {
     await expect(mark).toBeVisible()
   })
 
-  test('graph views: lanes, service impact and the offline map', async ({ page }) => {
-    await expect(page.locator('#path canvas').first()).toBeVisible()
+  test('attack path: every step is labelled and every other asset is a named group', async ({
+    page,
+  }) => {
+    const panel = page.locator('#path')
+    await expect(panel.getByText('How an attacker could get from the internet')).toBeVisible()
+    // The step label says how the attacker moves and how likely it is, with a provenance mark.
+    await expect(panel.getByText(/chance/).first()).toBeVisible()
+    // Assets off the route are counted in a group per column, never drawn as anonymous dots.
+    const group = panel.getByRole('button', { name: /other assets?/ }).first()
+    await expect(group).toBeVisible()
+    await group.click()
+    await expect(panel.getByRole('list', { name: /Other assets/ })).toBeVisible()
+    await expect(panel.locator('canvas')).toHaveCount(0)
+  })
+
+  test('service impact: backup hours, named groups and a status word on every service', async ({
+    page,
+  }) => {
     await page.getByRole('tab', { name: 'Service impact' }).click()
-    await expect(page.getByText(/affected assets are down/)).toBeVisible()
+    const panel = page.locator('#path')
+    await expect(panel.getByText(/dependent assets are down/)).toBeVisible()
+    await expect(panel.getByText(/backup/).first()).toBeVisible()
+    await expect(panel.getByText(/substations?/).first()).toBeVisible()
+    // Colour is never the only signal: each listed service says Down or Holding.
+    const states = panel.getByText(/^(Down|Holding)$/)
+    expect(await states.count()).toBeGreaterThan(1)
+    await panel.getByRole('button', { name: /Show all \d+ named services/ }).click()
+    expect(await states.count()).toBeGreaterThan(6)
+    expect(await bareNumbers(page)).toEqual([])
+  })
+
+  test('the offline map', async ({ page }) => {
     await page.getByRole('tab', { name: 'Map' }).click()
     await expect(page.locator('.leaflet-container')).toBeVisible()
     await expect(page.locator('.leaflet-interactive')).not.toHaveCount(0)

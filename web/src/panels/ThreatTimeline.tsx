@@ -18,6 +18,7 @@ import type { ReplaySource, ThreatLevel, TimelinePoint } from '../api/types'
 import { threatRows, type ThreatRow } from '../chartData'
 import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
+import { Term } from '../components/Term'
 import { fmtPhe, fmtProbFine } from '../format'
 import { useTokens } from '../graph/tokens'
 import { useActivity } from '../state/activity'
@@ -177,8 +178,9 @@ export function ThreatTimeline() {
             {names.get(latestPoint.asset_id) ?? latestPoint.asset_id}
           </strong>
           : chance of compromise <Num n={latestPoint.p_before} format={fmtProbFine} /> without the
-          replay, <Num n={latestPoint.p_after} format={fmtProbFine} /> with it. Evidence from this
-          tick multiplies the odds by <Num n={latestPoint.lr} format={(v) => `${v.toFixed(2)}`} />
+          replay, <Num n={latestPoint.p_after} format={fmtProbFine} /> with it.{' '}
+          <Term k="evidence" /> multiplies the odds by{' '}
+          <Num n={latestPoint.lr} format={(v) => `${v.toFixed(2)}`} />
           {latestPoint.attack ? ', and the replay labels this tick as an attack' : ''}.
         </p>
       ) : null}
@@ -251,13 +253,20 @@ export function ThreatTimeline() {
           </LineChart>
         </ResponsiveContainer>
       </div>
+      <p className="mt-3 max-w-[78ch] text-[13px] text-ink3">
+        The line is the whole city's risk. It barely moves during a replay: in this city the device
+        being replayed already counts as lost in the baseline simulation, so more evidence about it
+        cannot raise city-wide risk. What changes is that device's own chance of compromise, shown
+        above the chart.
+      </p>
       {timeline.data.kev_markers.length ? (
         <p className="mt-3 text-[13px] text-ink3">
-          Exploited-flaw listings on these assets:{' '}
+          Flaws on these assets that CISA lists as exploited in the wild, with the date each was
+          listed:{' '}
           {timeline.data.kev_markers.map((k, i) => (
             <span key={`${k.cve_id}-${k.asset_id}`}>
               {i ? ', ' : ''}
-              {k.cve_id} (added {k.date_added})
+              {k.cve_id} ({k.date_added})
             </span>
           ))}
           <ProvenanceMark

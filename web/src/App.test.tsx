@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 // Canvas and map libraries need a real browser; they are covered by the Playwright suite.
-vi.mock('react-cytoscapejs', () => ({ default: () => <div data-testid="cytoscape" /> }))
 vi.mock('./graph/MapView', () => ({ MapView: () => <div data-testid="map" /> }))
 
 function renderApp() {

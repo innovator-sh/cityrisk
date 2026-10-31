@@ -38,6 +38,15 @@ export function fmtProbFine(p: number): string {
   return `${Math.round(pct)}%`
 }
 
+/** What a dependency link carries, in plain words. */
+export const DEP_LABEL: Record<string, string> = {
+  power: 'Power',
+  water: 'Water',
+  telecom: 'Telecom',
+  control: 'Control signals',
+  data: 'Data',
+}
+
 /** "1 asset", "2 assets". */
 export const fmtAssets = (n: number): string => `${n} ${n === 1 ? 'asset' : 'assets'}`
 

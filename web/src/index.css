@@ -176,7 +176,14 @@
     border: 1.5px solid var(--c);
     border-radius: 50%;
   }
-  .mark::after {
+  .term {
+    position: relative;
+    cursor: help;
+    text-decoration: underline dotted var(--ink3);
+    text-underline-offset: 3px;
+  }
+  .mark::after,
+  .term::after {
     content: attr(data-tip);
     position: absolute;
     z-index: 300;
@@ -202,7 +209,9 @@
     transition: opacity 0.12s;
   }
   .mark:hover::after,
-  .mark:focus-visible::after {
+  .mark:focus-visible::after,
+  .term:hover::after,
+  .term:focus-visible::after {
     opacity: 1;
   }
 }

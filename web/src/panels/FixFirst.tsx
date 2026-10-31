@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useAssets } from '../api/hooks'
 import type { AssetSummary } from '../api/types'
+import { Term } from '../components/Term'
 import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
 import { fmtCvss, fmtPct, fmtUrgency, SECTOR_LABEL } from '../format'
@@ -94,8 +95,12 @@ export function FixFirst() {
             <th className="w-11 pb-2 pl-3 font-normal">#</th>
             <th className="pb-2 font-normal">Asset</th>
             <th className="pb-2 pr-3 text-right font-normal">City risk removed</th>
-            <th className="pb-2 pr-3 text-right font-normal">CVSS</th>
-            <th className="pb-2 pr-3 text-right font-normal">Fix within</th>
+            <th className="pb-2 pr-3 text-right font-normal">
+              <Term k="cvss" />
+            </th>
+            <th className="pb-2 pr-3 text-right font-normal">
+              <Term k="fixWithin" />
+            </th>
           </tr>
         </thead>
         <tbody>

@@ -57,7 +57,7 @@ export function PlanChart() {
           height="100%"
           initialDimension={{ width: 800, height: 320 }}
         >
-          <LineChart data={rows} margin={{ top: 12, right: 112, bottom: 8, left: 8 }}>
+          <LineChart data={rows} margin={{ top: 12, right: 112, bottom: 30, left: 8 }}>
             <CartesianGrid stroke={tokens.line} vertical={false} />
             <XAxis
               dataKey="hours"
@@ -66,13 +66,28 @@ export function PlanChart() {
               tickFormatter={(v: number) => `${v} h`}
               stroke={tokens.ink3}
               tickLine={false}
+              label={{
+                value: 'Hours of fixing work',
+                position: 'insideBottom',
+                offset: -18,
+                fill: tokens.ink3,
+                fontSize: 12.5,
+              }}
             />
             <YAxis
               tickFormatter={(v: number) => fmtPhe(v)}
               stroke={tokens.ink3}
               tickLine={false}
               axisLine={false}
-              width={56}
+              width={70}
+              label={{
+                value: 'City risk left (PHE)',
+                angle: -90,
+                position: 'insideLeft',
+                offset: 4,
+                fill: tokens.ink3,
+                fontSize: 12.5,
+              }}
             />
             <Tooltip content={<Tip />} cursor={{ stroke: tokens.line2 }} />
             <Line

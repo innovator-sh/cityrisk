@@ -1,6 +1,7 @@
 import { useCity, usePlan } from '../api/hooks'
 import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
+import { Term } from '../components/Term'
 import { fmtPct, fmtPhe } from '../format'
 import { useSelection } from '../state/selection'
 import { GraphPanel } from './GraphPanel'
@@ -53,19 +54,23 @@ export function Finding() {
       ) : null}
       <dl className="mt-6 flex" aria-label="City status">
         <div className="pr-6">
-          <dt className="text-[13px] text-ink3">City risk</dt>
+          <dt className="text-[13px] text-ink3">
+            <Term k="cityRisk" />
+          </dt>
           <dd className="text-xl font-medium tracking-tight">
             {city.data ? <Num n={city.data.city_risk} format={fmtPhe} unit="PHE" /> : '…'}
           </dd>
           {city.data?.band ? (
             <dd className="mt-0.5 text-[13px] text-ink3">
-              Likely range <Num n={city.data.band.p10} format={fmtPhe} /> to{' '}
+              <Term k="likelyRange" /> <Num n={city.data.band.p10} format={fmtPhe} /> to{' '}
               <Num n={city.data.band.p90} format={fmtPhe} unit="PHE" />
             </dd>
           ) : null}
         </div>
         <div className="border-l border-line2 px-6">
-          <dt className="text-[13px] text-ink3">Threat level</dt>
+          <dt className="text-[13px] text-ink3">
+            <Term k="threatLevel" />
+          </dt>
           <dd className="text-xl font-medium tracking-tight">
             {city.data ? LEVEL[city.data.threat_level.level] : '…'}
             <ProvenanceMark

@@ -333,6 +333,7 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Python on the merged code (Windows laptop): ruff and mypy clean; pytest 650 passed, 19 skipped, 1 failed (D-621: a P5 test that sends SIGINT, which Windows cannot do).
 - Defects: D-601..D-621. **OPEN:** D-609 (KEV markers sit under the chart, not on the replay axis). D-519 (P5's decision: the city threat level stays Baseline on real data) shows in the panel as a flat city-risk line; the replayed asset's probability is what moves.
 - Error boundaries (D-620): each Overview section and the drawer fail on their own, so one panel cannot blank the page.
+- Clarity pass (D-622, raised by the user): attack path and service impact redrawn with every mark named, backup hours shown, a glossary on hover, plain labels for every setting. Unit tests 74; e2e 15 on the mock and 14 on the real API.
 - Light theme (D-619): header switch, dark by default, AA contrast enforced by `src/theme.test.ts` in both themes, canvas libraries follow the theme live.
 - Not done: explain and compliance panels (P7; the Explain tab is a template until then); layout checks at 1366x768 and 1920x1080 and a keyboard and screen-reader pass.
 - For P8: run `make run` with one worker; the mock fixtures were recorded before the real replay data was committed (D-528, D-529), so they hold the synthetic fallback; re-record with `python web/mock/record_snapshot.py` if the demo mock should show real HAI scores.

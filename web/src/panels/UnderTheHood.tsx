@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Markdown from 'react-markdown'
 import { useAssumptions, useModelCard, usePutAssumptions, useResetAssumptions } from '../api/hooks'
 import type { AssumptionItem } from '../api/types'
+import { assumptionLabel } from '../assumptionLabels'
 import { Num } from '../components/Num'
 import { useActivity } from '../state/activity'
 
@@ -97,7 +98,10 @@ function Assumptions() {
         <tbody>
           {items.map((it) => (
             <tr key={it.key} className="border-b border-line">
-              <td className="py-2.5">{it.key}</td>
+              <td className="py-2.5 pr-4">
+                <span className="block">{assumptionLabel(it.key)}</span>
+                <span className="block text-[12px] text-ink3">{it.key}</span>
+              </td>
               <td className="py-2.5 text-right">
                 <Num n={it.value} format={fmtAssumption} />
               </td>

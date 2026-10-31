@@ -36,7 +36,7 @@ export function GraphPanel() {
             </button>
           ))}
         </div>
-        <span className="text-[13px] text-ink3">Select any point for details</span>
+        <span className="text-[13px] text-ink3">Click a name for details</span>
       </div>
       {view === 'path' ? <AttackPathView /> : null}
       {view === 'impact' ? <ImpactView /> : null}
