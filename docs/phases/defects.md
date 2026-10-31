@@ -56,6 +56,12 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | OPEN | no | P6 decision recorded |
 | D-040 | P0 | minor | Makefile deviates from the guide's literal lines (venv, guards) | VERIFIED e05add9 | no | `tests/test_stubs.py` |
 | D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
+| D-101 | P2 (found in P1) | breaks-test | "Remove IT→OT edges → OT loss ≤ 1 %" conflicts with the OT entry weight 0.15 | OPEN | yes (§16.2 threshold) | P2 decision + rewritten test |
+| D-102 | P1, P2 | build | Generator needs named RNG streams before P2 creates `engine/rng.py` | RESOLVED | no | `cityrisk/rng.py`; engine re-exports |
+| D-103 | P1 | minor | CNA CVSS fallback taken from the NVD record, not only a hand file | RESOLVED | no | `test_pick_cvss_falls_back_to_cna` |
+| D-104 | P1 | minor | EPSS API does not report the model version; bulk CSV header does | RESOLVED | no | `test_epss_model_version_recorded` |
+| D-105 | P1, P2 | breaks-test | ATT&CK T0812 (research §10.3 candidate) absent from ICS collection 20.0 | RESOLVED | yes (§10.3 list) | `test_attack_ics_has_research_candidates` |
+| D-106 | P1 | minor | CVE list needs a product `family` so one asset never mixes vendors | RESOLVED | no | `test_cve_families_are_single_asset_type` |
 
 ---
 
@@ -162,6 +168,18 @@ Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D
 **D-041 — copyright line.** *Where:* P0-1 step 1 ("LICENSE … copyright 'CityRisk contributors'"). *Problem:* editing the Apache-2.0 text itself is discouraged. *Resolution:* LICENSE is the official text, verbatim (sha256 `cfc7749b96f6…`); `NOTICE` carries "Copyright 2026 CityRisk contributors" and the data-licence notes. *Proof:* be70138.
 
 ### P1 — Feeds and generator
+
+**D-101 — OT-isolation test vs OT entry weight (OPEN, P2 decides).** *Where:* P2-10 `test_remove_it_ot_edges`, research.md §16.2 vs §10.3. *Problem:* OT assets keep a direct entry weight of 0.15. With every IT→OT edge at f = 0, each OT asset still has P ≥ 0.15 · p_local ≥ 0.15 · P_before, so OT loss cannot drop much below about 15 % of baseline, never ≤ 1 %. *Proposed resolution:* assert that, with all IT→OT edges at f = 0, OT loss equals the "OT direct entry only" baseline within MC error (the network-attributable part goes to zero), instead of a fixed 1 %. *Close by:* P2 records the decision and the rewritten test.
+
+**D-102 — shared RNG helper.** *Where:* P2-2 puts `stream()` in `engine/rng.py`, but the P1 generator needs the same stable named streams first. *Resolution:* `cityrisk/rng.py` defines `stream(seed, name)` (crc32 of the name, never `hash()`); P2's `engine/rng.py` re-exports it so `engine/` keeps importing only allowed packages. *Proof:* generator determinism tests; P2 architecture test.
+
+**D-103 — CNA CVSS fallback.** *Where:* P1-A4 ("leave `cvss_source` empty; the generator fills from a hand-maintained `cna_cvss.json`"). *Problem:* the NVD 2.0 record already carries the CNA's metric (type `Secondary`) when NVD has not scored a CVE, so a hand file would copy data that is already in the feed. *Resolution:* `pick_cvss` prefers NVD Primary, then CNA Secondary (v3.1 > v3.0 > v4.0 > v2); `data/feeds/cna_cvss.json` stays as the last-resort hand file (empty today). Three listed CVEs are CNA-scored. *Proof:* `test_pick_cvss_falls_back_to_cna`, `test_every_listed_cve_has_cvss`.
+
+**D-104 — EPSS model version.** *Where:* P1-A3 ("store the model version string reported by the API"). *Problem:* the FIRST API reports only `"version": "1.0"` (the API's own version). *Resolution:* read `#model_version:…,score_date:…` from the first 4 KB of the daily bulk CSV (`epss.empiricalsecurity.com`, reached via the old `epss.cyentia.com` redirect), and keep it only if its score date matches the API's. Cached value: `v2026.06.15`, consistent with research.md's "v5 since 15 Jun 2026". This also verifies the bulk URL that research.md §7 marked unverified. *Proof:* `test_epss_model_version_recorded`, `test_parse_bulk_header`.
+
+**D-105 — ATT&CK T0812 missing.** *Where:* research.md §10.3 candidate list (T0883, T0812, T0859, T0886, T0866, T0831), used by P2 `config/attack_map.yaml`. *Problem:* T0812 (Default Credentials) is absent from the active techniques of ATT&CK for ICS collection 20.0 (revoked or deprecated); the other five exist. *Resolution:* P2 must not map anything to T0812; default credentials map to T0859 (Valid Accounts), which exists. Changes research.md's candidate list. *Proof:* `test_attack_ics_has_research_candidates`; P2's attack-map test.
+
+**D-106 — CVE product families.** *Where:* P1-A6 (entries carry only `cve_id, intended_asset_type, note`). *Problem:* without a product line, the vulnerability join could hang a Fortinet and a Palo Alto CVE on the same VPN appliance, or Siemens and Rockwell CVEs on one PLC. *Resolution:* each entry has a `family`; the generator gives each asset exactly one family and attaches only that family's CVEs. The demo's narrative VPN is pinned to `fortinet_fortios` (three KEV, ransomware-linked CVEs), so the MailEnable decoy is the only CVSS 10.0 in the demo city. *Proof:* `test_cve_families_are_single_asset_type`; generator tests.
 
 ### P2 — Engine core
 

@@ -1,0 +1,40 @@
+{
+  "feeds": {
+    "attack_ics": {
+      "fetched_at": "2026-10-31T12:21:00Z",
+      "model_version": "20.0",
+      "name": "attack_ics",
+      "path": "data/feeds/attack_ics.json",
+      "record_count": 104,
+      "sha256": "8abb3ec0b7edb9ac18230624dd3e9c1310ae950ef568f5c63fd71baae68b9b77",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/ics-attack/ics-attack.json"
+    },
+    "epss": {
+      "fetched_at": "2026-10-31T12:21:01Z",
+      "model_version": "v2026.06.15",
+      "name": "epss",
+      "path": "data/feeds/epss.json",
+      "record_count": 43,
+      "sha256": "c76eb8c7628ee36db89cdfccbd17c93373a35a9b8b9152889ad1c9f9086cf8ff",
+      "url": "https://api.first.org/data/v1/epss"
+    },
+    "kev": {
+      "fetched_at": "2026-10-31T12:12:01Z",
+      "model_version": null,
+      "name": "kev",
+      "path": "data/feeds/kev.json",
+      "record_count": 1766,
+      "sha256": "3aa9cf3c01f116362a29d111702979175453c425e3733bde80fc4f6f8e2294e5",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    },
+    "nvd": {
+      "fetched_at": "2026-10-31T12:26:34Z",
+      "model_version": null,
+      "name": "nvd",
+      "path": "data/feeds/nvd.json",
+      "record_count": 43,
+      "sha256": "cfae9db8f73c637e1065d20c57fe817ce286505ac053e9a761adef2139deeacf",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    }
+  }
+}

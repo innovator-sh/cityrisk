@@ -1,0 +1,186 @@
+# CVE list (P1-A6). About 40 real CVEs, chosen from fetched KEV and NVD data, never from memory.
+# Selection rule (feeds/discover_cves.py prints the candidates):
+#   - VPN gateways: KEV entries for Fortinet, Palo Alto, Ivanti, Citrix remote-access products,
+#     preferring knownRansomwareCampaignUse = Known.
+#   - ICS: every KEV entry for Siemens/Rockwell/Schneider/Unitronics that maps to a city asset type,
+#     plus NVD keyword-search candidates published 2019+ whose CPE vendor matches the family,
+#     ranked by CVSS then recency, with a few lower-score entries for spread.
+#   - Mandatory: CVE-2023-6448 (Unitronics, default admin password).
+#   - Decoy: the only mail-server CVE with an NVD CVSS 10.0 found by product search (not in KEV).
+#   - No other CVSS 10.0 CVE is placed on OT assets. The demo VPN is pinned to fortinet_fortios, so the
+#     decoy is the only 10.0 in the demo city (CVE-2024-3400, also 10.0, appears only in larger profiles).
+# `family` = one product line; the generator gives each asset one family and attaches only its CVEs.
+# Notes are copied from the KEV vulnerability name or the NVD description.
+cves:
+  - cve_id: CVE-2023-27997
+    intended_asset_type: vpn_gateway
+    family: fortinet_fortios
+    note: "KEV: Fortinet FortiOS and FortiProxy SSL-VPN Heap-Based Buffer Overflow Vulnerability"
+  - cve_id: CVE-2022-42475
+    intended_asset_type: vpn_gateway
+    family: fortinet_fortios
+    note: "KEV: Fortinet FortiOS Heap-Based Buffer Overflow Vulnerability"
+  - cve_id: CVE-2018-13379
+    intended_asset_type: vpn_gateway
+    family: fortinet_fortios
+    note: "KEV: Fortinet FortiOS SSL VPN Path Traversal Vulnerability"
+  - cve_id: CVE-2024-3400
+    intended_asset_type: vpn_gateway
+    family: paloalto_panos
+    note: "KEV: Palo Alto Networks PAN-OS Command Injection Vulnerability"
+  - cve_id: CVE-2025-0282
+    intended_asset_type: vpn_gateway
+    family: ivanti_connect_secure
+    note: "KEV: Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability"
+  - cve_id: CVE-2023-46805
+    intended_asset_type: vpn_gateway
+    family: ivanti_connect_secure
+    note: "KEV: Ivanti Connect Secure and Policy Secure Authentication Bypass Vulnerability"
+  - cve_id: CVE-2023-4966
+    intended_asset_type: vpn_gateway
+    family: citrix_netscaler_gateway
+    note: "KEV: Citrix NetScaler ADC and NetScaler Gateway Buffer Overflow Vulnerability"
+  - cve_id: CVE-2019-19781
+    intended_asset_type: vpn_gateway
+    family: citrix_netscaler_gateway
+    note: "KEV: Citrix ADC, Gateway, and SD-WAN WANOP Appliance Code Execution Vulnerability"
+  - cve_id: CVE-2023-6448
+    intended_asset_type: plc
+    family: unitronics_vision
+    note: "KEV: Unitronics Vision PLC and HMI Insecure Default Password Vulnerability"
+  - cve_id: CVE-2024-27768
+    intended_asset_type: plc
+    family: unitronics_unistream
+    note: "NVD: Unitronics Unistream Unilogic – Versions prior to 1.35.227 - CWE-22: 'Path Traversal' may allow RCE"
+  - cve_id: CVE-2024-27769
+    intended_asset_type: plc
+    family: unitronics_unistream
+    note: "NVD: Unitronics Unistream Unilogic – Versions prior to 1.35.227 - CWE-200: Exposure of Sensitive Information to an ..."
+  - cve_id: CVE-2016-8562
+    intended_asset_type: plc
+    family: siemens_s7
+    note: "KEV: Siemens SIMATIC CP 1543-1 Improper Privilege Management Vulnerability"
+  - cve_id: CVE-2020-15782
+    intended_asset_type: plc
+    family: siemens_s7
+    note: "NVD: A vulnerability has been identified in SIMATIC Drive Controller family (All versions < V2.9.2), SIMATIC ET ..."
+  - cve_id: CVE-2021-37185
+    intended_asset_type: plc
+    family: siemens_s7
+    note: "NVD: A vulnerability has been identified in SIMATIC Drive Controller family (All versions >= V2.9.2 < V2.9.4), ..."
+  - cve_id: CVE-2021-22681
+    intended_asset_type: plc
+    family: rockwell_logix
+    note: "KEV: Rockwell Multiple Products Insufficient Protected Credentials Vulnerability"
+  - cve_id: CVE-2023-3595
+    intended_asset_type: plc
+    family: rockwell_logix
+    note: "NVD: Where this vulnerability exists in the Rockwell Automation 1756 EN2* and 1756 EN3* ControlLogix communication ..."
+  - cve_id: CVE-2022-1161
+    intended_asset_type: plc
+    family: rockwell_logix
+    note: "NVD: An attacker with the ability to modify a user program may change user program code on some ControlLogix, ..."
+  - cve_id: CVE-2018-7842
+    intended_asset_type: plc
+    family: schneider_modicon_m580
+    note: "NVD: A CWE-290: Authentication Bypass by Spoofing vulnerability exists in all versions of the Modicon M580, ..."
+  - cve_id: CVE-2020-7540
+    intended_asset_type: plc
+    family: schneider_modicon_m580
+    note: "NVD: A CWE-306: Missing Authentication for Critical Function vulnerability exists in the Web Server on Modicon ..."
+  - cve_id: CVE-2021-22699
+    intended_asset_type: pump_station
+    family: schneider_modicon_m2xx
+    note: "NVD: Improper Input Validation vulnerability exists in Modicon M241/M251 logic controllers firmware prior to ..."
+  - cve_id: CVE-2020-7565
+    intended_asset_type: pump_station
+    family: schneider_modicon_m2xx
+    note: "NVD: A CWE-326: Inadequate Encryption Strength vulnerability exists in Modicon M221 (all references, all versions) ..."
+  - cve_id: CVE-2018-7843
+    intended_asset_type: treatment_plant
+    family: schneider_modicon_m340
+    note: "NVD: A CWE-248: Uncaught Exception vulnerability exists in all versions of the Modicon M580, Modicon M340, Modicon ..."
+  - cve_id: CVE-2021-27384
+    intended_asset_type: hmi
+    family: siemens_hmi_panels
+    note: "NVD: A vulnerability has been identified in SIMATIC HMI Comfort Outdoor Panels V15 7' & 15' (incl. SIPLUS ..."
+  - cve_id: CVE-2019-6572
+    intended_asset_type: hmi
+    family: siemens_hmi_panels
+    note: "NVD: A vulnerability has been identified in SIMATIC HMI Comfort Panels 4' - 22' (All versions < V15.1 Update 1), ..."
+  - cve_id: CVE-2024-4609
+    intended_asset_type: hmi
+    family: rockwell_factorytalk_view
+    note: "NVD: A vulnerability exists in the Rockwell Automation FactoryTalk® View SE Datalog function that could allow a ..."
+  - cve_id: CVE-2025-9063
+    intended_asset_type: hmi
+    family: rockwell_factorytalk_view
+    note: "NVD: An authentication bypass security issue exists within FactoryTalk View Machine Edition Web Browser ActiveX ..."
+  - cve_id: CVE-2020-28221
+    intended_asset_type: hmi
+    family: schneider_operator_terminal
+    note: "NVD: A CWE-20: Improper Input Validation vulnerability exists in EcoStruxure™ Operator Terminal Expert and ..."
+  - cve_id: CVE-2021-40358
+    intended_asset_type: scada_server
+    family: siemens_pcs7_wincc
+    note: "NVD: A vulnerability has been identified in SIMATIC PCS 7 V8.2 (All versions), SIMATIC PCS 7 V9.0 (All versions < ..."
+  - cve_id: CVE-2019-10922
+    intended_asset_type: scada_server
+    family: siemens_pcs7_wincc
+    note: "NVD: A vulnerability has been identified in SIMATIC PCS 7 V8.0 and earlier (All versions), SIMATIC PCS 7 V8.1 and ..."
+  - cve_id: CVE-2023-28829
+    intended_asset_type: scada_server
+    family: siemens_net_pc
+    note: "NVD: A vulnerability has been identified in SIMATIC NET PC Software V14 (All versions), SIMATIC NET PC Software ..."
+  - cve_id: CVE-2025-13036
+    intended_asset_type: historian
+    family: rockwell_factorytalk_historian
+    note: "NVD: An authentication bypass security issue exists within FactoryTalk Historian Site Edition. By continually ..."
+  - cve_id: CVE-2025-12768
+    intended_asset_type: historian
+    family: rockwell_factorytalk_historian
+    note: "NVD: A security issue exists within FactoryTalk® Historian Machine Edition. An attacker with low-level ..."
+  - cve_id: CVE-2020-15781
+    intended_asset_type: rtu
+    family: siemens_sicam
+    note: "NVD: A vulnerability has been identified in SICAM WEB firmware for SICAM A8000 RTUs (All versions < V05.30). The ..."
+  - cve_id: CVE-2020-10038
+    intended_asset_type: rtu
+    family: siemens_sicam
+    note: "NVD: A vulnerability has been identified in SICAM MMU (All versions < V2.05), SICAM SGU (All versions), SICAM T ..."
+  - cve_id: CVE-2021-22772
+    intended_asset_type: rtu
+    family: schneider_easergy_t
+    note: "NVD: A CWE-306: Missing Authentication for Critical Function vulnerability exists in Easergy T200 ((Modbus) ..."
+  - cve_id: CVE-2020-7561
+    intended_asset_type: rtu
+    family: schneider_easergy_t
+    note: "NVD: A CWE-306: Missing Authentication for Critical Function vulnerability exists in Easergy T300 (with firmware ..."
+  - cve_id: CVE-2021-33719
+    intended_asset_type: substation
+    family: siemens_siprotec
+    note: "NVD: A vulnerability has been identified in SIPROTEC 5 relays with CPU variants CP050 (All versions < V8.80), ..."
+  - cve_id: CVE-2022-45044
+    intended_asset_type: substation
+    family: siemens_siprotec
+    note: "NVD: A vulnerability has been identified in SIPROTEC 5 6MD84 (CP300) (All versions < V9.50), SIPROTEC 5 6MD85 ..."
+  - cve_id: CVE-2023-28766
+    intended_asset_type: substation
+    family: siemens_siprotec
+    note: "NVD: A vulnerability has been identified in SIPROTEC 5 6MD85 (CP300) (All versions >= V7.80 < V9.40), SIPROTEC 5 ..."
+  - cve_id: CVE-2022-34756
+    intended_asset_type: substation
+    family: schneider_easergy_p
+    note: "NVD: A CWE-120: Buffer Copy without Checking Size of Input vulnerability exists that could result in remote code ..."
+  - cve_id: CVE-2021-41769
+    intended_asset_type: traction_substation
+    family: siemens_siprotec_bay
+    note: "NVD: A vulnerability has been identified in SIPROTEC 5 6MD85 devices (CPU variant CP300) (All versions < V8.83), ..."
+  - cve_id: CVE-2018-7841
+    intended_asset_type: iccc_server
+    family: schneider_umotion
+    note: "KEV: Schneider Electric U.motion Builder SQL Injection Vulnerability"
+  - cve_id: CVE-2015-9280
+    intended_asset_type: mail_server
+    family: mailenable
+    note: "NVD: MailEnable before 8.60 allows XXE via an XML document in the request.aspx Options parameter."

@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 STUBS = [
     (["-m", "generator.build_city", "--profile", "demo"], "make seed: not implemented until P1"),
-    (["-m", "feeds.fetch_all"], "make feeds: not implemented until P1"),
     (["-m", "engine.bench"], "make bench: not implemented until P2"),
     (["-m", "engine.precompute"], "make precompute: not implemented until P8"),
     (["-c", "import api.main"], "make run: not implemented until P4"),
