@@ -29,8 +29,8 @@ Sessions are an HttpOnly cookie: the client sends `credentials: 'include'`. Erro
 
 ## Routes that do not exist yet (typed in `src/api/types.ts`, mocked)
 
-`GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream`, `POST /api/plan`,
-`GET /api/uncertainty` (P5), `GET /api/explain/{id}` (P7). The panels show "not available yet" when
+`GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (P5-1, P5-2, waiting
+on P3), `GET /api/explain/{id}` (P7). The panels show "not available yet" when
 the real API answers 404.
 
 ## Open points for the API owners
@@ -43,3 +43,4 @@ the real API answers 404.
 3. **Per-asset fix list.** Fixes are measured on demand with `/whatif`, one call per candidate. A
    server-side "best fixes for this asset" would save up to 12 calls per drawer.
 4. **KEV markers (D-609)** need a replay timestamp from P5 before they can sit on the time axis.
+5. **Plan budget.** The browser asks for 40 h; the plan chart's x axis follows `budget_hours` from the reply.

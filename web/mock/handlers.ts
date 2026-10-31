@@ -9,7 +9,7 @@
 import { delay, http, HttpResponse } from 'msw'
 import { adaptAsset } from '../src/api/adapters'
 import type { components } from '../src/api/types.gen'
-import type { Num, Plan, ReplayStartRequest, Timeline } from '../src/api/types'
+import type { Num, ReplayStartRequest, Timeline } from '../src/api/types'
 import { explainFor } from './explain'
 
 type W = components['schemas']
@@ -195,9 +195,19 @@ export const handlers = [
     HttpResponse.json(await fixture<Timeline>('timeline.json')),
   ),
 
-  http.get('/api/uncertainty', async () => HttpResponse.json(await fixture('uncertainty.json'))),
+  http.get('/api/uncertainty', async ({ request }) => {
+    const sc = scenarioOf(request.url)
+    if (!files[`./fixtures/${sc}/uncertainty.json`]) return notFound(`unknown scenario ${sc}`)
+    return HttpResponse.json(await fixture<W['UncertaintyOut']>(`${sc}/uncertainty.json`))
+  }),
 
-  http.post('/api/plan', async () => HttpResponse.json(await fixture<Plan>('plan.json'))),
+  // Mock limit: the plan is recorded once per scenario at the default budget; the budget is ignored.
+  http.post('/api/plan', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { scenario?: string | null }
+    const sc = body.scenario ?? 'baseline'
+    if (!files[`./fixtures/${sc}/plan.json`]) return notFound(`unknown scenario ${sc}`)
+    return HttpResponse.json(await fixture<W['PlanOut']>(`${sc}/plan.json`))
+  }),
 
   http.post('/api/replay/start', async ({ request }) => {
     const body = (await request.json()) as ReplayStartRequest

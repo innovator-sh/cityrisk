@@ -8,6 +8,8 @@ import modelCardJson from '../../mock/fixtures/model_card.json'
 import actionsJson from '../../mock/fixtures/actions.json'
 import whatifJson from '../../mock/fixtures/whatifs.json'
 import cascadeJson from '../../mock/fixtures/cascade/PWR-001.json'
+import planJson from '../../mock/fixtures/baseline/plan.json'
+import uncertaintyJson from '../../mock/fixtures/baseline/uncertainty.json'
 import {
   adaptActions,
   adaptAsset,
@@ -19,11 +21,12 @@ import {
   adaptPlan,
   adaptSummary,
   adaptTimeline,
+  adaptUncertainty,
   adaptWhatIf,
 } from './adapters'
 import { isNum } from './contract'
 import type { components } from './types.gen'
-import type { Plan, Timeline } from './types'
+import type { Timeline } from './types'
 
 type W = components['schemas']
 
@@ -36,7 +39,6 @@ describe('adapters map the recorded Phase 4 responses onto the view models', () 
     expect(c.top).toHaveLength(5)
     expect(c.top[0].name).toBe('Vendor Remote Access Gateway 1')
     expect(c.top[0].G_share.value).toBeGreaterThan(45)
-    expect(c.band).toBeNull()
     expect(c.threat_level.level).toBe('baseline')
   })
 
@@ -92,9 +94,27 @@ describe('adapters map the recorded Phase 4 responses onto the view models', () 
   })
 })
 
-describe('adapters for routes without a wire type yet fill the lists the UI iterates', () => {
-  it('plan and timeline', () => {
-    expect(adaptPlan({} as unknown as Plan).ours_curve).toEqual([])
+describe('plan, uncertainty and the P5 band', () => {
+  it('plan: steps carry the risk after each fix and the OT-rule refusals keep alternatives', () => {
+    const p = adaptPlan(planJson as unknown as W['PlanOut'])
+    expect(p.ours.length).toBeGreaterThan(0)
+    expect(isNum(p.before) && isNum(p.ours[0].city_risk_after)).toBe(true)
+    expect(p.ours[0].delta.value).toBeLessThan(0)
+    const last = (c: typeof p.ours_curve) => c[c.length - 1].city_risk.value
+    expect(last(p.ours_curve)).toBeLessThan(last(p.baseline_curve))
+    expect(p.ot_refusals.length).toBeGreaterThan(0)
+    expect(p.ot_refusals[0].alternatives[0]).toHaveProperty('compensating_for')
+  })
+
+  it('uncertainty and the city band are ordered P10 <= P50 <= P90', () => {
+    const u = adaptUncertainty(uncertaintyJson as unknown as W['UncertaintyOut'])
+    expect(u.city_risk.p10.value).toBeLessThanOrEqual(u.city_risk.p50.value)
+    expect(u.city_risk.p50.value).toBeLessThanOrEqual(u.city_risk.p90.value)
+    const c = adaptCity(cityJson as unknown as W['CityOut'])
+    expect(c.band?.p90.value).toBeGreaterThan(c.band?.p10.value ?? Infinity)
+  })
+
+  it('timeline (no wire type until P5-2) fills the lists the UI iterates', () => {
     expect(adaptTimeline({} as unknown as Timeline).kev_markers).toEqual([])
   })
 })

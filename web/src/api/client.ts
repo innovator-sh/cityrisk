@@ -11,19 +11,12 @@ import {
   adaptPlan,
   adaptSummary,
   adaptTimeline,
+  adaptUncertainty,
   adaptWhatIf,
 } from './adapters'
 import { getScenario } from './scenario'
 import type { components } from './types.gen'
-import type {
-  Explain,
-  Plan,
-  ReplayStarted,
-  ReplayStartRequest,
-  Timeline,
-  Uncertainty,
-  WhatIfRequest,
-} from './types'
+import type { Explain, ReplayStarted, ReplayStartRequest, Timeline, WhatIfRequest } from './types'
 
 type W = components['schemas']
 
@@ -141,11 +134,11 @@ export const api = {
   modelCard: () => request<W['ModelCardOut']>('/model-card').then(adaptModelCard),
   // Routes owned by P5 and P7: no wire type yet (defects.md D-604).
   timeline: () => request<Timeline>('/timeline').then(adaptTimeline),
-  uncertainty: () => request<Uncertainty>('/uncertainty'),
+  uncertainty: () => request<W['UncertaintyOut']>(`/uncertainty${qs(sc())}`).then(adaptUncertainty),
   plan: (budgetHours = 40) =>
-    request<Plan>('/plan', {
+    request<W['PlanOut']>('/plan', {
       method: 'POST',
-      body: JSON.stringify({ budget_hours: budgetHours }),
+      body: JSON.stringify({ budget_hours: budgetHours, ...sc() }),
     }).then(adaptPlan),
   replayStart: (body: ReplayStartRequest) =>
     request<ReplayStarted>('/replay/start', { method: 'POST', body: JSON.stringify(body) }),

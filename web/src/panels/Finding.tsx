@@ -32,7 +32,7 @@ export function Finding() {
   }
 
   const oursSteps = plan.data?.ours ?? []
-  const removed = oursSteps[oursSteps.length - 1]?.cumulative_removed
+  const planned = oursSteps[oursSteps.length - 1]?.city_risk_after
   return (
     <section id="path" className="mb-16">
       <h1 className="max-w-[30ch] text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">
@@ -57,6 +57,12 @@ export function Finding() {
           <dd className="text-xl font-medium tracking-tight">
             {city.data ? <Num n={city.data.city_risk} format={fmtPhe} unit="PHE" /> : '…'}
           </dd>
+          {city.data?.band ? (
+            <dd className="mt-0.5 text-[13px] text-ink3">
+              Likely range <Num n={city.data.band.p10} format={fmtPhe} /> to{' '}
+              <Num n={city.data.band.p90} format={fmtPhe} unit="PHE" />
+            </dd>
+          ) : null}
         </div>
         <div className="border-l border-line2 px-6">
           <dt className="text-[13px] text-ink3">Threat level</dt>
@@ -68,10 +74,10 @@ export function Finding() {
           </dd>
         </div>
         <div className="border-l border-line2 pl-6">
-          <dt className="text-[13px] text-ink3">Removed by the plan in 40 h</dt>
+          <dt className="text-[13px] text-ink3">City risk after 40 h of fixes</dt>
           <dd className="text-xl font-medium tracking-tight">
-            {removed ? (
-              <Num n={removed} format={fmtPhe} unit="PHE" />
+            {planned ? (
+              <Num n={planned} format={fmtPhe} unit="PHE" />
             ) : plan.isError ? (
               <span className="text-base font-normal text-ink3">Not available yet</span>
             ) : (

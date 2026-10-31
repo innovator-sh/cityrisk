@@ -179,6 +179,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Plan */
+        post: operations["post_plan_api_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/scenario/{name}": {
         parameters: {
             query?: never;
@@ -188,6 +205,23 @@ export interface paths {
         };
         /** Scenario */
         get: operations["scenario_api_scenario__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uncertainty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Uncertainty */
+        get: operations["get_uncertainty_api_uncertainty_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -246,6 +280,25 @@ export interface components {
              * @enum {string}
              */
             target: "vuln" | "edge" | "asset" | "dependency";
+        };
+        /** AlternativeOut */
+        AlternativeOut: {
+            /**
+             * Compensating For
+             * @description CVE whose OT-refused patch this replaces
+             */
+            compensating_for: string;
+            /** Id */
+            id: string;
+            /** Target */
+            target: string;
+        };
+        /** AssetBand */
+        AssetBand: {
+            P: components["schemas"]["Band"];
+            /** Asset Id */
+            asset_id: string;
+            impact: components["schemas"]["Band"];
         };
         /** AssetDetailOut */
         AssetDetailOut: {
@@ -499,6 +552,11 @@ export interface components {
             /** Target */
             target: string;
         };
+        /** CurvePoint */
+        CurvePoint: {
+            city_risk: components["schemas"]["Number"];
+            hours: components["schemas"]["Number"];
+        };
         /** Edge */
         Edge: {
             data: components["schemas"]["EdgeData"];
@@ -690,6 +748,14 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** OTRefusalOut */
+        OTRefusalOut: {
+            action: components["schemas"]["ActionOut"];
+            /** Alternatives */
+            alternatives: components["schemas"]["AlternativeOut"][];
+            /** Reason */
+            reason: string;
+        };
         /** PathOut */
         PathOut: {
             /** Hops */
@@ -706,6 +772,55 @@ export interface components {
             count: number;
             /** Paths */
             paths: components["schemas"]["PathOut"][];
+        };
+        /** PlanIn */
+        PlanIn: {
+            /**
+             * Budget Hours
+             * @description default planner.budget_hours (40 h)
+             */
+            budget_hours?: (number) | null;
+            /** Scenario */
+            scenario?: string | null;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Assumptions Overridden */
+            assumptions_overridden: string[];
+            /**
+             * Baseline
+             * @description patch by descending CVSS, OT rule applied
+             */
+            baseline: components["schemas"]["PlanStepOut"][];
+            /** Baseline Curve */
+            baseline_curve: components["schemas"]["CurvePoint"][];
+            before: components["schemas"]["Number"];
+            budget_hours: components["schemas"]["Number"];
+            candidates_considered: components["schemas"]["Number"];
+            /** Ot Refusals */
+            ot_refusals: components["schemas"]["OTRefusalOut"][];
+            /** Ours */
+            ours: components["schemas"]["PlanStepOut"][];
+            /** Ours Curve */
+            ours_curve: components["schemas"]["CurvePoint"][];
+            /** Scenario */
+            scenario: string;
+            /** Seed */
+            seed: number;
+            /** Trials */
+            trials: number;
+        };
+        /** PlanStepOut */
+        PlanStepOut: {
+            action: components["schemas"]["ActionOut"];
+            city_risk_after: components["schemas"]["Number"];
+            /** Compensating For */
+            compensating_for: string[];
+            cumulative_hours: components["schemas"]["Number"];
+            delta: components["schemas"]["Number"];
+            effort_hours: components["schemas"]["Number"];
+            /** Rank */
+            rank: number;
         };
         /** RefOut */
         RefOut: {
@@ -790,6 +905,25 @@ export interface components {
             /** Warnings */
             warnings: string[];
             weakness_floor: components["schemas"]["Number"];
+        };
+        /** UncertaintyOut */
+        UncertaintyOut: {
+            /** Assets */
+            assets: components["schemas"]["AssetBand"][];
+            /** Assumptions Overridden */
+            assumptions_overridden: string[];
+            /** Cached */
+            cached: boolean;
+            city_risk: components["schemas"]["Band"];
+            /** Computed At */
+            computed_at: string;
+            concentration: components["schemas"]["Number"];
+            inner_trials: components["schemas"]["Number"];
+            outer_draws: components["schemas"]["Number"];
+            /** Scenario */
+            scenario: string;
+            /** Seed */
+            seed: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1217,6 +1351,39 @@ export interface operations {
             };
         };
     };
+    post_plan_api_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     scenario_api_scenario__name__get: {
         parameters: {
             query?: never;
@@ -1235,6 +1402,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_uncertainty_api_uncertainty_get: {
+        parameters: {
+            query?: {
+                /** @description Scenario to read (a directory under data/city/); default: the served one */
+                scenario?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UncertaintyOut"];
                 };
             };
             /** @description Validation Error */

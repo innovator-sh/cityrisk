@@ -46,11 +46,15 @@ export const useCascade = (id: string | null) => {
 }
 export const useActions = () =>
   useQuery({ queryKey: ['actions'], queryFn: api.actions, staleTime: Infinity })
-export const usePlan = (budgetHours = 40) =>
-  useQuery({ queryKey: ['plan', budgetHours], queryFn: () => api.plan(budgetHours) })
+export const usePlan = (budgetHours = 40) => {
+  const sc = useScenario()
+  return useQuery({ queryKey: ['plan', sc, budgetHours], queryFn: () => api.plan(budgetHours) })
+}
 export const useTimeline = () => useQuery({ queryKey: ['timeline'], queryFn: api.timeline })
-export const useUncertainty = () =>
-  useQuery({ queryKey: ['uncertainty'], queryFn: api.uncertainty })
+export const useUncertainty = () => {
+  const sc = useScenario()
+  return useQuery({ queryKey: ['uncertainty', sc], queryFn: api.uncertainty })
+}
 export const useAssumptions = () =>
   useQuery({ queryKey: ['assumptions'], queryFn: api.assumptions })
 export const useModelCard = () => useQuery({ queryKey: ['model-card'], queryFn: api.modelCard })

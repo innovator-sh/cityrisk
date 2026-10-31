@@ -10,7 +10,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | PARTIAL 2026-11-01: P5-3 uncertainty, P5-4 planner, `/uncertainty`, `/plan` merged; P5-1/P5-2 (replay, timeline) wait for P3-INT (D-501) |
-| P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode and the real P4 API done 2026-10-31; P5 and P7 routes pending |
+| P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode, the real P4 API and P5's `/plan` and `/uncertainty` done 2026-11-01; replay, timeline (P5-1/P5-2) and P7 routes pending |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
@@ -193,15 +193,15 @@ One list of everything that still needs a decision or handling. IDs point to `do
   - P8: one uvicorn worker (sessions, results and the limiter are per process), `--proxy-headers` behind Render so the limit keys on the caller, `CITYRISK_CORS_ORIGINS` set to the UI origin. If UI and API are on different sites (two `*.onrender.com` subdomains count as different sites), set `CITYRISK_COOKIE_SECURE=1` and `CITYRISK_COOKIE_SAMESITE=none`. Measure memory on the deploy tier (D-412: the engine impact cache can grow to about 300 MB under many distinct overrides). Decide D-406.
   - Watch item: Starlette warns that `httpx` in its TestClient is deprecated in favour of `httpx2`. Tests pass today; no dependency change made.
 
-## P6 — Dashboard — mock mode and the real P4 API DONE 2026-10-31 (P5 and P7 routes pending)
+## P6 — Dashboard — mock mode, real P4 API and P5 plan/uncertainty DONE 2026-11-01 (replay, timeline and P7 routes pending)
 - Branch `phase-6-dashboard`. Commit 1 is the mock-mode milestone (17e1184); commit 2 merges `main` (P4) and moves the dashboard onto the real API. The user chose few commits instead of one per step.
 - Acceptance, run in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and in the repo venv:
   ```
   npm run lint && npm run format:check && npm run build   -> clean; bundle about 417 kB gzip (< 2 MB); real build ships no mock code
-  npm test                                                -> 48 passed (every fixture validated against the OpenAPI schemas,
+  npm test                                                -> 51 passed (every fixture validated against the OpenAPI schemas,
                                                              adapters on real responses, Num, layout, chartData, client, App integration)
-  npm run e2e (mock)                                      -> 10 passed
-  E2E_API=real npm run e2e (make run + dev:real)          -> 9 passed, 1 skipped (replay is a P5 route): GRAPH mark on city risk,
+  npm run e2e (mock)                                      -> 11 passed
+  E2E_API=real npm run e2e (make run + dev:real)          -> 10 passed, 1 skipped (replay is P5-1): GRAPH mark on city risk,
                                                              FEED mark on a CVE row, segment what-if -20.4 %, every number has a mark,
                                                              Sources switch, graph views, scenario switch, activity, offline
   make smoke / pytest -m "not docker"                     -> see the numbers in the commit message
@@ -210,8 +210,8 @@ One list of everything that still needs a decision or handling. IDs point to `do
 - Change in `api/` (additive, user approved, D-613, **P4 owner please review**): `G_share` and `cvss_max` on assets, `G_share` on top gateways, `GET /api/actions`; 4 new tests in `tests/test_api_smoke.py`; `web/src/api/openapi.json` regenerated.
 - Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI gets one appended step, `npm test`. No Python dependency changes.
 - Defects: opened D-601…D-615. **OPEN:** D-609 (KEV markers vs replay axis, P5), D-614 (rate limit vs one dashboard session, P8: set `CITYRISK_RATE_LIMIT` >= 240/minute or `off`), D-615 (`mypy engine api` reports 3 errors on unmodified main in a fresh venv: engine owner). D-610 notes the one unresolved gap: `reach` is not served, so the Why tab stops at the local chance and the final chance.
-- Not done yet: `/plan`, `/timeline`, `/replay/*`, `/uncertainty` on real data (P5); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
-- Next for P6 when P5 lands: merge `main`, `npm run gen:api`, replace the hand-typed `Plan`/`Timeline`/`Uncertainty` types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.
+- Not done yet: `/timeline`, `/replay/*` and live `threat_level` (P5-1, P5-2, blocked on P3 by D-501); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
+- Next for P6 when P5-1/P5-2 land: merge `main`, `npm run gen:api`, replace the hand-typed `Timeline` and replay types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.
 
 ## P5 — Dynamics and planner — PARTIAL 2026-11-01 (P5-3, P5-4, routes merged; P5-1, P5-2 pending D-501)
 - Commits: P5-3 1388962 (uncertainty, test-first), P5-4 d95c23b (planner, test-first), P5-5 96ba840 (`/uncertainty`, `/plan`, `/city` band), P5-R1 c2a04b2 (gate-review fixes), 00c6e7f (merge of `main` with P6).

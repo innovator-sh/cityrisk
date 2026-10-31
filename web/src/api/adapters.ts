@@ -22,9 +22,13 @@ import type {
   Num,
   PathOut,
   PathsOut,
+  OtRefusal,
   Plan,
+  PlanPoint,
+  PlanStep,
   Timeline,
   TopDriver,
+  Uncertainty,
   VulnOut,
   WhatIfOut,
 } from './types'
@@ -282,15 +286,47 @@ export const adaptModelCard = (m: W['ModelCardOut']): ModelCard => ({
   })),
 })
 
-// ---- routes without a wire type yet (P5, P7): fill the lists the UI iterates over ---------------
+// ---- routes without a wire type yet (replay and timeline: P5, explain: P7) ---------------------
 
-export const adaptPlan = (p: Plan): Plan => ({
-  ...p,
-  ours: p.ours ?? [],
-  baseline: p.baseline ?? [],
-  ours_curve: p.ours_curve ?? [],
-  baseline_curve: p.baseline_curve ?? [],
-  ot_refusals: p.ot_refusals ?? [],
+const adaptStep = (s: W['PlanStepOut']): PlanStep => ({
+  action: s.action as PlanStep['action'],
+  rank: s.rank,
+  effort_hours: num(s.effort_hours),
+  delta: num(s.delta),
+  cumulative_hours: num(s.cumulative_hours),
+  city_risk_after: num(s.city_risk_after),
+  compensating_for: s.compensating_for,
+})
+
+const adaptCurve = (c: W['CurvePoint'][]): PlanPoint[] =>
+  c.map((p) => ({ hours: num(p.hours), city_risk: num(p.city_risk) }))
+
+export const adaptPlan = (p: W['PlanOut']): Plan => ({
+  budget_hours: num(p.budget_hours),
+  before: num(p.before),
+  candidates_considered: num(p.candidates_considered),
+  ours: p.ours.map(adaptStep),
+  baseline: p.baseline.map(adaptStep),
+  ours_curve: adaptCurve(p.ours_curve),
+  baseline_curve: adaptCurve(p.baseline_curve),
+  ot_refusals: p.ot_refusals.map((r) => ({
+    action: r.action as OtRefusal['action'],
+    reason: r.reason,
+    alternatives: r.alternatives as OtRefusal['alternatives'],
+  })),
+})
+
+const adaptBand = (b: W['Band']) => ({ p10: num(b.p10), p50: num(b.p50), p90: num(b.p90) })
+
+export const adaptUncertainty = (u: W['UncertaintyOut']): Uncertainty => ({
+  computed_at: u.computed_at,
+  cached: u.cached,
+  city_risk: adaptBand(u.city_risk),
+  assets: u.assets.map((a) => ({
+    asset_id: a.asset_id,
+    P: adaptBand(a.P),
+    impact: adaptBand(a.impact),
+  })),
 })
 
 export const adaptTimeline = (t: Timeline): Timeline => ({
