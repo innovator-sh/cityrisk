@@ -10,11 +10,11 @@ DROP     ?= .
 .PHONY: setup lint test seed feeds run web precompute bench bench-city smoke ml-verify
 
 setup:      ; $(PYTHON) -m venv $(VENV) && $(PY) -m pip install -q --upgrade pip && $(PY) -m pip install -q -e '.[dev]' && cd web && npm ci
-lint:       ; $(PY) -m ruff check . && $(PY) -m mypy engine
+lint:       ; $(PY) -m ruff check . && $(PY) -m mypy engine api
 test:       ; $(PY) -m pytest -q -m "not docker"
 seed:       ; $(PY) -m generator.build_city --profile $(PROFILE) --scenario $(SCENARIO) --out data/city/$(SCENARIO)/
 feeds:      ; $(PY) -m feeds.fetch_all
-run:        ; $(PY) -c "import api.main" && $(PY) -m uvicorn api.main:app --reload --port 8000
+run:        ; $(PY) -m api.openapi_export && $(PY) -m uvicorn api.main:app --reload --port 8000
 web:        ; cd web && npm run dev
 precompute: ; $(PY) -m engine.precompute
 bench:      ; $(PY) -m engine.bench

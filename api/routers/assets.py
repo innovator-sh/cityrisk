@@ -1,0 +1,87 @@
+"""GET /api/assets and /api/assets/{id} (P4-4)."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+import numpy as np
+from fastapi import APIRouter, Query
+
+from api.deps import ENGINE_LOCK, Results, ResultsDep
+from api.schemas import AssetDetailOut, AssetOut, ControlOut, ControlTarget, RefOut, num
+from api.views import asset_out, path_out, record_out, top_driver, trace_out, vuln_out
+from cityrisk.config import load_actions, load_controls
+from cityrisk.models import Sector
+from engine.provenance import Badge as EngineBadge
+from engine.whatif import candidate_actions
+
+router = APIRouter(tags=["assets"])
+
+SortKey = Literal["gateway_value", "p", "impact"]
+
+
+@router.get("/assets", response_model=list[AssetOut])
+def assets(
+    res: ResultsDep,
+    sector: Sector | None = None,
+    sort: SortKey = "gateway_value",
+    limit: Annotated[int | None, Query(ge=1)] = None,
+) -> list[AssetOut]:
+    key = {"gateway_value": res.gateway.G, "p": res.risk.P, "impact": res.risk.impact_single}[sort]
+    order = [int(i) for i in np.argsort(-key, kind="stable")]
+    if sector is not None:
+        order = [i for i in order if res.state.assets[i].sector == sector]
+    if limit is not None:
+        order = order[:limit]
+    return [asset_out(res, i, rank + 1) for rank, i in enumerate(order)]
+
+
+def controls_for(res: Results, asset_id: str) -> list[ControlOut]:
+    """Actions that would change something on this asset, with their references (D-405)."""
+    with ENGINE_LOCK:
+        cands = candidate_actions(res.state, asset_id)
+    specs = {a.id: a for a in load_actions()}
+    refs = load_controls().actions
+    by_action: dict[str, list[ControlTarget]] = {}
+    for c in cands:
+        by_action.setdefault(c.action.id, []).append(
+            ControlTarget(target=c.action.target, refused=c.refused)
+        )
+    return [
+        ControlOut(
+            action_id=aid,
+            description=specs[aid].description,
+            effort_hours=num(
+                specs[aid].effort_hours,
+                EngineBadge("ASSUMPTION", f"config/actions.json: {aid}.effort_hours"),
+            ),
+            targets=targets,
+            refs=[RefOut.model_validate(r.model_dump()) for r in refs.get(aid, [])],
+        )
+        for aid, targets in by_action.items()
+    ]
+
+
+@router.get("/assets/{asset_id}", response_model=AssetDetailOut)
+def asset_detail(asset_id: str, res: ResultsDep) -> AssetDetailOut:
+    i = res.index(asset_id)
+    st = res.state
+    a = st.assets[i]
+    trace = st.traces[i]
+    vulns = sorted(st.vulns[asset_id], key=lambda v: v.cve_id)
+    return AssetDetailOut(
+        asset=record_out(a),
+        vulns=[vuln_out(v, trace) for v in vulns],
+        weaknesses=list(a.weaknesses),
+        P=num(res.risk.P[i], res.risk.badges["P"]),
+        G=num(res.gateway.G[i], res.gateway.badges["G"]),
+        G_se=num(res.gateway.G_se[i], res.gateway.badges["G_se"]),
+        R=num(res.risk.R[i], res.risk.badges["R"]),
+        impact=num(res.risk.impact_single[i], res.risk.badges["impact_single"]),
+        urgency=res.urgency[i],
+        confidence=res.confidence[i],
+        top_driver=top_driver(trace),
+        trace=trace_out(trace),
+        paths=[path_out(res, p, r + 1) for r, p in enumerate(res.paths[asset_id])],
+        controls=controls_for(res, asset_id),
+    )
