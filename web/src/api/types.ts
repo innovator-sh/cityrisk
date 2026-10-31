@@ -390,12 +390,15 @@ export interface ReplayStarted {
 
 export interface PlanStep {
   action: ActionRef
-  asset_id: string | null
+  rank: number
   effort_hours: Num
+  /** Change in city risk from this step alone (negative removes risk). */
   delta: Num
   cumulative_hours: Num
-  cumulative_removed: Num
-  compensating_for: string | null
+  /** City risk once this step and every earlier one are applied. */
+  city_risk_after: Num
+  /** Set on a step that replaces a refused action (the OT rule). */
+  compensating_for: string[]
 }
 
 export interface PlanPoint {
@@ -403,13 +406,23 @@ export interface PlanPoint {
   city_risk: Num
 }
 
+/** A refused action with the alternatives the planner offers instead. */
+export interface OtRefusal {
+  action: ActionRef
+  reason: string
+  alternatives: (ActionRef & { compensating_for: string })[]
+}
+
 export interface Plan {
   budget_hours: Num
+  /** City risk before any step. */
+  before: Num
+  candidates_considered: Num
   ours: PlanStep[]
   baseline: PlanStep[]
   ours_curve: PlanPoint[]
   baseline_curve: PlanPoint[]
-  ot_refusals: Refusal[]
+  ot_refusals: OtRefusal[]
 }
 
 export interface UncertaintyBand {
@@ -420,6 +433,8 @@ export interface UncertaintyBand {
 
 export interface Uncertainty {
   computed_at: string
+  /** True when the bands were read from the cache instead of computed for this request. */
+  cached: boolean
   city_risk: UncertaintyBand
   assets: { asset_id: string; P: UncertaintyBand; impact: UncertaintyBand }[]
 }

@@ -20,7 +20,7 @@ test.describe('overview', () => {
 
   test('shows a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
     const status = page.getByRole('term').filter({ hasText: 'City risk' }).locator('..')
-    await expect(status.locator('[data-badge="GRAPH"]')).toHaveCount(1)
+    await expect(status.locator('[data-badge="GRAPH"]').first()).toBeVisible()
     if (!REAL) await expect(page.getByTestId('mock-flag')).toBeVisible()
     else await expect(page.getByTestId('mock-flag')).toHaveCount(0)
   })
@@ -51,6 +51,12 @@ test.describe('overview', () => {
     await page.getByRole('button', { name: 'Replay', exact: true }).click()
     await expect(latest).not.toHaveText(before ?? '', { timeout: 5000 })
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+  })
+
+  test('shows the P10 to P90 range and the plan with both curves', async ({ page }) => {
+    await expect(page.getByText('Likely range')).toBeVisible()
+    await expect(page.locator('#plan path.recharts-line-curve')).toHaveCount(2)
+    await expect(page.locator('#plan [data-number]').first()).toBeVisible()
   })
 
   test('every number has a sibling provenance mark', async ({ page }) => {

@@ -41,15 +41,15 @@ export function PlanChart() {
   if (plan.isLoading) return <p className="text-ink3">Loading the plan…</p>
   if (!plan.data) return <p className="text-ink3">The plan is not available yet.</p>
   const rows = planRows(plan.data)
-  const oursLast = plan.data.ours[plan.data.ours.length - 1]
-  const baseLast = plan.data.baseline[plan.data.baseline.length - 1]
+  const oursEnd = plan.data.ours_curve[plan.data.ours_curve.length - 1]?.city_risk
+  const baseEnd = plan.data.baseline_curve[plan.data.baseline_curve.length - 1]?.city_risk
   return (
     <div>
       <p className="max-w-[64ch] text-[15px] text-ink2">
-        With <Num n={plan.data.budget_hours} format={fmtHours} /> of work, the CityRisk plan removes{' '}
-        {oursLast ? <Num n={oursLast.cumulative_removed} format={fmtPhe} unit="PHE" /> : 'nothing'}{' '}
-        of expected losses. Patching in CVSS order removes{' '}
-        {baseLast ? <Num n={baseLast.cumulative_removed} format={fmtPhe} unit="PHE" /> : 'nothing'}.
+        City risk starts at <Num n={plan.data.before} format={fmtPhe} unit="PHE" />. With{' '}
+        <Num n={plan.data.budget_hours} format={fmtHours} /> of work the CityRisk plan takes it down
+        to {oursEnd ? <Num n={oursEnd} format={fmtPhe} unit="PHE" /> : 'nothing'}. Patching in CVSS
+        order gets to {baseEnd ? <Num n={baseEnd} format={fmtPhe} unit="PHE" /> : 'nothing'}.
       </p>
       <div className="mt-4" style={{ height: 320 }}>
         <ResponsiveContainer
@@ -62,8 +62,7 @@ export function PlanChart() {
             <XAxis
               dataKey="hours"
               type="number"
-              domain={[0, 40]}
-              ticks={[0, 10, 20, 30, 40]}
+              domain={[0, plan.data.budget_hours.value]}
               tickFormatter={(v: number) => `${v} h`}
               stroke={tokens.ink3}
               tickLine={false}

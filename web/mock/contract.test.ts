@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import openapi from '../src/api/openapi.json'
-import {
-  badBadges,
-  bareNumbers,
-  isNum,
-  missingKeys,
-  PLAN_KEYS,
-  validateSchema,
-  type OpenApiDoc,
-} from '../src/api/contract'
+import { badBadges, bareNumbers, isNum, validateSchema, type OpenApiDoc } from '../src/api/contract'
 
 const doc = openapi as unknown as OpenApiDoc
 
@@ -98,8 +90,22 @@ describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
     expect(top.G_share.value).toBeLessThan(0.1)
   })
 
-  it('the hand-written P5 plan has the keys the dashboard reads', () => {
-    expect(missingKeys(one('plan.json'), PLAN_KEYS)).toEqual([])
+  it('every scenario has a plan and an uncertainty band that match their schemas (P5)', () => {
+    for (const s of SCENARIOS) {
+      check('PlanOut', one(`${s}/plan.json`), `${s}/plan`)
+      check('UncertaintyOut', one(`${s}/uncertainty.json`), `${s}/uncertainty`)
+      const c = one(`${s}/city.json`) as { band: unknown }
+      expect(c.band, `${s} city band`).not.toBeNull()
+    }
+  })
+
+  it('shows the planner result: impact order beats CVSS order inside the budget', () => {
+    const p = one('baseline/plan.json') as {
+      ours_curve: { city_risk: { value: number } }[]
+      baseline_curve: { city_risk: { value: number } }[]
+    }
+    const last = (c: { city_risk: { value: number } }[]) => c[c.length - 1].city_risk.value
+    expect(last(p.ours_curve)).toBeLessThan(last(p.baseline_curve))
   })
 })
 
