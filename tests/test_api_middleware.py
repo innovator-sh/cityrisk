@@ -84,7 +84,7 @@ def test_cors_origins_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_rate_limit() -> None:
-    """The guide's 60/minute is env-driven; a low limit proves 429s happen (D-027)."""
+    """The default (300/minute, D-516) is env-driven; a low limit proves 429s happen (D-027)."""
     with TestClient(create_app(rate_limit="3/minute")) as c:
         codes = [c.get("/api/city").status_code for _ in range(4)]
         assert codes == [200, 200, 200, 429]
@@ -107,7 +107,7 @@ def test_rate_limit_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     assert app.state.settings.rate_limit is None and not limiters(app)
     monkeypatch.delenv("CITYRISK_RATE_LIMIT")
     app = create_app()
-    assert app.state.settings.rate_limit == "60/minute" and len(limiters(app)) == 1
+    assert app.state.settings.rate_limit == "300/minute" and len(limiters(app)) == 1
     with pytest.raises(ValueError):
         create_app(rate_limit="banana")
 

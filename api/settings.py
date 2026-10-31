@@ -9,7 +9,7 @@ read from the environment.
 | ``CITYRISK_SCENARIO`` | ``baseline`` | scenario served when a request names none |
 | ``CITYRISK_DATA_DIR`` | ``data/city`` | parent of the per-scenario city directories |
 | ``CITYRISK_CORS_ORIGINS`` | ``http://localhost:5173`` | comma-separated allow-list; no ``*`` |
-| ``CITYRISK_RATE_LIMIT`` | ``60/minute`` | per client IP across all routes; ``off`` disables it |
+| ``CITYRISK_RATE_LIMIT`` | ``300/minute`` | per client IP across all routes; ``off`` disables it |
 | ``CITYRISK_SESSION_CAP`` | ``256`` | sessions with assumption overrides kept in memory (LRU) |
 | ``CITYRISK_RESULT_CACHE`` | ``16`` | (scenario, overrides) results kept in memory (LRU) |
 | ``CITYRISK_MAX_PATHS_K`` | ``10`` | largest ``k`` accepted by ``/paths/{id}`` |
@@ -35,7 +35,7 @@ DEFAULTS = {
     "CITYRISK_SCENARIO": "baseline",
     "CITYRISK_DATA_DIR": str(ROOT / "data" / "city"),
     "CITYRISK_CORS_ORIGINS": "http://localhost:5173",
-    "CITYRISK_RATE_LIMIT": "60/minute",
+    "CITYRISK_RATE_LIMIT": "300/minute",  # D-516: 60/min throttled one dashboard
     "CITYRISK_SESSION_CAP": "256",
     "CITYRISK_RESULT_CACHE": "16",
     "CITYRISK_MAX_PATHS_K": "10",
