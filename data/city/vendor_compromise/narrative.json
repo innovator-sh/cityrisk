@@ -1,0 +1,72 @@
+{
+  "decoy": {
+    "asset_id": "ITS-001",
+    "cve_ids": [
+      "CVE-2015-9280"
+    ],
+    "cvss_base": 10.0
+  },
+  "path1": {
+    "dependency": {
+      "hospitals": [
+        "HLT-001",
+        "HLT-006",
+        "HLT-007"
+      ],
+      "plc": "WTR-004",
+      "pump_station": "WTR-009"
+    },
+    "network": [
+      "PWR-001",
+      "PWR-002",
+      "WTR-002",
+      "WTR-004",
+      "WTR-009"
+    ]
+  },
+  "path2": {
+    "network": [
+      "PWR-001",
+      "PWR-003"
+    ],
+    "substations": [
+      "PWR-010",
+      "PWR-012",
+      "PWR-013",
+      "PWR-014",
+      "PWR-015",
+      "PWR-017",
+      "PWR-018",
+      "PWR-019",
+      "PWR-020"
+    ]
+  },
+  "replay_targets": {
+    "hai": "WTR-009",
+    "msu": "PWR-015"
+  },
+  "roles": {
+    "decoy_mail_server": "ITS-001",
+    "jump_host": "PWR-002",
+    "power_scada": "PWR-003",
+    "pump_station": "WTR-009",
+    "unitronics_plc": "WTR-004",
+    "vpn_gateway": "PWR-001",
+    "water_hmi": "WTR-002"
+  },
+  "segment_edge": [
+    "PWR-002",
+    "WTR-002"
+  ],
+  "test_anchors": {
+    "diesel_hospital": "HLT-005",
+    "diesel_provider": "PWR-014",
+    "dual_fed_hospital": "HLT-002"
+  },
+  "unpatchable_plc": "WTR-004",
+  "vpn_kev_cves": [
+    "CVE-2018-13379",
+    "CVE-2022-42475",
+    "CVE-2023-27997"
+  ]
+}

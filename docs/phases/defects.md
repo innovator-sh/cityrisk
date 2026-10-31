@@ -62,6 +62,9 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-104 | P1 | minor | EPSS API does not report the model version; bulk CSV header does | RESOLVED | no | `test_epss_model_version_recorded` |
 | D-105 | P1, P2 | breaks-test | ATT&CK T0812 (research §10.3 candidate) absent from ICS collection 20.0 | RESOLVED | yes (§10.3 list) | `test_attack_ics_has_research_candidates` |
 | D-106 | P1 | minor | CVE list needs a product `family` so one asset never mixes vendors | RESOLVED | no | `test_cve_families_are_single_asset_type` |
+| D-107 | P1 | breaks-test | `build_meta.json` git sha would make every post-commit rebuild differ | RESOLVED | no | `test_committed_city_matches_a_fresh_build` |
+| D-108 | P1 | minor | City design values need a config home (no magic numbers in code) | RESOLVED | no | `config/city_design.yaml` |
+| D-109 | P1, P2 | build | "All-pairs" edge rules grow quadratically: state profile had 378k edges | RESOLVED | no | `build("state")`: 13,127 edges |
 
 ---
 
@@ -180,6 +183,12 @@ Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D
 **D-105 — ATT&CK T0812 missing.** *Where:* research.md §10.3 candidate list (T0883, T0812, T0859, T0886, T0866, T0831), used by P2 `config/attack_map.yaml`. *Problem:* T0812 (Default Credentials) is absent from the active techniques of ATT&CK for ICS collection 20.0 (revoked or deprecated); the other five exist. *Resolution:* P2 must not map anything to T0812; default credentials map to T0859 (Valid Accounts), which exists. Changes research.md's candidate list. *Proof:* `test_attack_ics_has_research_candidates`; P2's attack-map test.
 
 **D-106 — CVE product families.** *Where:* P1-A6 (entries carry only `cve_id, intended_asset_type, note`). *Problem:* without a product line, the vulnerability join could hang a Fortinet and a Palo Alto CVE on the same VPN appliance, or Siemens and Rockwell CVEs on one PLC. *Resolution:* each entry has a `family`; the generator gives each asset exactly one family and attaches only that family's CVEs. The demo's narrative VPN is pinned to `fortinet_fortios` (three KEV, ransomware-linked CVEs), so the MailEnable decoy is the only CVSS 10.0 in the demo city. *Proof:* `test_cve_families_are_single_asset_type`; generator tests.
+
+**D-107 — build metadata without a git sha.** *Where:* P1-B8 (`build_meta.json`: "seed, profile, scenario, schema version, git sha"). *Problem:* generating the data and then committing it moves HEAD, so the next `make seed` writes a new sha (and a `dirty` flag while code is uncommitted). The acceptance check "`git diff --stat` after two consecutive `make seed` runs is empty" would then fail after every commit. *Resolution:* `build_meta.json` records `inputs_sha256`, a hash of the generator code, `cityrisk/*.py`, every config file, the CVE list and the feed shas from the manifest. It is content-addressed: it changes exactly when an input changes, never because of a commit. No timestamps anywhere. *Proof:* `test_committed_city_matches_a_fresh_build`, `test_two_builds_are_byte_identical`.
+
+**D-108 — city design lives in config.** *Where:* P1-B1–B3 (sector compositions, ranges, backup durations, edge and dependency rules). *Problem:* CLAUDE.md forbids magic numbers in code, and P1 needs dozens of synthetic design values. *Resolution:* `config/city_design.yaml` holds them all (every value `SYNTHETIC`). One builder serves all sectors (`build_sector`) instead of seven near-identical functions, because the sectors differ only in configuration. Other profiles scale the demo composition by largest remainder. *Proof:* generator tests; `test_scale_composition_matches_targets`.
+
+**D-109 — edge counts at scale.** *Where:* P1-B3 rules with `mode: all` and the redundant signalling group. *Problem:* every-source-to-every-destination rules grow quadratically. The `state` profile (5,000 assets) produced 377,989 network edges and 46,018 dependencies, far beyond the sparse operation research.md §4.2 expects and too large for P2's Monte Carlo. *Resolution:* `edges.max_fan_in: 3` (each destination connects from at most 3 sources, a round-robin window, drawn in sorted order) and `control.max_redundant_providers: 2`. Demo groups are all within the caps, so the demo city is byte-identical to the uncapped build. *Result:* demo 161 edges / 176 dependencies; city 1,594 / 1,125; state 13,127 / 9,388 (average out-degree about 2.6). *Proof:* profile builds recorded in the P1 handoff.
 
 ### P2 — Engine core
 
