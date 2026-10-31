@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** E2E_API=real runs the same specs against `make run` (the Phase 4 API); routes of P5 and P7 are skipped. */
+/** E2E_API=real runs the same specs against `make run` (the Phase 4 API); the explain route (P7) answers 404 there. */
 const REAL = process.env.E2E_API === 'real'
 
 const bareNumbers = (page: Page) =>
@@ -44,13 +44,23 @@ test.describe('overview', () => {
     await expect(result.locator('[data-badge]').first()).toBeVisible()
   })
 
-  test('starting a replay changes the threat timeline within 5 seconds', async ({ page }) => {
-    test.skip(REAL, 'replay is a P5 route')
-    const latest = page.locator('#threat p').first()
-    const before = await latest.textContent()
+  test('starting a replay shows the replayed asset within 5 seconds', async ({ page }) => {
     await page.getByRole('button', { name: 'Replay', exact: true }).click()
-    await expect(latest).not.toHaveText(before ?? '', { timeout: 5000 })
+    const readout = page.getByTestId('replay-asset')
+    await expect(readout).toBeVisible({ timeout: 5000 })
+    await expect(readout.locator('[data-badge]').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+    // The mock replays a series with an attack burst. Against the real API the machine may only
+    // have the synthetic fallback (D-524), which stays flat until its burst, so only the mock is
+    // asked to change within seconds.
+    if (!REAL) {
+      const first = await readout.textContent()
+      await expect(readout).not.toHaveText(first ?? '', { timeout: 8000 })
+    }
+    expect(await bareNumbers(page)).toEqual([])
+    // Leave no replay running: a second one on the same asset is refused with a 409.
+    await page.getByRole('button', { name: 'Stop' }).click()
+    await expect(page.getByRole('button', { name: 'Replay', exact: true })).toBeVisible()
   })
 
   test('shows the P10 to P90 range and the plan with both curves', async ({ page }) => {

@@ -25,8 +25,10 @@ import type {
   OtRefusal,
   Plan,
   PlanPoint,
+  ReplayStarted,
   PlanStep,
   Timeline,
+  TimelinePoint,
   TopDriver,
   Uncertainty,
   VulnOut,
@@ -177,6 +179,12 @@ export const adaptAsset = (d: W['AssetDetailOut']): AssetDetail => ({
     p_local: num(d.trace.p_local),
     p_source: (d.trace.p_source ?? null) as AssetDetail['why']['p_source'],
     warnings: d.trace.warnings,
+    entry_weight: num(d.entry_weight),
+    reach: num(d.reach),
+    impact_by_sector: d.impact_by_sector.map((s) => ({
+      sector: s.sector as AssetDetail['sector'],
+      impact: num(s.impact),
+    })),
   },
   paths: d.paths.map(adaptPath),
   controls: d.controls.map(adaptControl),
@@ -329,10 +337,45 @@ export const adaptUncertainty = (u: W['UncertaintyOut']): Uncertainty => ({
   })),
 })
 
-export const adaptTimeline = (t: Timeline): Timeline => ({
-  points: t.points ?? [],
-  kev_markers: t.kev_markers ?? [],
-  city_risk: t.city_risk,
-  baseline: t.baseline,
+export const adaptTimelinePoint = (p: W['TimelinePointOut']): TimelinePoint => ({
+  ts: p.ts,
+  asset_id: p.asset_id,
+  score: num(p.score),
+  lr: num(p.lr),
+  p_before: num(p.p_before),
+  p_after: num(p.p_after),
+  city_risk: num(p.city_risk),
+  threat_level: p.threat_level,
+  attack: p.attack,
+  source: p.source,
+})
+
+export const adaptTimeline = (t: W['TimelineOut']): Timeline => ({
+  points: t.points.map(adaptTimelinePoint),
+  kev_markers: t.kev_markers.map((k) => ({
+    cve_id: k.cve_id,
+    asset_id: k.asset_id,
+    date_added: k.date_added,
+  })),
+  city_risk: num(t.city_risk),
+  baseline: num(t.baseline),
   threat_level: t.threat_level,
+  replays: t.replays.map((r) => ({
+    replay_id: r.replay_id,
+    source: r.source,
+    file: r.file,
+    asset_id: r.asset_id,
+    count: r.count,
+    done: r.done,
+    stopped: r.stopped,
+    error: r.error ?? null,
+  })),
+})
+
+export const adaptReplayStarted = (r: W['ReplayStartOut']): ReplayStarted => ({
+  replay_id: r.replay_id,
+  source: r.source,
+  file: r.file,
+  asset_id: r.asset_id,
+  fallback: r.fallback ?? null,
 })

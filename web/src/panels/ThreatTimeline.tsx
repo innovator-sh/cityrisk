@@ -12,24 +12,30 @@ import {
   type TooltipProps,
 } from 'recharts'
 import { api } from '../api/client'
-import { useTimeline } from '../api/hooks'
+import { useAssets, useTimeline } from '../api/hooks'
 import { useReplayStream } from '../api/sse'
-import type { ReplaySource, ThreatLevel } from '../api/types'
+import type { ReplaySource, ThreatLevel, TimelinePoint } from '../api/types'
 import { threatRows, type ThreatRow } from '../chartData'
 import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
-import { fmtPhe } from '../format'
+import { fmtPhe, fmtProbFine } from '../format'
 import { useTokens } from '../graph/tokens'
 import { useActivity } from '../state/activity'
 
 const LEVEL_LABEL = { baseline: 'Baseline', elevated: 'Elevated', high: 'High' } as const
+
+/** A clock time for a real timestamp; the synthetic source labels ticks "synthetic t+Ns". */
+function tickLabel(ts: string): string {
+  const d = new Date(ts)
+  return Number.isNaN(d.getTime()) ? ts : d.toLocaleTimeString('en-GB')
+}
 
 function Tip({ active, payload }: TooltipProps<number, string>) {
   const row = active ? (payload?.[0]?.payload as ThreatRow | undefined) : undefined
   if (!row) return null
   return (
     <div className="rounded-r2 border border-line2 bg-surface2 px-3 py-2 text-[13px] shadow-lg">
-      <div className="text-ink3">{new Date(row.ts).toLocaleTimeString('en-GB')}</div>
+      <div className="text-ink3">{tickLabel(row.ts)}</div>
       <div>
         <Num n={row.riskNum} format={fmtPhe} unit="PHE" />
       </div>
@@ -46,6 +52,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 export function ThreatTimeline() {
   const tokens = useTokens()
   const timeline = useTimeline()
+  const assets = useAssets()
   const { log } = useActivity()
   const [source, setSource] = useState<ReplaySource>('hai')
   const [speed, setSpeed] = useState(50)
@@ -53,6 +60,7 @@ export function ThreatTimeline() {
   const [error, setError] = useState<string | null>(null)
   const stream = useReplayStream(replayId)
   const finished = useRef(false)
+  const names = new Map((assets.data ?? []).map((a) => [a.asset_id, a.name]))
 
   useEffect(() => {
     if (replayId && !stream.running && stream.points.length > 0 && !finished.current) {
@@ -105,6 +113,9 @@ export function ThreatTimeline() {
   const latestRisk = last?.riskNum ?? timeline.data.city_risk
   const latestLevel: ThreatLevel = last?.level ?? timeline.data.threat_level ?? 'baseline'
   const baselineRisk = timeline.data.baseline?.value ?? first?.risk
+  // The replayed asset's own probability is what moves visibly (city risk barely does, D-519).
+  const livePoints = stream.points.length ? stream.points : timeline.data.points
+  const latestPoint = livePoints[livePoints.length - 1] as TimelinePoint | undefined
   // Keep at least a +/-2 % band around baseline so a one-trial flicker is not drawn as a drop.
   const pad = (baselineRisk ?? 0) * 0.02
 
@@ -160,6 +171,17 @@ export function ThreatTimeline() {
           )}
         </div>
       </div>
+      {latestPoint ? (
+        <p className="mt-3 max-w-[72ch] text-[15px] text-ink2" data-testid="replay-asset">
+          <strong className="font-medium text-ink">
+            {names.get(latestPoint.asset_id) ?? latestPoint.asset_id}
+          </strong>
+          : chance of compromise <Num n={latestPoint.p_before} format={fmtProbFine} /> without the
+          replay, <Num n={latestPoint.p_after} format={fmtProbFine} /> with it. Evidence from this
+          tick multiplies the odds by <Num n={latestPoint.lr} format={(v) => `${v.toFixed(2)}`} />
+          {latestPoint.attack ? ', and the replay labels this tick as an attack' : ''}.
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-3 text-[13.5px] text-risk">
           {error}. Check that the API is running, then try again.

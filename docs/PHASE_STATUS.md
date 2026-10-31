@@ -10,7 +10,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
-| P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode, the real P4 API and P5's `/plan` and `/uncertainty` done 2026-11-01; replay, timeline (P5-1/P5-2) and P7 routes pending |
+| P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; explain and compliance panels wait for P7; light theme not built |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
@@ -314,37 +314,21 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
   - P8: one uvicorn worker (sessions, results and the limiter are per process), `--proxy-headers` behind Render so the limit keys on the caller, `CITYRISK_CORS_ORIGINS` set to the UI origin. If UI and API are on different sites (two `*.onrender.com` subdomains count as different sites), set `CITYRISK_COOKIE_SECURE=1` and `CITYRISK_COOKIE_SAMESITE=none`. Measure memory on the deploy tier (D-412: the engine impact cache can grow to about 300 MB under many distinct overrides). Decide D-406.
   - Watch item: Starlette warns that `httpx` in its TestClient is deprecated in favour of `httpx2`. Tests pass today; no dependency change made.
 
-## P6 — Dashboard — mock mode, real P4 API and P5 plan/uncertainty DONE 2026-11-01 (replay, timeline and P7 routes pending)
-- Branch `phase-6-dashboard`. Commit 1 is the mock-mode milestone (17e1184); commit 2 merges `main` (P4) and moves the dashboard onto the real API. The user chose few commits instead of one per step.
-- Acceptance, run in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and in the repo venv:
+## P6 — Dashboard — DONE 2026-11-01 for every route the API serves (explain and compliance: P7)
+- Branch `phase-6-dashboard`. Commits: `17e1184` mock mode, `1c260a4` merge of P4 and the real API, `ea86543` P5 plan/uncertainty, then this round (replay and timeline on the real routes, Why chain, CI guard). P5 integrated the dashboard once already (P5-6..P5-8, D-521, D-527); this branch is merged onto that.
+- Acceptance, in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile) and the repo venv:
   ```
-  npm run lint && npm run format:check && npm run build   -> clean; bundle about 417 kB gzip (< 2 MB); real build ships no mock code
-  npm test                                                -> 51 passed (every fixture validated against the OpenAPI schemas,
-                                                             adapters on real responses, Num, layout, chartData, client, App integration)
+  npm run lint && npm run format:check && npm run build   -> clean; bundle about 420 kB gzip (< 2 MB); real build ships no mock code
+  npm test                                                -> 55 passed (fixtures validated against the OpenAPI schemas, adapters on real responses,
+                                                             SSE hook, Num, layout, chartData, client, App integration)
   npm run e2e (mock)                                      -> 11 passed
-  E2E_API=real npm run e2e (make run + dev:real)          -> 10 passed, 1 skipped (replay is P5-1): GRAPH mark on city risk,
-                                                             FEED mark on a CVE row, segment what-if -20.4 %, every number has a mark,
-                                                             Sources switch, graph views, scenario switch, activity, offline
-  make smoke / pytest -m "not docker"                     -> see the numbers in the commit message
+  E2E_API=real npm run e2e (make run + dev:real)          -> 11 passed, 0 skipped: GRAPH mark on city risk and the P10-P90 range, FEED mark on a CVE row,
+                                                             segment what-if -20.4 %, plan chart with both curves, a replay showing the replayed asset,
+                                                             every number has a mark, Sources switch, graph views, scenario switch, activity, offline
   ```
-- Produced: typed client + TanStack hooks + SSE hook (`src/api`); `types.gen.ts` generated from `openapi.json`; adapters from wire to view models (D-604); scenario chosen per request (D-611); `Num` + shape provenance mark (D-602); panels from the wireframe; asset drawer (Overview, Flaws, Paths, Cascade, Why, Fixes with on-demand comparison, Explain); activity page; mock API recorded from the real API in-process (D-612, `python web/mock/record_snapshot.py`).
-- Change in `api/` (additive, user approved, D-613, **P4 owner please review**): `G_share` and `cvss_max` on assets, `G_share` on top gateways, `GET /api/actions`; 4 new tests in `tests/test_api_smoke.py`; `web/src/api/openapi.json` regenerated.
-- Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI gets one appended step, `npm test`. No Python dependency changes.
-- Defects: opened D-601…D-615. **OPEN:** D-609 (KEV markers vs replay axis, P5), D-614 (rate limit vs one dashboard session, P8: set `CITYRISK_RATE_LIMIT` >= 240/minute or `off`), D-615 (`mypy engine api` reports 3 errors on unmodified main in a fresh venv: engine owner). D-610 notes the one unresolved gap: `reach` is not served, so the Why tab stops at the local chance and the final chance.
-- Not done yet: `/timeline`, `/replay/*` and live `threat_level` (P5-1, P5-2, blocked on P3 by D-501); `/explain`, `/compliance` (P7); light theme (colours are CSS variables); a real-mode e2e for the plan and replay once P5 lands.
-- Next for P6 when P5-1/P5-2 land: merge `main`, `npm run gen:api`, replace the hand-typed `Timeline` and replay types with generated ones, drop the `E2E_API=real` skip for replay, re-record the mock with `record_snapshot.py`.
-
-## P5 — Dynamics and planner — DONE 2026-11-01
-- Commits: P5-3 1388962 (uncertainty), P5-4 d95c23b (planner), P5-5 96ba840 (`/uncertainty`, `/plan`), P5-R1 c2a04b2 and P5-R2..R5 (review fixes, `cumulative_removed`, rate limit, Why chain, D-615), P5-6 819f4aa (dashboard edits), P5-1/P5-2 d09a4ae (replay sources, LR timeline), P5-5 ecbb339 (`/timeline`, `/replay/*`, live level, review fixes), P5-7 b7f1be1 (fixtures re-recorded), P5-8 65dcce6 (empty-timeline panel); merges of `main` (P6, P3 cleaned). Every engine step test-first; two read-only gate reviews; every surviving mutation now fails a test.
-- Acceptance, on the integrated code with the real ML drop: ruff and `mypy --strict engine api` clean; `make test` 650 passed (19 skipped: laptop timings, data-dependent); web lint, build and 51 tests; the dashboard driven on the real API (Overview, plan chart, Why chain, model card with the three real models, a real HAI replay streaming). Startup 8.1 s on an Apple M3 (budget 40 s; 25-28 s on a loaded Windows laptop, D-304). Planner 5.6 s (target 20 s). `/whatif` p95 0.012 s idle, 0.035 s with 4 replays running.
-- Produced:
-  - Uncertainty (P5-3): `GET /api/uncertainty`, P10/P50/P90 for city risk and every asset; 40 draws x 1,000 trials in 3.1 s; cached per input hash in `data/city/cache/<scenario>/uncertainty.json`; `/city` `band` once computed.
-  - Planner (P5-4): `POST /api/plan {budget_hours, scenario?}`; greedy by risk removed per hour vs CVSS-first, OT and no-fix refusals with compensating alternatives; exact (each step equals a full what-if). Synthetic demo city at 40 h: ours 99.9 % of modelled risk, CVSS-first 41.4 %.
-  - Replay and timeline (P5-1, P5-2): real HAI test4/test5 and MSU data4/5/10 (local files, `make replay-data DROP_ZIP=<archive>`), synthetic fallback otherwise; `GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (SSE, `event: end`), `POST /api/replay/stop`, `GET /api/replay/sources`; live `threat_level` in `/city`. Replay targets: HAI -> WTR-009, MSU -> PWR-015 (`narrative.json`).
-  - Asset detail Why chain (D-517): `reach`, `entry_weight`, `impact_by_sector`.
-  - Threat-level thresholds in effect: `threat_level_ratios` elevated 1.1, high 1.3 (session-overridable).
-  - Env vars added: `CITYRISK_CACHE_DIR`, `CITYRISK_REPLAY_DIR`, `CITYRISK_TIMELINE_CAPACITY` (2000), `CITYRISK_MAX_REPLAYS` (4); `CITYRISK_RATE_LIMIT` default 300/minute.
-- Measured with real data (D-518, D-519): HAI attack ticks lift the pump's P about 4x, normal ticks about 1.5x; MSU attack vs normal 1.2-1.5 SE; city risk flat (17.8742M-17.8745M), so the level stays `baseline` until D-519 is decided.
-- Deviations: D-513 (no-fix refusal), D-514 (precompute scope), D-516 (rate limit), D-518 (test wording).
-- Defects: opened D-501..D-527; all verified except D-519 (decision). Dependencies: none added (pandas already a dependency; mypy override for its missing stubs, D-520).
-- For P6: the routes, shapes and fallback behaviour above; `web/src/api/openapi.json` is current. For P8: `make precompute` should build uncertainty (and plans, D-514); run uvicorn with `--timeout-graceful-shutdown`.
+- Produced: typed client and hooks on `types.gen.ts` (generated from `openapi.json`, checked in CI); adapters from wire to view models; scenario per request (D-611); `Num` and the shape provenance mark (D-602); panels (finding, attack path, service impact, map, fix first, try a fix, plan chart, threat over time with the replayed asset, assumptions, model card); asset drawer (Overview, Flaws, Paths, Cascade, Why with reach and loss by sector, Fixes with on-demand comparison, Explain); activity page; mock API recorded from the real API in-process (`python web/mock/record_snapshot.py`, about 100 s).
+- Change in `api/` made from this branch (D-613; the P4 owner is asked to review it): `G_share`, `cvss_max`, `GET /api/actions`.
+- Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI: `npm test` and the generated-types check.
+- Defects: D-601..D-618. **OPEN:** D-609 (KEV markers sit under the chart, not on the replay axis). D-519 (P5's decision: the city threat level stays Baseline on real data) shows in the panel as a flat city-risk line; the replayed asset's probability is what moves.
+- Not done: explain and compliance panels (P7; the Explain tab is a template until then); light theme (colours are CSS variables); layout checks at 1366x768 and 1920x1080 and an accessibility pass since the real-API changes.
+- For P8: run `make run` with one worker; the mock fixtures were recorded on a machine without the real replay files, so re-record them where `make replay-data` has been run if the demo mock should show real HAI scores.

@@ -27,20 +27,15 @@ Sessions are an HttpOnly cookie: the client sends `credentials: 'include'`. Erro
 `G_share` (percent of city risk) on assets and top gateways, `cvss_max` on assets, and
 `GET /api/actions`. All additive and badged, so nothing else changed.
 
-## Routes that do not exist yet (typed in `src/api/types.ts`, mocked)
+## Routes that do not exist yet
 
-`GET /api/timeline`, `POST /api/replay/start`, `GET /api/replay/stream` (P5-1, P5-2, waiting
-on P3), `GET /api/explain/{id}` (P7). The panels show "not available yet" when
-the real API answers 404.
+`GET /api/explain/{id}` (P7) is mocked and typed in `src/api/types.ts`; the real API answers 404 and the Explain tab says so.
 
 ## Open points for the API owners
 
-1. **`reach` per asset (D-610).** The Why tab ends at the local chance and the final chance
-   because `P = p_local x reach` and `reach` is not served. A GRAPH-badged `reach` (and optionally
-   `impact_by_sector`) on `AssetDetailOut` would restore the last two waterfall steps.
-2. **Rate limit (D-614).** One dashboard session uses about 19 requests on load. A limit of at
-   least 240/minute (or `off` on a private host) avoids 429s in a demo.
-3. **Per-asset fix list.** Fixes are measured on demand with `/whatif`, one call per candidate. A
-   server-side "best fixes for this asset" would save up to 12 calls per drawer.
-4. **KEV markers (D-609)** need a replay timestamp from P5 before they can sit on the time axis.
-5. **Plan budget.** The browser asks for 40 h; the plan chart's x axis follows `budget_hours` from the reply.
+1. **City-level threat (D-519).** Over a real replay city risk moves about 0.002 %, so the level stays
+   Baseline. The panel therefore shows the replayed asset's own probability per tick.
+2. **KEV markers (D-609)** have no replay timestamp, so they are listed under the chart.
+3. **Per-asset fix list.** Fixes are measured on demand with `/whatif` (up to 12 calls). A
+   server-side "best fixes for this asset" would save them.
+4. **Plan budget.** The browser asks for 40 h; the plan chart's x axis follows `budget_hours`.
