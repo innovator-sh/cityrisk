@@ -53,7 +53,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-036 | P3 | minor | NVD bulk-feed source for CVE training data unverified | OPEN | no | collaborator names the source |
 | D-037 | P0 | minor | Repo rules file moved to the root instead of copied | VERIFIED be70138 | no | single copy at root |
 | D-038 | P0, P4 | breaks-test | Replacing `socket.socket` in tests would break asyncio/TestClient | VERIFIED affa836 | no | `test_network_guard.py`; sandbox run |
-| D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | OPEN | no | P6 decision recorded |
+| D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | RESOLVED (P6 decision, D-603) | no | P6 decision recorded |
 | D-040 | P0 | minor | Makefile deviates from the guide's literal lines (venv, guards) | VERIFIED e05add9 | no | `tests/test_stubs.py` |
 | D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
 | D-101 | P2 (found in P1) | breaks-test | "Remove IT→OT edges → OT loss ≤ 1 %" conflicts with the OT entry weight 0.15 | VERIFIED dcfbeae | yes (§11 `entry_weight.ot` 0.15 → 0.0) | `test_remove_it_ot_edges`; measurements below |
@@ -128,7 +128,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-610 | P4, P6 | should-fix | Gaps between the proposed contract and the real P4 API: percent share, CVSS, action catalogue, per-asset fixes, reach | RESOLVED except reach | no | `api/` additive patch (D-613); drawer builds fixes from `controls`; Why tab omits reach |
 | D-611 | P4, P6 | should-fix | `/scenario/{name}` is a stateless read; the scenario is chosen per request with `?scenario=` | RESOLVED | no | `src/api/scenario.ts`; e2e scenario switch against the real API |
 | D-612 | P6 | minor | Mock fixtures are the real API's responses, recorded in-process (supersedes the 'recorded snapshot' badge suffix of D-601) | RESOLVED | no | `web/mock/record_snapshot.py`; `mock/contract.test.ts` |
-| D-613 | P4, P6 | minor | Additive P4 patch made from the P6 branch: `G_share`, `cvss_max`, `GET /api/actions` | RESOLVED, P4 owner to review | no | `tests/test_api_smoke.py` (4 new tests); OpenAPI in sync |
+| D-613 | P4, P6 | minor | Additive P4 patch made from the P6 branch: `G_share`, `cvss_max`, `GET /api/actions` | VERIFIED 1c260a4 (P4 owner reviewed) | no | `tests/test_api_smoke.py` (4 new tests); OpenAPI in sync |
 | D-614 | P4, P6, P8 | should-fix | Default rate limit (60/min per IP) is close to what one dashboard session uses | OPEN | no | measured 19 calls on load, +10 for Service impact, +15 for a scenario switch |
 | D-615 | P2, P4 | minor | `mypy engine api` reports 3 errors on unmodified `main` in a fresh venv (numpy 2.4.6, latest mypy) | OPEN | no | `engine/state.py:203,208`, `engine/attack_mc.py:86` |
 
