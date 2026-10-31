@@ -1,0 +1,33 @@
+# CityRisk assumptions — research.md §11. Every value is an ASSUMPTION unless noted.
+# The trailing comment on each key is its ASSUMPTION badge text (read by cityrisk.config.load_assumption_notes).
+# Shown read-only in the UI; PUT /api/assumptions changes values for the session only, never this file.
+seed: 42                   # Single RNG seed for every stochastic step; same seed -> byte-identical outputs (§0.2)
+profile: demo              # Default size profile in config/profiles.yaml (§4.2)
+horizon_hours: 24          # Impact horizon of the dependency cascade, hours (§0.3, §10.5)
+cascade_step_hours: 0.25   # Cascade time step, hours (§10.5)
+mc_trials: 5000            # SE <= 0.0071 — Monte Carlo trials per run (§2 row 3)
+mc_trials_report: 20000    # Monte Carlo trials in report mode (§2 row 3)
+max_hops: 12               # Maximum attack propagation hops per trial (§10.3)
+kev_floor: 0.85            # Minimum exploit probability for a CVE listed in CISA KEV (§10.1)
+kev_ransomware_floor: 0.95 # Minimum exploit probability for a KEV CVE with known ransomware use (§10.1)
+weakness_floor:            # Minimum local exploit probability implied by a configuration weakness (§10.2)
+  default_creds: 0.6               # cf. CISA AA23-335A
+  snmp_misconfig: 0.6              # CERT-In 20-city study (south)
+  remote_access_unrestricted: 0.5  # CERT-In 20-city study (west/central/north)
+  shared_vendor_creds: 0.6         # Shared vendor credentials (§10.2)
+edr_factor: 0.8            # Multiplier on p_local when EDR is present; unsourced, less credit to controls (§2 row 5)
+entry_weight: {internet: 1.0, vendor: 0.7, corp_it: 0.4, ot: 0.15}  # Probability an attacker can attempt entry, by exposure class (§10.3)
+seg_base: {flat: 0.8, vlan: 0.5, firewalled: 0.1, unidirectional: 0.0}  # Base edge traversal factor by segmentation (§10.3)
+mfa_factor: 0.3            # Edge factor multiplier when MFA is enforced (§10.3)
+monitored_factor: 0.7      # Edge factor multiplier when the conduit is monitored (§10.3)
+life_safety_multiplier: 2.0  # Weight of life-safety level in loss rate: pop * (1 + m * life_safety) (§10.6)
+icu_weight: 3.0       # PHE per ICU bed-hour
+econ_weight: 0.01     # PHE per transaction-hour
+lr_bins: 10           # Likelihood-ratio table bins (§2 row 6, §9.4)
+lr_clip: [0.5, 20]    # Likelihood-ratio clip range (§9.4)
+uncertainty: {outer_draws: 40, inner_trials: 1000, beta_concentration: 20, backup_jitter: [0.7, 1.3]}  # Uncertainty band sampling (§10.8)
+planner: {budget_hours: 40, ot_patch_window_max_days: 30, candidate_cap: 200}  # Planner budget, OT no-patch rule, candidate cap (§10.9; cap declared in P0, D-006)
+urgency_bands: {h24: 0.05, d7: 0.20}  # Urgency bands from G percentiles: top 5% -> 24 h, next 15% -> 7 d (§10.9)
+# --- declared in P0 for later phases (not in research.md §11; defects.md D-006) ---
+threat_level_ratios: {elevated: 1.1, high: 1.3}  # city_risk / baseline thresholds for the threat level (P5)
+lr_window_ticks: 5    # Rolling-max window of the anomaly LR update, in ticks (§10.4, P5)

@@ -1,0 +1,77 @@
+{
+  "_comment": "research.md §12.1. effort_hours are ASSUMPTIONS. `effect` is interpreted by engine/whatif.py (P2); effects change values, never array shapes (defects.md D-019).",
+  "actions": [
+    {
+      "id": "patch_cve",
+      "target": "vuln",
+      "effort_hours": 4,
+      "effect": {"remove_vuln": true},
+      "ot_rule_applies": true,
+      "description": "Apply the vendor fix for one CVE. Refused when the asset is not patchable or its patch window exceeds the OT limit; compensating actions are offered instead."
+    },
+    {
+      "id": "enable_mfa",
+      "target": "edge",
+      "effort_hours": 3,
+      "effect": {"set_mfa": true},
+      "ot_rule_applies": false,
+      "description": "Enforce multi-factor authentication on the conduit."
+    },
+    {
+      "id": "remove_default_creds",
+      "target": "asset",
+      "effort_hours": 1,
+      "effect": {"remove_weakness": ["default_creds"]},
+      "ot_rule_applies": false,
+      "description": "Replace default credentials on the asset."
+    },
+    {
+      "id": "remove_exposure",
+      "target": "asset",
+      "effort_hours": 2,
+      "effect": {"set_exposure_class": "internal"},
+      "ot_rule_applies": false,
+      "description": "Remove internet/vendor exposure. `internal` maps to corp_it for internet/dmz/corp_it zones and to ot for ot_* zones; it never raises the entry weight."
+    },
+    {
+      "id": "segment",
+      "target": "edge",
+      "effort_hours": 6,
+      "effect": {"set_segmentation": "firewalled"},
+      "ot_rule_applies": false,
+      "description": "Put a firewall on the conduit."
+    },
+    {
+      "id": "unidirectional_gateway",
+      "target": "edge",
+      "effort_hours": 16,
+      "effect": {"set_segmentation": "unidirectional"},
+      "ot_rule_applies": false,
+      "description": "Replace the conduit with a unidirectional gateway (data diode)."
+    },
+    {
+      "id": "disable_service",
+      "target": "asset",
+      "effort_hours": 1,
+      "effect": {"remove_weakness": ["snmp_misconfig", "remote_access_unrestricted"]},
+      "ot_rule_applies": false,
+      "description": "Disable the misconfigured or unrestricted remote service on the asset."
+    },
+    {
+      "id": "monitor",
+      "target": "edge",
+      "effort_hours": 2,
+      "effect": {"set_monitored": true},
+      "ot_rule_applies": false,
+      "description": "Monitor and log the conduit."
+    },
+    {
+      "id": "backup_upgrade",
+      "target": "dependency",
+      "effort_hours": 8,
+      "effect": {"tolerance_hours_delta": 12},
+      "ot_rule_applies": false,
+      "description": "Extend the backup (battery/diesel) of a dependency group by 12 hours."
+    }
+  ]
+}

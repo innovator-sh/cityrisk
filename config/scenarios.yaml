@@ -1,0 +1,9 @@
+# Named scenarios: overrides the generator applies after base generation (`--scenario <name>`).
+# `baseline` is implicit (no overrides). `baseline`, `cache` and `replay` are reserved names (D-012).
+# P0 declares the keys only; P1-B7 fills the override lists:
+#   vendor_compromise: vpn_gateway exposure -> internet, shared creds on
+#   iot_botnet:        snmp_misconfig + remote_access_unrestricted on all cctv/traffic nodes
+#   insider_sldc:      jump_host -> power scada edge becomes flat, mfa false
+vendor_compromise: []
+iot_botnet: []
+insider_sldc: []

@@ -1,0 +1,6 @@
+# Size profiles (research.md §4.2). No size is hard-coded anywhere else.
+# Sector counts are explicit for every profile: largest-remainder scaling of demo (defects.md D-005).
+# cityrisk.config validates that sector_counts sum to assets.
+demo:  {assets: 90,   mc_trials: 5000, sector_counts: {power: 20,   water: 16,  telecom: 10,  health: 12,  transport: 12,  iccc_iot: 14,  it_support: 6,   finance: 0}}
+city:  {assets: 600,  mc_trials: 5000, sector_counts: {power: 133,  water: 107, telecom: 67,  health: 80,  transport: 80,  iccc_iot: 93,  it_support: 40,  finance: 0}}
+state: {assets: 5000, mc_trials: 2000, sparse: true, sector_counts: {power: 1111, water: 889, telecom: 555, health: 667, transport: 667, iccc_iot: 778, it_support: 333, finance: 0}}

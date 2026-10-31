@@ -1,0 +1,62 @@
+{
+  "_comment": "research.md §12.2, verified references only. Titles and notes are quoted from research.md; null where research.md gives none. Not re-verified items (NIST CSF 2.0, IEC 62443-3-3, CPG 2.0 goal IDs, CERT-In Directions details) are omitted. Shape: defects.md D-004.",
+  "actions": {
+    "segment": [
+      {"ref": "CERT-In Smart City §4.4", "title": "Network segmentation and isolation strategies", "note": "mentions data diodes/air gaps", "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §5", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CEA Regulations 2026", "title": null, "note": "OT isolated from IT/internet", "url": "https://indianinfrastructure.com/2026/08/14/cea-notifies-cea-cyber-security-in-power-sector-regulations-2026/", "verified": true},
+      {"ref": "ACSC OT Principles 2024", "title": "Principles of operational technology cyber security", "note": "ACSC-led, Oct 2024", "url": "https://www.cisa.gov/resources-tools/resources/principles-operational-technology-cyber-security", "verified": true}
+    ],
+    "unidirectional_gateway": [
+      {"ref": "CERT-In Smart City §4.4", "title": "Network segmentation and isolation strategies", "note": "mentions data diodes/air gaps", "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §5", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CEA Regulations 2026", "title": null, "note": "OT isolated from IT/internet", "url": "https://indianinfrastructure.com/2026/08/14/cea-notifies-cea-cyber-security-in-power-sector-regulations-2026/", "verified": true},
+      {"ref": "ACSC OT Principles 2024", "title": "Principles of operational technology cyber security", "note": "ACSC-led, Oct 2024", "url": "https://www.cisa.gov/resources-tools/resources/principles-operational-technology-cyber-security", "verified": true}
+    ],
+    "enable_mfa": [
+      {"ref": "CERT-In Smart City §6.1", "title": "Implement Multi-Factor Authentication (MFA)", "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "remove_default_creds": [
+      {"ref": "CERT-In Smart City §5", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §6", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §9.4", "title": "Vulnerability management", "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CISA AA23-335A", "title": null, "note": "IRGC-affiliated cyber actors exploit PLCs in multiple sectors", "url": "https://www.cisa.gov/sites/default/files/2023-12/aa23-335a-irgc-affiliated-cyber-actors-exploit-plcs-in-multiple-sectors-1.pdf", "verified": true}
+    ],
+    "remove_exposure": [
+      {"ref": "CISA AA23-335A", "title": null, "note": "IRGC-affiliated cyber actors exploit PLCs in multiple sectors", "url": "https://www.cisa.gov/sites/default/files/2023-12/aa23-335a-irgc-affiliated-cyber-actors-exploit-plcs-in-multiple-sectors-1.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §2.3", "title": null, "note": "20-city findings: allowing remote connections to unauthorized computers; SNMP misconfiguration", "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "disable_service": [
+      {"ref": "CISA AA23-335A", "title": null, "note": "IRGC-affiliated cyber actors exploit PLCs in multiple sectors", "url": "https://www.cisa.gov/sites/default/files/2023-12/aa23-335a-irgc-affiliated-cyber-actors-exploit-plcs-in-multiple-sectors-1.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §2.3", "title": null, "note": "20-city findings: allowing remote connections to unauthorized computers; SNMP misconfiguration", "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "patch_cve": [
+      {"ref": "CERT-In Smart City §9.4", "title": "Vulnerability management", "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §18", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "monitor": [
+      {"ref": "CERT-In Smart City §8.5", "title": null, "note": "logs per CERT-In Directions 28 Apr 2022", "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+      {"ref": "CERT-In Smart City §16", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "backup_upgrade": [
+      {"ref": "CERT-In Smart City §11", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ]
+  },
+  "topics": {
+    "asset_inventory": [
+      {"ref": "CISA OT Asset Inventory 2025", "title": "Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and Operators", "note": "CISA et al., 13 Aug 2025", "url": "https://www.cisa.gov/resources-tools/resources/foundations-ot-cybersecurity-asset-inventory-guidance-owners-and-operators", "verified": true}
+    ],
+    "vendor": [
+      {"ref": "CERT-In Smart City §17", "title": "Supply Chain Security, Vendor Management and SBOM", "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true}
+    ],
+    "incident_draft": {
+      "refs": [
+        {"ref": "CERT-In Smart City §15", "title": null, "note": null, "url": "https://www.cert-in.org.in/PDF/Guidelines_for_Smart_City_Infrastructure.pdf", "verified": true},
+        {"ref": "CEA Regulations 2026", "title": null, "note": "CSIRT-Power + CERT-In within 6 h (cyber sabotage: 24 h); notified 31 Jul 2026, in force 1 Apr 2027", "url": "https://indianinfrastructure.com/2026/08/14/cea-notifies-cea-cyber-security-in-power-sector-regulations-2026/", "verified": true}
+      ],
+      "reporting_window_hours": 6,
+      "sabotage_window_hours": 24,
+      "fields": ["asset", "sector", "suspected_vector", "affected_services", "first_observed"]
+    }
+  }
+}
