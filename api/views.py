@@ -36,6 +36,7 @@ from engine.likelihood import LikelihoodTrace
 from engine.provenance import ROOT as DATA_ROOT
 from engine.provenance import Badge as EngineBadge
 from engine.provenance import feed_badge
+from engine.risk import RISK_KEYS
 
 TOP_GATEWAYS = 5  # research.md §13: /city returns the top 5 by G
 RECORD_NUMBERS = (
@@ -88,6 +89,7 @@ def city_payload(
                 sector=st.assets[i].sector,
                 G=num(g.G[i], res.b(g.badges["G"])),
                 G_se=num(g.G_se[i], res.b(g.badges["G_se"])),
+                G_share=g_share(res, i),
                 urgency=res.urgency[i],
             )
             for r, i in enumerate(order)
@@ -95,6 +97,28 @@ def city_payload(
         threat_level="baseline",  # static until P5's timeline
         assumptions_overridden=sorted(overrides),
     )
+
+
+def g_share(res: Results, i: int) -> Number:
+    """Percent of city risk this asset's removal would take away: 100 x G / city risk. Each share
+    is read on its own; G is never summed (§10.7), so the shares need not total 100."""
+    city = float(res.risk.city_risk)
+    share = 100.0 * float(res.gateway.G[i]) / city if city else 0.0
+    detail = "100 x G / city risk; " + ", ".join(sorted(RISK_KEYS))
+    return num(share, res.b(EngineBadge("GRAPH", detail)))
+
+
+def cvss_max(vulns: list[Vulnerability]) -> Number | None:
+    """The highest CVSS base among the asset's CVEs, with the badge of the CVE it comes from."""
+    if not vulns:
+        return None
+    top = max(vulns, key=lambda v: (v.cvss_base, v.cve_id))
+    return vuln_cvss(top)
+
+
+def vuln_cvss(v: Vulnerability) -> Number:
+    nvd = feed_badge("nvd")
+    return num(v.cvss_base, Badge(kind="FEED", detail=f"{nvd.detail}; {v.cvss_source}"))
 
 
 def top_driver(trace: LikelihoodTrace) -> TopDriver | None:
@@ -119,11 +143,13 @@ def asset_out(res: Results, i: int, rank: int) -> AssetOut:
         lon=a.lon,
         P=num(res.risk.P[i], res.b(res.risk.badges["P"])),
         G=num(res.gateway.G[i], res.b(res.gateway.badges["G"])),
+        G_share=g_share(res, i),
         R=num(res.risk.R[i], res.b(res.risk.badges["R"])),
         impact=num(res.risk.impact_single[i], res.b(res.risk.badges["impact_single"])),
         urgency=res.urgency[i],
         confidence=res.confidence[i],
         top_driver=top_driver(st.traces[i]),
+        cvss_max=cvss_max(st.vulns[a.asset_id]),
     )
 
 
@@ -135,12 +161,11 @@ def record_out(a: Asset) -> AssetRecordOut:
 
 def vuln_out(v: Vulnerability, trace: LikelihoodTrace, res: Results) -> VulnOut:
     contrib = {c.cve_id: c for c in trace.contributions}[v.cve_id]
-    nvd = feed_badge("nvd")
     epss = feed_badge("epss")
     epss_b = Badge(kind="FEED", detail=f"{epss.detail}; EPSS model {v.epss_model}")
     return VulnOut(
         cve_id=v.cve_id,
-        cvss_base=num(v.cvss_base, Badge(kind="FEED", detail=f"{nvd.detail}; {v.cvss_source}")),
+        cvss_base=vuln_cvss(v),
         cvss_vector=v.cvss_vector,
         cvss_source=v.cvss_source,
         epss=None if v.epss is None else num(v.epss, epss_b),

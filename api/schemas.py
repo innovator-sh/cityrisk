@@ -86,6 +86,7 @@ class TopGateway(_Out):
     sector: str
     G: Number
     G_se: Number
+    G_share: Number = Field(description="100 x G / city risk, percent points (G is never summed)")
     urgency: Urgency
 
 
@@ -133,11 +134,13 @@ class AssetOut(_Out):
     lon: float
     P: Number
     G: Number
+    G_share: Number = Field(description="100 x G / city risk, percent points (G is never summed)")
     R: Number
     impact: Number
     urgency: Urgency
     confidence: ConfidenceLabel
     top_driver: TopDriver | None
+    cvss_max: Number | None = Field(description="highest CVSS base among the asset's CVEs")
 
 
 class AssetRecordOut(_Out):
@@ -258,14 +261,29 @@ class AssetDetailOut(_Out):
     P: Number
     G: Number
     G_se: Number
+    G_share: Number = Field(description="100 x G / city risk, percent points (G is never summed)")
     R: Number
     impact: Number
     urgency: Urgency
     confidence: ConfidenceLabel
     top_driver: TopDriver | None
+    cvss_max: Number | None = Field(description="highest CVSS base among the asset's CVEs")
     trace: TraceOut
     paths: list[PathOut]
     controls: list[ControlOut]
+
+
+# ---- /actions ----------------------------------------------------------------------------------
+
+
+class ActionSpecOut(_Out):
+    id: str
+    target: Literal["vuln", "edge", "asset", "dependency"] = Field(
+        description="what the action is applied to (config/actions.json)"
+    )
+    effort_hours: Number
+    ot_rule_applies: bool
+    description: str
 
 
 # ---- /graph ------------------------------------------------------------------------------------

@@ -42,6 +42,46 @@
         "title": "ActionOut",
         "type": "object"
       },
+      "ActionSpecOut": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "effort_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ot_rule_applies": {
+            "title": "Ot Rule Applies",
+            "type": "boolean"
+          },
+          "target": {
+            "description": "what the action is applied to (config/actions.json)",
+            "enum": [
+              "vuln",
+              "edge",
+              "asset",
+              "dependency"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "effort_hours",
+          "ot_rule_applies",
+          "description"
+        ],
+        "title": "ActionSpecOut",
+        "type": "object"
+      },
       "AlternativeOut": {
         "additionalProperties": false,
         "properties": {
@@ -98,6 +138,10 @@
           "G_se": {
             "$ref": "#/components/schemas/Number"
           },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
+          },
           "P": {
             "$ref": "#/components/schemas/Number"
           },
@@ -122,6 +166,17 @@
             },
             "title": "Controls",
             "type": "array"
+          },
+          "cvss_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "highest CVSS base among the asset's CVEs"
           },
           "impact": {
             "$ref": "#/components/schemas/Number"
@@ -177,11 +232,13 @@
           "P",
           "G",
           "G_se",
+          "G_share",
           "R",
           "impact",
           "urgency",
           "confidence",
           "top_driver",
+          "cvss_max",
           "trace",
           "paths",
           "controls"
@@ -194,6 +251,10 @@
         "properties": {
           "G": {
             "$ref": "#/components/schemas/Number"
+          },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
           },
           "P": {
             "$ref": "#/components/schemas/Number"
@@ -213,6 +274,17 @@
             ],
             "title": "Confidence",
             "type": "string"
+          },
+          "cvss_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "highest CVSS base among the asset's CVEs"
           },
           "impact": {
             "$ref": "#/components/schemas/Number"
@@ -272,11 +344,13 @@
           "lon",
           "P",
           "G",
+          "G_share",
           "R",
           "impact",
           "urgency",
           "confidence",
-          "top_driver"
+          "top_driver",
+          "cvss_max"
         ],
         "title": "AssetOut",
         "type": "object"
@@ -1861,6 +1935,10 @@
           "G_se": {
             "$ref": "#/components/schemas/Number"
           },
+          "G_share": {
+            "$ref": "#/components/schemas/Number",
+            "description": "100 x G / city risk, percent points (G is never summed)"
+          },
           "asset_id": {
             "title": "Asset Id",
             "type": "string"
@@ -1894,6 +1972,7 @@
           "sector",
           "G",
           "G_se",
+          "G_share",
           "urgency"
         ],
         "title": "TopGateway",
@@ -2326,6 +2405,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/actions": {
+      "get": {
+        "operationId": "actions_api_actions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ActionSpecOut"
+                  },
+                  "title": "Response Actions Api Actions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Actions",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
     "/api/assets": {
       "get": {
         "operationId": "assets_api_assets_get",

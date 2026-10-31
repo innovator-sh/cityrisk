@@ -9,7 +9,16 @@ from fastapi import APIRouter, Query
 
 from api.deps import ENGINE_LOCK, Results, ResultsDep
 from api.schemas import AssetDetailOut, AssetOut, ControlOut, ControlTarget, RefOut, num
-from api.views import asset_out, path_out, record_out, top_driver, trace_out, vuln_out
+from api.views import (
+    asset_out,
+    cvss_max,
+    g_share,
+    path_out,
+    record_out,
+    top_driver,
+    trace_out,
+    vuln_out,
+)
 from cityrisk.config import load_actions, load_controls
 from cityrisk.models import Sector
 from engine.provenance import Badge as EngineBadge
@@ -76,11 +85,13 @@ def asset_detail(asset_id: str, res: ResultsDep) -> AssetDetailOut:
         P=num(res.risk.P[i], res.b(res.risk.badges["P"])),
         G=num(res.gateway.G[i], res.b(res.gateway.badges["G"])),
         G_se=num(res.gateway.G_se[i], res.b(res.gateway.badges["G_se"])),
+        G_share=g_share(res, i),
         R=num(res.risk.R[i], res.b(res.risk.badges["R"])),
         impact=num(res.risk.impact_single[i], res.b(res.risk.badges["impact_single"])),
         urgency=res.urgency[i],
         confidence=res.confidence[i],
         top_driver=top_driver(trace),
+        cvss_max=cvss_max(st.vulns[asset_id]),
         trace=trace_out(trace, res),
         paths=[path_out(res, p, r + 1) for r, p in enumerate(res.paths(asset_id))],
         controls=controls_for(res, asset_id),

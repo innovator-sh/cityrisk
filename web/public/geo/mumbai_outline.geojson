@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "_comment": "Schematic outline of a Mumbai-like city for the offline map (phase_6 P6-5). Hand-drawn around the generator's coordinates (lat 18.90-19.30, lon 72.77-72.98); it is not survey data and the asset coordinates are synthetic.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Schematic city outline" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.8, 18.915],
+            [72.775, 18.93],
+            [72.766, 18.99],
+            [72.768, 19.06],
+            [72.772, 19.13],
+            [72.79, 19.2],
+            [72.83, 19.26],
+            [72.89, 19.3],
+            [72.95, 19.27],
+            [72.975, 19.2],
+            [72.968, 19.12],
+            [72.962, 19.04],
+            [72.94, 18.97],
+            [72.89, 18.925],
+            [72.8, 18.915]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -34,6 +34,7 @@ from api.middleware import (
     RateLimitMiddleware,
 )
 from api.routers import (
+    actions,
     assets,
     assumptions,
     cascade,
@@ -56,6 +57,7 @@ ROUTERS = (
     health,
     city,
     assets,
+    actions,
     graph,
     paths,
     cascade,

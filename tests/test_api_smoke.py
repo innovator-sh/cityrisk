@@ -26,7 +26,7 @@ from api import schemas
 from api.main import create_app
 from api.openapi_export import OUT, render
 from api.overrides import LOCKED
-from cityrisk.config import load_assumptions, load_controls
+from cityrisk.config import load_actions, load_assumptions, load_controls
 from engine.provenance import MANIFEST
 from engine.state import CityState
 from engine.whatif import ActionInstance, run_whatif
@@ -142,6 +142,7 @@ def test_badge_walker_catches_bare_numbers() -> None:
 
 def _all_responses(client: TestClient) -> list[tuple[str, Any]]:
     out = [(url, client.get(url).json()) for url, _ in GET_ROUTES]
+    out.append(("/api/actions", client.get("/api/actions").json()))
     out.append(("POST /api/whatif", client.post("/api/whatif", json={"actions": [SEGMENT]}).json()))
     out.append(
         (
@@ -233,6 +234,7 @@ def test_every_number_has_badge(client: TestClient) -> None:
 def test_every_api_route_is_exercised(client: TestClient) -> None:
     """A new route cannot skip the badge walker: every /api route appears in this suite."""
     covered = {("get", u.split("?")[0]) for u, _ in GET_ROUTES} | {
+        ("get", "/api/actions"),
         ("post", "/api/whatif"),
         ("put", "/api/assumptions"),
         ("delete", "/api/assumptions"),
@@ -247,7 +249,7 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
     # From the OpenAPI document: FastAPI 0.162 hides included routes from app.routes (D-409).
     paths = client.get("/api/openapi.json").json()["paths"]
     documented = {(m, p) for p, ops in paths.items() for m in ops}
-    assert len(documented) == 15
+    assert len(documented) == 16  # P4 13 + P6 /actions + P5 /uncertainty, /plan
     missing = {(m, p) for m, p in documented if (m, templates.get(p, p)) not in covered}
     assert not missing
 
@@ -364,6 +366,76 @@ def test_asset_record_numbers_carry_record_provenance(client: TestClient) -> Non
     rec = client.get("/api/assets/WTR-004").json()["asset"]
     assert rec["patch_window_days"]["badge"]["kind"] == "SYNTHETIC"
     assert rec["provenance"]["cpe_list"] == "FEED" and rec["cpe_list"]
+
+
+def _share(row: dict[str, Any], city_risk: float) -> float:
+    return 100 * row["G"]["value"] / city_risk
+
+
+def test_g_share_is_g_over_city_risk(client: TestClient) -> None:
+    c = client.get("/api/city").json()
+    risk = c["city_risk"]["value"]
+    top = c["top_gateways"][0]
+    assert top["asset_id"] == "PWR-001"
+    assert top["G_share"]["value"] == pytest.approx(_share(top, risk))
+    assert 47.0 <= top["G_share"]["value"] <= 48.8  # the VPN gateway carries about 48 % of it
+    badge = top["G_share"]["badge"]
+    assert badge["kind"] == "GRAPH" and badge["detail"].startswith("100 x G / city risk; ")
+    for row in client.get("/api/assets").json():
+        assert row["G_share"]["value"] == pytest.approx(_share(row, risk))
+        assert row["G_share"]["badge"]["kind"] == "GRAPH"
+    d = client.get("/api/assets/PWR-001").json()
+    assert d["G_share"]["value"] == pytest.approx(top["G_share"]["value"])
+
+
+def test_g_share_follows_session_overrides(client: TestClient, fresh: TestClient) -> None:
+    fresh.put("/api/assumptions", json={"mfa_factor": 0.2})
+    c = fresh.get("/api/city").json()
+    top = c["top_gateways"][0]
+    assert top["G_share"]["value"] == pytest.approx(_share(top, c["city_risk"]["value"]))
+    assert top["G_share"]["badge"]["detail"].endswith("session overrides: mfa_factor")
+
+
+def test_cvss_max_is_the_highest_cve_and_the_decoy_is_inert(client: TestClient) -> None:
+    rows = client.get("/api/assets").json()
+    risk = client.get("/api/city").json()["city_risk"]["value"]
+    with_cves = 0
+    best: tuple[float, dict[str, Any]] = (-1.0, {})
+    for row in rows:
+        d = client.get(f"/api/assets/{row['asset_id']}").json()
+        cvss = [v["cvss_base"] for v in d["vulns"]]
+        if not cvss:
+            assert row["cvss_max"] is None and d["cvss_max"] is None
+            continue
+        with_cves += 1
+        top = max(cvss, key=lambda n: n["value"])
+        assert row["cvss_max"]["value"] == top["value"] == d["cvss_max"]["value"]
+        assert row["cvss_max"]["badge"] == top["badge"]
+        assert row["cvss_max"]["badge"]["kind"] == "FEED"
+        if top["value"] > best[0]:
+            best = (top["value"], row)
+    assert with_cves > 0
+    decoy = best[1]  # highest CVSS on baseline: the decoy that CVSS-only tools rank first
+    assert best[0] >= 9.0
+    assert _share(decoy, risk) < 5.0
+
+
+def test_actions_catalogue(client: TestClient) -> None:
+    r = client.get("/api/actions")
+    assert r.status_code == 200 and r.headers["x-data-provenance"] == "synthetic"
+    rows = [schemas.ActionSpecOut.model_validate(x) for x in r.json()]
+    specs = load_actions()
+    assert len(rows) == 9 and [x.id for x in rows] == [a.id for a in specs]
+    for out, spec in zip(rows, specs, strict=True):
+        assert (out.target, out.ot_rule_applies, out.description) == (
+            spec.target,
+            spec.ot_rule_applies,
+            spec.description,
+        )
+        assert out.effort_hours.value == spec.effort_hours
+        assert out.effort_hours.badge.kind == "ASSUMPTION"
+        assert out.effort_hours.badge.detail == f"config/actions.json: {spec.id}.effort_hours"
+    assert not bare_numbers(r.json())
 
 
 # ---- /graph, /paths, /cascade ------------------------------------------------------------------
