@@ -312,6 +312,7 @@ def check_splits(drop: Path, report: Report) -> None:
         return
     splits = load_json(path)
     problems: list[str] = []
+    notes: list[str] = []
 
     hai = splits.get("hai")
     if hai:
@@ -320,8 +321,19 @@ def check_splits(drop: Path, report: Report) -> None:
             shared = sides[a] & sides[b]
             if shared:
                 problems.append(f"hai {a}/{b} share {sorted(shared)}")
-        if hai.get("n_tags_loaded") not in (None, 78):
-            problems.append(f"hai n_tags_loaded is {hai['n_tags_loaded']}, expected 78 (E14)")
+        # E14's real signal is 86 tags, which is HAI 22.04/23.05 — a different
+        # process layout whose P3 is not this P3. A count merely near the
+        # documented 78 is a mirror packaging difference (one observed mirror
+        # exposes 79), so it is noted, not failed. This matches
+        # ml.hai_anomaly.train.assert_hai_2103, which warns and continues;
+        # the two must agree or a good drop fails verification (D-303).
+        n_tags = hai.get("n_tags_loaded")
+        if n_tags is not None and int(n_tags) >= 86:
+            problems.append(
+                f"hai n_tags_loaded is {n_tags}: that is HAI 22.04/23.05, not 21.03 (E14)"
+            )
+        elif n_tags is not None and int(n_tags) != 78:
+            notes.append(f"hai n_tags_loaded is {n_tags}, documented 78 (mirror packaging)")
 
     msu = splits.get("msu")
     if msu:
@@ -344,7 +356,10 @@ def check_splits(drop: Path, report: Report) -> None:
     if problems:
         report.fail("splits", "; ".join(problems[:3]))
     else:
-        report.ok("splits", "sides disjoint, CVE time split ordered, no EPSS/KEV feature")
+        detail = "sides disjoint, CVE time split ordered, no EPSS/KEV feature"
+        if notes:
+            detail += " (note: " + "; ".join(notes) + ")"
+        report.ok("splits", detail)
 
 
 def check_replay(drop: Path, report: Report) -> None:

@@ -70,6 +70,28 @@ def test_msu_metrics_are_quoted(doc: str, key: str) -> None:
     assert str(metrics[key]) in doc, f"msu {key} = {metrics[key]} is not in the document"
 
 
+@pytest.mark.parametrize("key", ["value", "base_rate", "recall_at_precision_0.5"])
+def test_cve_metrics_are_quoted(doc: str, key: str) -> None:
+    path = _drop_dir() / "ml/out/cve_metrics.json"
+    if not path.exists():
+        pytest.skip("drop carries no CVE model")
+    metrics = json.loads(path.read_text(encoding="utf-8"))
+    assert str(metrics[key]) in doc, f"cve {key} = {metrics[key]} is not in the document"
+
+
+def test_cve_has_no_post_publication_feature(doc: str) -> None:
+    """The record must state the feature count, and the features must be clean."""
+    path = _drop_dir() / "ml/out/cve_splits.json"
+    if not path.exists():
+        pytest.skip("drop carries no CVE model")
+    splits = json.loads(path.read_text(encoding="utf-8"))
+    leaky = [f for f in splits["features"] if "epss" in f.lower() or "kev" in f.lower()]
+    assert not leaky, f"CVE features leak a post-publication signal: {leaky}"
+    assert str(len(splits["features"])) in doc
+    assert splits["train_published_max"] in doc
+    assert splits["test_published_min"] in doc
+
+
 def test_gate_results_are_stated(doc: str) -> None:
     """A passed gate must be recorded as PASSED, and a failed one never as passed."""
     for name in ("hai", "msu"):
@@ -120,6 +142,33 @@ def test_environment_is_recorded(doc: str) -> None:
     env = _load("models/ENV.json")
     for key in ("python", "numpy", "pandas", "scikit_learn", "xgboost"):
         assert str(env[key]) in doc, f"{key} {env[key]} is not recorded"
+
+
+def test_quoted_hashes_match_the_live_files(doc: str) -> None:
+    """Every sha256 the record lists must still be the file's actual hash.
+
+    The record's provenance table is what identifies *which* artefacts produced
+    the quoted numbers, so a stale hash there makes the whole table untrustworthy.
+    Rows naming a file that is not present (the git-ignored parquet, in a clean
+    clone) are skipped rather than failed.
+    """
+    import hashlib
+    import re
+
+    checked = 0
+    for match in re.finditer(r"\| `([^`]+)` \| `([0-9a-f]{16})…` \| ([\d,]+) \|", doc):
+        rel, quoted_hash, quoted_size = match.group(1), match.group(2), match.group(3)
+        path = REPO_ROOT / rel
+        if not path.exists():
+            continue
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+        assert actual == quoted_hash, f"{rel}: record says {quoted_hash}, file is {actual}"
+        assert f"{path.stat().st_size:,}" == quoted_size, (
+            f"{rel}: record says {quoted_size} bytes, file is {path.stat().st_size:,}"
+        )
+        checked += 1
+    if checked == 0:
+        pytest.skip("no artefacts from the record are present in this checkout")
 
 
 def test_limitations_section_is_present(doc: str) -> None:

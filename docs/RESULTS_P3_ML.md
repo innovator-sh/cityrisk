@@ -4,8 +4,7 @@ Measured results from the Kaggle runs, kept for the demo and the write-up. Every
 read from the drop's own `metrics.json` / `splits.json`, not retyped from a console, and the file
 hashes below identify exactly which artefacts produced them.
 
-**Drop date:** 2026-10-31 · **Seed:** 42 · **Status:** HAI and MSU delivered and verified; CVE
-pending its Kaggle run.
+**Drop date:** 2026-10-31 · **Seed:** 42 · **Status:** all three models delivered and verified — `make ml-verify` reports **12/12 checks passed**.
 
 **Every model here is a decision-support signal on public research telemetry.**
 **Not for operational use.** No model is trained on labels our own generator produced (§0.2).
@@ -19,11 +18,12 @@ pending its Kaggle run.
 | `hai_if` | Anomaly in water treatment (HAI process P3) | PR-AUC on `test4-5` | **0.2172** | positive rate 0.00796 | **27.3×** | **PASSED** |
 | `msu_rf` | Attack vs natural fault on a power grid | macro-F1 on 3 held-out files | **0.5949** | — | — | **PASSED** |
 | `msu_rf` | (same, Attack-vs-rest) | PR-AUC | **0.8283** | Attack rate 0.6906 | 1.20× | **PASSED** |
-| `cve_xgb` | CVE exploitation within 365 days | PR-AUC on 2024 | _pending_ | base rate ≈0.0055 | — | _pending_ |
+| `cve_xgb` | CVE exploitation within 365 days | PR-AUC on 2024 | **0.348142** | base rate 0.002678 | **130×** | **PASSED** |
 
 **The one-line version for a slide:** the water-treatment detector is **27× better than chance** at
-finding attack windows in held-out data, and the grid classifier separates attack from fault with
-**0.83 PR-AUC** against a 0.69 base rate.
+finding attack windows in held-out data, the grid classifier separates attack from fault at
+**0.83 PR-AUC** against a 0.69 base rate, and the CVE model is **130× better than its base rate**
+at picking which vulnerabilities get exploited within a year.
 
 Each model's gate is a precommitted rule, not a number chosen after seeing the result: a model
 only earns a `MODEL` badge if it beats its own baseline on data it never saw. A model that fails
@@ -115,19 +115,67 @@ PR-AUC of 0.83 is the figure that reflects what the model is used for.
 
 ## 4. `cve_xgb` — CVE exploitability fallback
 
-_Pending its Kaggle run._ Used only when EPSS is unavailable for a CVE; P2's `likelihood.py`
-prefers EPSS when present.
+**Data.** NVD CVE records published 2019–2024 (fetched from the NVD 2.0 REST API; the legacy 1.1
+bulk feeds were retired and return HTTP 403) joined to the CISA KEV catalogue. Public-domain US
+government data. Used **only when EPSS is unavailable** for a CVE — P2's `likelihood.py` prefers
+EPSS when present.
 
-Design fixed in advance: NVD records published 2019–2024 joined to CISA KEV; label = added to KEV
-within 365 days of publication (base rate ≈ 0.55 %, E7); features are CVSS vector components, base
-score, top-30 CWE, top-50 vendor + other, ICS-advisory flag, reference count, exploit-reference
-tag and age capped at 365 days; **never EPSS, KEV dates or any post-publication signal**; split
-train 2019–2022 / validate 2023 / test 2024 with no k-fold (E3); gate = 2024 PR-AUC > base rate.
+**Label.** Added to KEV within 365 days of publication. Measured base rate across the whole
+period: **0.002864** (0.286 %), against the ≈0.55 % that
+erratum E7 anticipated.
 
-Source note: the legacy NVD 1.1 bulk feeds were retired and return HTTP 403, so the run pulls from
-the NVD 2.0 REST API (`ml/cve_model/download_nvd.py`), the same source P1's feed layer uses.
+**Split (E3), strictly by time — no k-fold, because a random fold trains on the future:**
 
----
+| Role | Period | Boundary |
+|---|---|---|
+| train | 2019–2022 | latest published 2022-12-31 |
+| validate | 2023 | model selection only |
+| test | 2024 | earliest published 2024-01-01 |
+
+`2022-12-31 < 2024-01-01` — every training row predates
+every test row, asserted by `tests/test_ml_splits.py::test_time_split_no_leak`.
+
+**Features: 108 columns, none of them a post-publication signal.**
+
+| Family | Count |
+|---|---|
+| CVSS vector components (one-hot) | 22 |
+| CWE (top 30, one-hot) | 30 |
+| Vendor family (top 50 + other) | 51 |
+| base score, age (capped 365 d), reference count, exploit-ref tag, ICS-advisory flag | 5 |
+
+**No EPSS. No KEV dates. No other post-publication signal.** `check_cve_features()` rejects any
+feature name containing `epss` or `kev` before training starts, and the CWE and vendor
+vocabularies are built from the **training years only**, so the test years cannot shape the
+feature space. Age is capped at the label horizon so it cannot encode "survived this long
+unexploited".
+
+**Model.** `LogisticRegression(class_weight="balanced")` baseline, then
+`XGBClassifier(scale_pos_weight=…, tree_method="hist")`. **XGBoost was selected** on the 2023
+validation year. SHAP summary saved to `ml/out/cve_shap.png`.
+
+**Results on the 2024 test year:**
+
+| | Value |
+|---|---|
+| PR-AUC | **0.348142** |
+| Base rate (2024) | 0.002678 |
+| Lift over the base rate | **130×** |
+| Recall at precision 0.5 | 0.174312 |
+| Gate (PR-AUC > base rate, §9.1) | **PASSED** |
+
+**Sanity check on the output.** `models/cve_model_predictions.json` covers all 43 CVEs in
+`feeds/cve_list.yaml`. The five highest-scoring are CVE-2021-22681 (0.990, Rockwell Logix),
+CVE-2023-4966 (0.973, "Citrix Bleed"), CVE-2023-6448 (0.966, Unitronics default password),
+CVE-2023-46805 (0.960, Ivanti) and CVE-2022-42475 (0.939, Fortinet) — all genuinely
+KEV-listed, which is the behaviour we want from a model that never saw KEV membership as a
+feature.
+
+At a ~0.3 % base rate, precision stays low at any useful recall: this is a **ranking signal for
+triage**, not a probability to act on alone. Recall at precision 0.5 is
+0.174312, i.e. the model finds about
+17 % of the CVEs that will be exploited while being
+right half the time it fires.
 
 ## 5. Likelihood-ratio tables (what the engine actually consumes)
 
@@ -199,14 +247,21 @@ sha256 (first 16 hex) and size of each delivered file:
 | Path | sha256 | bytes |
 |---|---|---|
 | `models/lr_table.json` | `0f1cde15e89fe7a7…` | 2,028 |
+| `models/metrics.json` | `25bc76f94af648f6…` | 615 |
+| `models/splits.json` | `5d9898aad22b13fc…` | 3,302 |
 | `models/ENV.json` | `a694db73aaf94471…` | 225 |
-| `models/MODEL_CARD.md` | `a24516edac49e121…` | 6,244 |
+| `models/MODEL_CARD.md` | `7688cd62005e740f…` | 6,688 |
+| `models/README.md` | `51e45f222b2b9436…` | 2,736 |
+| `models/cve_model_predictions.json` | `34cee39e964bb0a8…` | 1,226 |
 | `ml/out/hai_metrics.json` | `76e19371bf555857…` | 159 |
 | `ml/out/hai_splits.json` | `73db07e7760965b1…` | 313 |
 | `ml/out/hai_calib.parquet` | `6ab9fa1d19646e69…` | 268,021 |
 | `ml/out/msu_metrics.json` | `132bf38f0afe38e6…` | 186 |
 | `ml/out/msu_splits.json` | `8c273f6c58219e12…` | 375 |
 | `ml/out/msu_calib.parquet` | `bd67373828f8a548…` | 148,746 |
+| `ml/out/cve_metrics.json` | `ef66c44e9df5acb0…` | 183 |
+| `ml/out/cve_splits.json` | `64906bcacf6f3f7a…` | 2,239 |
+| `ml/out/cve_shap.png` | `e2cf7c14009d596c…` | 128,418 |
 | `data/city/replay/hai_test4.parquet` | `53156b7371b9d782…` | 74,147 |
 | `data/city/replay/hai_test5.parquet` | `661f23068729b26a…` | 173,890 |
 | `data/city/replay/msu_data4.parquet` | `50189f00b2b0ca31…` | 67,125 |

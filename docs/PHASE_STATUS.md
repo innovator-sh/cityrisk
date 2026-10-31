@@ -7,7 +7,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P0 Scaffold | `phase-0-scaffold` | DONE 2026-10-31 |
 | P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
-| P3 ML drop / P3-INT | `phase-3-ml-integration` | CODE DONE 2026-10-31; awaiting the Kaggle run (see the P3 block) |
+| P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | not started |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
 | P6 Dashboard | `phase-6-dashboard` | not started |
@@ -192,3 +192,52 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
      `models/cve_model_predictions.json`.
   4. Verify the drop, then record here: measured metrics, which models passed their gate, the HAI
      tag list, the MSU `marker` strings, the drop date and its `models/README.md` hashes.
+
+---
+
+## P3-INT — ML drop verified and swapped in — DONE 2026-11-01
+
+- Commit: this commit (drop produced on Kaggle 2026-10-31, seed 42)
+- Acceptance:
+  ```
+  make ml-verify DROP=.                  -> 12/12 checks passed
+                                            drop matches the delivery contract.
+  make ml-verify DROP=tests/fixtures/ml_stub -> 12/12 checks passed
+  make test                              -> 400 passed
+  make lint                              -> clean | mypy engine -> 13 files, no issues
+  ```
+- **Measured results** (full record, with limitations, in `docs/RESULTS_P3_ML.md`):
+
+  | Model | Metric | Value | Baseline | Lift | Gate |
+  |---|---|---|---|---|---|
+  | `hai_if` | PR-AUC on `test4-5` | 0.217184 | positive rate 0.007961 | 27.3x | PASSED |
+  | `msu_rf` | macro-F1 on 3 held-out files | 0.594942 | — | — | PASSED |
+  | `msu_rf` | Attack-vs-rest PR-AUC | 0.828287 | Attack rate 0.690623 | 1.20x | PASSED |
+  | `cve_xgb` | PR-AUC on 2024 | 0.348142 | base rate 0.002678 | 130x | PASSED |
+
+  All three gates passed, so all three may carry a `MODEL` badge. LR tables exist for `hai_if`
+  and `msu_rf` (the CVE model feeds `likelihood.py` directly, not the LR path).
+- Committed from the drop (the contract's "In git = yes"): `models/lr_table.json`,
+  `metrics.json`, `splits.json`, `ENV.json`, `cve_model_predictions.json` (all 43 CVEs in
+  `feeds/cve_list.yaml`), `README.md` (sha256 of all 21 artefacts) and `MODEL_CARD.md` stamped
+  with the measured numbers. Replay parquet, calibration parquet and `cve_xgb.json` stay
+  git-ignored (D-033).
+- HAI tag list used: `P3_FIT01`, `P3_LCP01D`, `P3_LCV01D`, `P3_LH`, `P3_LIT01`, `P3_LL`,
+  `P3_PIT01` (7 tags; `P4_FEEDERS` was left empty this run).
+- MSU `marker` strings found: `Attack`, `Natural` — **no `NoEvent`** in this mirror, so macro-F1
+  is a three-class metric over two classes and the Attack-vs-rest PR-AUC is the figure that
+  reflects use. Held-out files: `data4`, `data5`, `data10`.
+- Environment: python 3.13.15, numpy 2.1.3, pandas 2.3.3, scikit-learn 1.6.1, xgboost 3.4.1,
+  joblib 1.6.0, shap 0.52.0, Linux-6.18.55+, seed 42.
+- Defects: opened and verified D-303 (HAI mirror reports 79 tags; the exact-count assertions
+  hard-failed a good drop). D-001 now proven — `make ml-verify` PASSes on the first real drop.
+- Open for P5:
+  - `engine.lr.lookup(table, model, score)` is the only entry point; never re-implement the
+    binning and never load a joblib model (D-025).
+  - Replay series are **not in git**: unpack them from the drop, or run against
+    `tests/fixtures/ml_stub/`. HAI replay files are `hai_test4`/`hai_test5`; MSU are
+    `msu_data4`/`msu_data5`/`msu_data10`.
+  - Mean LR the tables apply on held-out data: HAI 3.18-4.04 on attack rows vs 1.18-1.23 on
+    normal; MSU 1.62-1.78 vs 1.02-1.05. Both rebuild from their calibration files to 0.0.
+  - D-033 is still open: the licence decision for shipping dataset-derived replay series is due
+    before P8-3.

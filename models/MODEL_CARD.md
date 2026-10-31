@@ -1,14 +1,17 @@
 # Model card — CityRisk ML components
 
-**Status: awaiting the drop.** The three models are produced by the external ML collaborator and
-delivered as a drop that must pass `make ml-verify` (see `docs/phases/phase_3_ml_kaggle.md`,
-Delivery contract). Until a drop lands, the runtime reads `tests/fixtures/ml_stub/`, every
-`gate_passed` there is `false`, and **no `MODEL` badge is shown anywhere** (research.md §0.2).
-
-The collaborator replaces this file wholesale. The structure below is what §9.5 requires of it:
-one section per model, each with data + licence + version, split strategy, metrics with the gate
-result, and failure modes. `models/metrics.json` is the single source of the `MODEL` badge detail
+**Status: delivered and verified 2026-11-01.** All three models were produced on Kaggle
+(2026-10-31, seed 42) and the drop passes `make ml-verify` with **12/12 checks**. Every gate
+passed, so each model may carry a `MODEL` badge. The measured numbers are at the end of this file
+and in `docs/RESULTS_P3_ML.md`; `models/metrics.json` is the single source of the badge detail
 string, `"<model>: <metric name> <value> on <split>"`.
+
+A model that had failed its gate would be left out of `models/lr_table.json` entirely, and the
+runtime would show nothing for it rather than a hedged number (research.md §0.2).
+
+One section per model below, each with data + licence + version, split strategy, metrics with the
+gate result, and failure modes (§9.5). _"to be filled from the drop"_ markers refer to the
+per-model version fields, which `models/ENV.json` records for the drop as a whole.
 
 Never trained on labels our own generator produced (§0.2).
 
@@ -96,5 +99,15 @@ that failed its gate contributes nothing at all rather than a hedged number.
 These models do not observe the modelled city. They score public research telemetry that P5
 replays as though it were city telemetry; that telemetry is labelled `FEED` or `SYNTHETIC`
 accordingly, never presented as live measurement of real infrastructure.
+
+**Not for operational use.**
+
+## Measured metrics (drop of 2026-10-31)
+
+- `hai_if`: PR-AUC 0.217184 on test4-5 — gate PASSED
+- `msu_rf`: macro-F1 0.594942 on held-out files data10, data4, data5 — gate PASSED
+- `cve_xgb`: PR-AUC 0.348142 on 2024 — gate PASSED
+
+Baselines each gate was measured against: HAI positive rate 0.007961, MSU Attack rate 0.690623, CVE base rate 0.002678.
 
 **Not for operational use.**
