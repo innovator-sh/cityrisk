@@ -48,8 +48,23 @@ WINDOW_SECONDS = 60
 STRIDE_SECONDS = 10
 
 
+def hai_path(data_dir: Path, name: str) -> Path:
+    """Resolve one HAI file, whichever form the attached mirror ships.
+
+    Mirrors differ: some carry ``train1.csv.gz``, others plain ``train1.csv``.
+    Checked in one place so the notebook probe and the training run cannot
+    disagree about which file they read.
+    """
+    for candidate in (data_dir / f"{name}.csv.gz", data_dir / f"{name}.csv"):
+        if candidate.exists():
+            return candidate
+    raise SystemExit(
+        f"missing HAI file {name}: looked for {name}.csv.gz and {name}.csv in {data_dir}"
+    )
+
+
 def load_hai_file(path: Path) -> Any:
-    """Read one HAI csv.gz with parsed timestamps."""
+    """Read one HAI file (``.csv`` or ``.csv.gz``) with parsed timestamps."""
     import pandas as pd
 
     frame = pd.read_csv(path, parse_dates=["time"])
@@ -134,14 +149,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- load, one frame per file, keeping the file role attached -------------
     frames: dict[str, Any] = {}
-    for role, names in HAI_ROLES.items():
+    for names in HAI_ROLES.values():
         for name in names:
-            path = args.data / f"{name}.csv.gz"
-            if not path.exists():
-                path = args.data / f"{name}.csv"
-            if not path.exists():
-                raise SystemExit(f"missing HAI file for role {role}: {path}")
-            frames[name] = load_hai_file(path)
+            frames[name] = load_hai_file(hai_path(args.data, name))
             print(f"loaded {name}: {len(frames[name]):,} rows")
 
     first = frames[HAI_ROLES["fit"][0]]
