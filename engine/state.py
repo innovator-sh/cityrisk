@@ -200,12 +200,12 @@ class CityState:
                 rows.append(g)
                 cols.append(self.index[d.src])
         n = len(group_ids)
-        prov = sparse.csr_matrix(
+        prov: sparse.csr_matrix = sparse.csr_matrix(  # annotated for every stub version (D-615)
             (np.ones(len(rows)), (np.array(rows, dtype=np.int64), np.array(cols, dtype=np.int64))),
             shape=(n, self.V),
         )
         cons_idx = np.array(consumer, dtype=np.int64)
-        cons = sparse.csr_matrix(
+        cons: sparse.csr_matrix = sparse.csr_matrix(
             (np.ones(n), (np.arange(n, dtype=np.int64), cons_idx)), shape=(n, self.V)
         )
         return DepGroups(

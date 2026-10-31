@@ -133,7 +133,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-612 | P6 | minor | Mock fixtures are the real API's responses, recorded in-process (supersedes the 'recorded snapshot' badge suffix of D-601) | RESOLVED | no | `web/mock/record_snapshot.py`; `mock/contract.test.ts` |
 | D-613 | P4, P6 | minor | Additive P4 patch made from the P6 branch: `G_share`, `cvss_max`, `GET /api/actions` | VERIFIED 1c260a4 (P4 owner reviewed) | no | `tests/test_api_smoke.py` (4 new tests); OpenAPI in sync |
 | D-614 | P4, P6, P8 | should-fix | Default rate limit (60/min per IP) is close to what one dashboard session uses | OPEN | no | measured 19 calls on load, +10 for Service impact, +15 for a scenario switch |
-| D-615 | P2, P4 | minor | `mypy engine api` reports 3 errors on unmodified `main` in a fresh venv (numpy 2.4.6, latest mypy) | OPEN | no | `engine/state.py:203,208`, `engine/attack_mc.py:86` |
+| D-615 | P2, P4 | minor | `mypy engine api` reports 3 errors on unmodified `main` in a fresh venv (numpy 2.4.6, latest mypy) | RESOLVED (annotated; collaborator to confirm on Windows) | no | `engine/state.py:203,208`, `engine/attack_mc.py:86` |
 
 ---
 
@@ -426,7 +426,7 @@ Verified this phase: D-009 (CI green on GitHub Actions, confirmed by the user), 
 
 **D-614 — rate limit vs one dashboard session (OPEN).** *Where:* `CITYRISK_RATE_LIMIT`, default 60/minute per IP across routes. *Measured against the real API:* 19 calls on first load, +10 opening Service impact, +4 opening the drawer and comparing fixes, +15 for a scenario switch, so a minute of normal use sits near the limit. *Done in P6:* no retry on 4xx (a 404 from a P5 route is final), `describeError` shows "rate limited, try again in N s" with the request ID, query results are cached for 60 s, and the per-asset comparison is on demand. *For P8:* set `CITYRISK_RATE_LIMIT` to at least 240/minute for the demo, or `off` on a private host.
 
-**D-615 — `mypy engine api` errors on unmodified main (OPEN).** *Observed:* in a fresh venv from `make setup` (numpy 2.4.6, latest mypy) three "Need type annotation" errors: `engine/state.py:203` (`prov`), `:208` (`cons`), `engine/attack_mc.py:86` (`to_dst`). `engine/` has no diff against `origin/main`, and P4's handoff recorded a clean run, so the checker version is the likely difference. Not patched here (engine is out of P6's folders). *For the engine owner:* annotate the three variables, or pin mypy.
+**D-615 — `mypy engine api` errors on unmodified main (OPEN).** *Observed:* in a fresh venv from `make setup` (numpy 2.4.6, latest mypy) three "Need type annotation" errors: `engine/state.py:203` (`prov`), `:208` (`cons`), `engine/attack_mc.py:86` (`to_dst`). `engine/` has no diff against `origin/main`, and P4's handoff recorded a clean run, so the checker version is the likely difference. Not patched here (engine is out of P6's folders). *For the engine owner:* annotate the three variables, or pin mypy. *Resolution (engine owner, 2026-11-01):* not reproducible on macOS with the same versions (mypy 2.4.1, scipy-stubs 1.17.1.5, numpy 2.4.6), so likely platform-specific inference. The three variables are now annotated `sparse.csr_matrix`, matching the `DepGroups` fields, so no stub version has to infer them. Annotation only; no behaviour change. The collaborator confirms on Windows.
 
 ### P7 — Explainer and compliance
 
