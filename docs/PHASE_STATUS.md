@@ -16,7 +16,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 
 ## Blocked
 
-(none)
+- **P5-1 / P5-2 (replay, LR timeline, `/timeline`, `/replay/*`)** wait for P3-INT (`engine/lr.py`, `tests/fixtures/ml_stub/`, `make ml-verify`) to be merged from `phase-3-ml-integration` into `main` (defects.md D-501). P5-3 (uncertainty) and P5-4 (planner) proceed meanwhile.
 
 ---
 

@@ -39,3 +39,6 @@ web/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# P5: uncertainty/plan caches are generated per machine (defects.md D-506, D-012)
+data/city/cache/
