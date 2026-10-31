@@ -16,7 +16,8 @@ STUBS = [
     (["-m", "engine.bench"], "make bench: not implemented until P2"),
     (["-m", "engine.precompute"], "make precompute: not implemented until P8"),
     (["-c", "import api.main"], "make run: not implemented until P4"),
-    (["scripts/verify_ml_artifacts.py", "."], "make ml-verify: not implemented until P3-INT"),
+    # `make ml-verify` left this list in P3-INT: scripts/verify_ml_artifacts.py
+    # is implemented, and tests/test_lr_table.py + tests/test_ml_splits.py cover it.
 ]
 
 
@@ -27,4 +28,16 @@ def test_stub_exits_2_with_message(args: list[str], message: str) -> None:
     )
     assert proc.returncode == 2
     assert message in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_ml_verify_is_implemented() -> None:
+    """P3-INT replaced the `make ml-verify` stub: it verifies the stub drop and passes."""
+    proc = subprocess.run(
+        [sys.executable, "scripts/verify_ml_artifacts.py", "tests/fixtures/ml_stub"],
+        cwd=ROOT, capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "not implemented" not in proc.stdout
+    assert "FAIL" not in proc.stdout
     assert "Traceback" not in proc.stderr
