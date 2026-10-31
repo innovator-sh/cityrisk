@@ -36,7 +36,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-020 | P2 | build | P2's MODEL-branch test depended on the ML drop | RESOLVED | no | likelihood MODEL-branch unit test |
 | D-021 | P2, P3 | minor | MODEL badge source: model card vs `metrics.json` | RESOLVED | no | `test_provenance.py` |
 | D-022 | P3, P5 | breaks-test | LR table bins, edges and score orientation underspecified | RESOLVED | no | `test_lr_table.py` rebuild; `ml-verify` |
-| D-023 | P3 | minor | MSU has no gate; smoothing could read the future | OPEN | yes (adds a gate) | collaborator confirms; `ml-verify` |
+| D-023 | P3 | minor | MSU has no gate; smoothing could read the future | VERIFIED 903ae20 | yes (adds a gate) | `test_msu_group_split`; step-signal proof in P3-2 |
 | D-024 | P3 | build | ML split tests needed datasets that are never committed | RESOLVED | no | `test_ml_splits.py` in CI |
 | D-025 | P3, P5, P8 | build | joblib/sklearn version skew between environments | RESOLVED | no | API starts without scikit-learn |
 | D-026 | P4 | breaks-test | `httpx.AsyncClient(app=)` removed; lifespan not run | RESOLVED | no | `make smoke` |
@@ -55,6 +55,8 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | OPEN | no | P6 decision recorded |
 | D-040 | P0 | minor | Makefile deviates from the guide's literal lines (venv, guards) | VERIFIED e05add9 | no | `tests/test_stubs.py` |
 | D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
+| D-042 | P3 | build | Stub needs an LR table *and* `gate_passed: false` | VERIFIED ad50df3 | no | `verify_ml_artifacts.py` on the stub; `test_ml_verify_is_implemented` |
+| D-043 | P3 | minor | §9.4 "10 quantile bin edges" vs the contract's 9 | VERIFIED 56604e3 | no | `test_edges_and_bins`, `test_lr_table.py` rebuild |
 
 ---
 
@@ -106,7 +108,7 @@ Found by checking every phase guide against the `research.md` §16 arithmetic, t
 
 **D-022 — LR table specification.** *Where:* P3-4, P5-2, research.md §9.4. *Problem:* "10 quantile bin edges" is ambiguous (9 or 11 values?). The bin-boundary rule, the IsolationForest score orientation and MSU's positive class were also unstated, so the collaborator's build and our lookup could disagree silently. *Resolution:* 9 interior quantiles of normal calibration scores; `searchsorted(side="right")` on both sides; score = `-score_samples`; MSU Attack vs Natural + NoEvent; a model that fails its gate is omitted. *Proof:* `test_lr_table.py` rebuild to 1e-9; `ml-verify`.
 
-**D-023 — MSU gate and causal smoothing (OPEN: confirm with the ML collaborator).** *Where:* P3-2, research.md §9.3. *Problem:* §9 defines no MSU gate, so there is no rule for when its `MODEL` badge may show. A centred rolling mean would leak future rows into the replay. *Resolution (proposed):* gate = Attack-vs-rest PR-AUC of the smoothed score > Attack positive rate on held-out files; trailing `rolling(10, min_periods=1)`. Adds a gate §9 lacks. *Proof:* the collaborator confirms; `metrics.json` carries `gate_passed`.
+**D-023 — MSU gate and causal smoothing (OPEN: confirm with the ML collaborator).** *Where:* P3-2, research.md §9.3. *Problem:* §9 defines no MSU gate, so there is no rule for when its `MODEL` badge may show. A centred rolling mean would leak future rows into the replay. *Resolution (confirmed and implemented in P3-2):* gate = Attack-vs-rest PR-AUC of the smoothed score > Attack positive rate on held-out files; trailing `rolling(10, min_periods=1)` applied per file in time order. Adds a gate §9 lacks. *Proof:* `ml/msu_classifier/train.py` writes `gate_passed` into `metrics.json` and exits non-zero when the gate fails; the trailing window is proven with a 0→1 step signal — the row *before* the step still reads 0.0, which a centred window could not do — and files do not bleed into one another (903ae20).
 
 **D-024 — ML split tests without data.** *Where:* P3 acceptance. *Problem:* `test_ml_splits.py` needed HAI/MSU/NVD data, which is never committed, so CI would fail or skip silently. *Resolution:* the drop includes `models/splits.json`; tests run on it (on the stub before the drop). *Proof:* `test_ml_splits.py` green in CI.
 
@@ -169,6 +171,14 @@ Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D
 ### P4 — API
 
 ### P5 — Dynamics and planner
+
+### P3 — ML (collaborator work order + P3-INT)
+
+Verified this phase (index updated): D-022, D-023, D-024, D-042, D-043. Still RESOLVED pending the real drop: D-001 (`make ml-verify` PASS on the first drop — it currently passes on the stub), D-014 and D-025 (proven by construction here; re-checked when the drop lands). Unchanged: D-033 (licence decision still due before P8-3; replay parquet stays git-ignored, and the committed stub under `tests/fixtures/` is generated, not dataset-derived, so it is not affected).
+
+**D-042 — the stub needs an LR table *and* a failed gate.** *Where:* P3-INT step 1 vs the delivery contract ("a model that fails its gate is left out of the file, not written with a warning"). *Problem:* the two requirements conflict for `tests/fixtures/ml_stub/`. The stub must ship `lr_table.json` so P5 can exercise `engine.lr.lookup` before the drop, yet must report `gate_passed: false` for every model so no `MODEL` badge can appear from fixture data (§0.2). Verified literally, the stub fails its own verifier. *Resolution:* the verifier treats a drop as synthetic only when it **declares** itself — `models/ENV.json` has `SYNTHETIC` in `platform` — and then applies the inverse check: a synthetic drop may carry a table but **no** gate may be true. Never inferred from the content, so a real drop cannot drift into the exemption. *Proof:* `verify_ml_artifacts.py` prints PASS on the stub and FAIL on a stub doctored to claim `gate_passed: true`; `tests/test_stubs.py::test_ml_verify_is_implemented`.
+
+**D-043 — §9.4 "10 quantile bin edges" vs the contract's 9.** *Where:* research.md §9.4 against `docs/phases/phase_3_ml_kaggle.md` P3-4 (D-022). *Problem:* §9.4 says "take 10 quantile bin edges", which with 10 bins is off by one: 10 bins need 9 interior cut points, and reading it literally would make the collaborator's build and our lookup disagree on every bin. *Resolution:* follow the phase guide, which D-022 already settled — 9 interior edges, 10 bins, `searchsorted(edges, score, side="right")` at build time and lookup time, from one shared implementation in `engine.lr` that `ml.lr_table` imports rather than reimplements. research.md is left unedited; this entry is the record. *Proof:* `tests/test_lr_table.py::test_edges_and_bins` and `::test_bin_index_is_searchsorted_right`; the verifier's rebuild matches `lr` and `edges` to 0.0 on the stub.
 
 ### P6 — Dashboard
 

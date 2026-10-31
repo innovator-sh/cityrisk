@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+# Collaborator-only venv: scikit-learn/xgboost for the P3 trainers. The runtime
+# venv deliberately lacks them, so the API starts without scikit-learn (D-025).
+.venv-ml/
 *.egg-info/
 build/
 dist/

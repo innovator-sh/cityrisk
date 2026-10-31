@@ -43,7 +43,10 @@ include = ["cityrisk*", "generator*", "feeds*", "engine*", "ml*", "api*", "llm*"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["web", "docs", "ml_playbook", "claude_usage_docs"]
+# `ml/notebooks` holds the Kaggle run records (P3). They are deliberately
+# cell-local — per-cell imports so each cell runs standalone — which ruff reads
+# as E401/I001. The logic they call lives in `ml/`, which *is* linted and typed.
+extend-exclude = ["web", "docs", "ml_playbook", "claude_usage_docs", "ml/notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

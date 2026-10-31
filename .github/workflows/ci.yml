@@ -31,6 +31,11 @@ jobs:
       - name: Test (network disabled inside tests)
         run: make test
 
+      # P3-INT: the committed SYNTHETIC stub must stay contract-conformant, so the
+      # verifier is exercised on every push rather than only when a drop arrives.
+      - name: Verify ML stub against the delivery contract
+        run: make ml-verify DROP=tests/fixtures/ml_stub
+
       - name: Web lint + build
         working-directory: web
         run: npm run lint && npm run build
