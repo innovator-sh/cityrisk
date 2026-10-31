@@ -108,6 +108,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/compliance/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compliance */
+        get: operations["get_compliance_api_compliance__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/explain/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Explain */
+        get: operations["get_explain_api_explain__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/graph": {
         parameters: {
             query?: never;
@@ -259,6 +293,23 @@ export interface paths {
          * @description ``text/event-stream``: one ``TimelinePoint`` per message, then ``event: end``.
          */
         get: operations["replay_stream_api_replay_stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/report/incident-draft/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Incident Draft */
+        get: operations["get_incident_draft_api_report_incident_draft__asset_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -625,6 +676,28 @@ export interface components {
              */
             unit: "PHE";
         };
+        /** ComplianceGroup */
+        ComplianceGroup: {
+            /**
+             * Key
+             * @description an action id from config/actions.json, or a controls.json topic
+             */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "action" | "topic";
+            /** Refs */
+            refs: components["schemas"]["TaggedRefOut"][];
+        };
+        /** ComplianceOut */
+        ComplianceOut: {
+            /** Asset Id */
+            asset_id: string;
+            /** Groups */
+            groups: components["schemas"]["ComplianceGroup"][];
+        };
         /** ContributionOut */
         ContributionOut: {
             /** Cve Id */
@@ -701,6 +774,25 @@ export interface components {
             /** Nodes */
             nodes: components["schemas"]["Node"][];
         };
+        /** ExplainOut */
+        ExplainOut: {
+            /** Asset Id */
+            asset_id: string;
+            /** Fix */
+            fix: string;
+            grounding: components["schemas"]["Grounding"];
+            /**
+             * Sources
+             * @description provenance of the facts the text is built from; every number in the text is one of these facts, formatted as the dashboard formats it (D-705)
+             */
+            sources: {
+                [key: string]: components["schemas"]["Badge"];
+            };
+            /** Summary */
+            summary: string;
+            /** Why */
+            why: string[];
+        };
         /** FeedOut */
         FeedOut: {
             /** Count */
@@ -720,6 +812,16 @@ export interface components {
              * @enum {string}
              */
             kind: "dependency" | "network";
+        };
+        /** Grounding */
+        Grounding: {
+            /**
+             * Stripped
+             * @description sentences the validator removed; run metadata (D-701)
+             */
+            stripped: number;
+            /** Template Used */
+            template_used: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -780,6 +882,31 @@ export interface components {
             /** Asset Id */
             asset_id: string;
             hours: components["schemas"]["Number"];
+        };
+        /** IncidentClock */
+        IncidentClock: {
+            /** @description not tracked: always null */
+            elapsed: components["schemas"]["Number"] | null;
+            reporting_window_hours: components["schemas"]["Number"];
+            /** @description power assets: CEA 2026 sabotage */
+            sabotage_window_hours: components["schemas"]["Number"] | null;
+        };
+        /** IncidentDraftOut */
+        IncidentDraftOut: {
+            /** Asset Id */
+            asset_id: string;
+            clock: components["schemas"]["IncidentClock"];
+            /**
+             * Fields
+             * @description topics.incident_draft.fields, in order
+             */
+            fields: {
+                [key: string]: string | null;
+            };
+            /** Footer */
+            footer: string;
+            /** Refs */
+            refs: components["schemas"]["TaggedRefOut"][];
         };
         /** KevMarkerOut */
         KevMarkerOut: {
@@ -1062,6 +1189,24 @@ export interface components {
             impact: components["schemas"]["Number"];
             /** Sector */
             sector: string;
+        };
+        /** TaggedRefOut */
+        TaggedRefOut: {
+            /** Note */
+            note: string | null;
+            /** Ref */
+            ref: string;
+            /**
+             * Tag
+             * @description set when controls.json has verified false
+             */
+            tag: "UNVERIFIED" | null;
+            /** Title */
+            title: string | null;
+            /** Url */
+            url: string | null;
+            /** Verified */
+            verified: boolean;
         };
         /** TechniqueOut */
         TechniqueOut: {
@@ -1495,6 +1640,74 @@ export interface operations {
             };
         };
     };
+    get_compliance_api_compliance__asset_id__get: {
+        parameters: {
+            query?: {
+                /** @description Scenario to read (a directory under data/city/); default: the served one */
+                scenario?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_explain_api_explain__asset_id__get: {
+        parameters: {
+            query?: {
+                /** @description Scenario to read (a directory under data/city/); default: the served one */
+                scenario?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     graph_api_graph_get: {
         parameters: {
             query?: {
@@ -1741,6 +1954,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_incident_draft_api_report_incident_draft__asset_id__get: {
+        parameters: {
+            query?: {
+                /** @description Scenario to read (a directory under data/city/); default: the served one */
+                scenario?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDraftOut"];
                 };
             };
             /** @description Validation Error */
