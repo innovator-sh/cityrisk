@@ -8,6 +8,8 @@ import modelCardJson from '../../mock/fixtures/model_card.json'
 import actionsJson from '../../mock/fixtures/actions.json'
 import whatifJson from '../../mock/fixtures/whatifs.json'
 import cascadeJson from '../../mock/fixtures/cascade/PWR-001.json'
+import timelineJson from '../../mock/fixtures/timeline.json'
+import replayStartJson from '../../mock/fixtures/replay_start.json'
 import planJson from '../../mock/fixtures/baseline/plan.json'
 import uncertaintyJson from '../../mock/fixtures/baseline/uncertainty.json'
 import {
@@ -20,13 +22,13 @@ import {
   adaptModelCard,
   adaptPlan,
   adaptSummary,
+  adaptReplayStarted,
   adaptTimeline,
   adaptUncertainty,
   adaptWhatIf,
 } from './adapters'
 import { isNum } from './contract'
 import type { components } from './types.gen'
-import type { Timeline } from './types'
 
 type W = components['schemas']
 
@@ -114,7 +116,18 @@ describe('plan, uncertainty and the P5 band', () => {
     expect(c.band?.p90.value).toBeGreaterThan(c.band?.p10.value ?? Infinity)
   })
 
-  it('timeline (no wire type until P5-2) fills the lists the UI iterates', () => {
-    expect(adaptTimeline({} as unknown as Timeline).kev_markers).toEqual([])
+  it('timeline: points keep their badges and the replay status is carried', () => {
+    const t = adaptTimeline(timelineJson as unknown as W['TimelineOut'])
+    expect(t.points.length).toBeGreaterThan(50)
+    expect(t.points.every((p) => isNum(p.city_risk) && isNum(p.lr))).toBe(true)
+    expect(t.replays[0].done).toBe(true)
+    expect(t.kev_markers.length).toBeGreaterThan(0)
+  })
+
+  it('replay start says which source was really played', () => {
+    const r = adaptReplayStarted(replayStartJson as unknown as W['ReplayStartOut'])
+    expect(r.replay_id).toBeTruthy()
+    expect(['hai', 'synthetic']).toContain(r.source)
+    if (r.source === 'synthetic') expect(r.fallback).toBeTruthy()
   })
 })

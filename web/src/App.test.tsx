@@ -67,6 +67,8 @@ describe('dashboard against the recorded engine snapshot', () => {
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Why' }))
     expect(await within(dialog).findByText('Local chance')).toBeInTheDocument()
     expect(within(dialog).getByText('Chance it is compromised')).toBeInTheDocument()
+    expect(within(dialog).getByText('Reach through other assets')).toBeInTheDocument()
+    expect(within(dialog).getByText('Entry weight')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Fixes' }))
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Compare fixes' }))
     await waitFor(() => expect(dialog.querySelectorAll('[data-number]').length).toBeGreaterThan(3))

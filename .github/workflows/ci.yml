@@ -46,3 +46,8 @@ jobs:
       - name: Web unit tests
         working-directory: web
         run: npm test
+
+      # D-617: types.gen.ts is generated from openapi.json and committed; a stale copy hides API changes.
+      - name: Generated API types are current
+        working-directory: web
+        run: npm run gen:api && git diff --exit-code -- src/api/types.gen.ts

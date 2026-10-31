@@ -99,6 +99,19 @@ describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
     }
   })
 
+  it('the recorded timeline, idle state and replay start match their schemas (P5)', () => {
+    check('TimelineOut', one('timeline.json'), 'timeline')
+    check('TimelineOut', one('timeline_idle.json'), 'timeline idle')
+    check('ReplayStartOut', one('replay_start.json'), 'replay start')
+    const idle = one('timeline_idle.json') as { points: unknown[] }
+    expect(idle.points).toHaveLength(0)
+    const tl = one('timeline.json') as {
+      points: { lr: { value: number }; attack: boolean; city_risk: { value: number } }[]
+    }
+    expect(tl.points.length).toBeGreaterThan(50)
+    expect(tl.points.some((p) => p.lr.value > 1)).toBe(true)
+  })
+
   it('shows the planner result: impact order beats CVSS order inside the budget', () => {
     const p = one('baseline/plan.json') as {
       ours_curve: { city_risk: { value: number } }[]

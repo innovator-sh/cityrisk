@@ -80,7 +80,7 @@ export function MapView() {
 
   return (
     <div className="grid md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div style={{ height: HEIGHT }} className="relative">
+      <div style={{ height: HEIGHT }} className="relative isolate">
         <MapContainer
           bounds={bounds}
           style={{ height: HEIGHT, background: tokens.surface }}

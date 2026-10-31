@@ -22,8 +22,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Dark theme tokens (the only theme in the first build). A light theme is a second
-   [data-theme='light'] block with the same variable names; components never use raw colours. */
+/* Two themes with the same variable names; components never use raw colours. Dark is the
+   default; light is chosen with the header switch (src/state/theme.ts). Every text colour clears
+   4.5:1 on every surface in both themes (src/theme.test.ts checks this from this file). */
 :root,
 :root[data-theme='dark'] {
   --bg: #0a0e1a;
@@ -34,7 +35,7 @@
   --line2: #2b3760;
   --ink: #e9edf8;
   --ink2: #aab4d0;
-  --ink3: #7f8aab;
+  --ink3: #838eaf;
   --accent: #6f95ff;
   --accent-bg: #3d68ff;
   --accent-on: #ffffff;
@@ -47,7 +48,35 @@
   --p-model: #b496ff;
   --p-assume: #e594b8;
   --p-synth: #8f99b8;
+  --scrim: rgb(0 0 0 / 0.5);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #eef1f8;
+  --surface: #fafbfe;
+  --surface2: #f1f4fb;
+  --hover: #e6ebf7;
+  --line: #dfe4f0;
+  --line2: #b9c2da;
+  --ink: #121a33;
+  --ink2: #38435f;
+  --ink3: #566282;
+  --accent: #2748c4;
+  --accent-bg: #2f56d6;
+  --accent-on: #ffffff;
+  --risk: #b83a0a;
+  --good: #0a6e4b;
+  --warn: #855400;
+  --p-feed: #0b7f76;
+  --p-graph: #3558c8;
+  --p-model: #6f45cf;
+  --p-assume: #ad3d76;
+  --p-synth: #68718f;
+  --scrim: rgb(18 26 51 / 0.4);
+  --shadow: 0 10px 30px rgb(18 26 51 / 0.16);
+  color-scheme: light;
 }
 
 @layer base {
@@ -161,7 +190,7 @@
     background: var(--surface2);
     color: var(--ink);
     border: 1px solid var(--line2);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    box-shadow: var(--shadow);
     font:
       400 12px/1.45 'IBM Plex Sans',
       system-ui,

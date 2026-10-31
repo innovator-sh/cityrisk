@@ -2,7 +2,7 @@ import type { Config } from 'tailwindcss'
 
 // Colour roles (wireframe v3): ink-navy surfaces, cobalt = interactive, ember = risk only,
 // mint = risk removed, amber = threat bands. Values live in src/index.css as CSS variables so a
-// light theme is a second variable block, not a rewrite (dark first, decided with the user).
+// light theme is a second variable block (src/index.css), not a rewrite (dark first, decided with the user).
 // Opacity modifiers (`bg-good/15`) need the colour split into channels, which a plain CSS
 // variable cannot do, so mix with transparent when Tailwind passes an alpha value.
 // Tailwind passes `var(--tw-bg-opacity)` (not a number) when no modifier is written, so only a
@@ -20,6 +20,7 @@ export default {
     extend: {
       colors: {
         bg: v('bg'),
+        scrim: v('scrim'),
         surface: v('surface'),
         surface2: v('surface2'),
         hover: v('hover'),

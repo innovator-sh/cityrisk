@@ -196,6 +196,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/replay/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replay Sources */
+        get: operations["replay_sources_api_replay_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/replay/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replay Start */
+        post: operations["replay_start_api_replay_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/replay/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replay Stop */
+        post: operations["replay_stop_api_replay_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/replay/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Replay Stream
+         * @description ``text/event-stream``: one ``TimelinePoint`` per message, then ``event: end``.
+         */
+        get: operations["replay_stream_api_replay_stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/scenario/{name}": {
         parameters: {
             query?: never;
@@ -205,6 +276,29 @@ export interface paths {
         };
         /** Scenario */
         get: operations["scenario_api_scenario__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Timeline
+         * @description All buffered points, or only those recorded after the point whose ``ts`` is ``since_ts``.
+         *
+         *     Async: it runs on the event loop with replay start/stop, so the run list never changes
+         *     under it; the point buffer is copied in one step (D-522).
+         */
+        get: operations["get_timeline_api_timeline_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -318,9 +412,18 @@ export interface components {
             controls: components["schemas"]["ControlOut"][];
             /** @description highest CVSS base among the asset's CVEs */
             cvss_max: components["schemas"]["Number"] | null;
+            /** @description chance of a direct entry attempt (exposure class) */
+            entry_weight: components["schemas"]["Number"];
             impact: components["schemas"]["Number"];
+            /**
+             * Impact By Sector
+             * @description Impact({a}) by the sector of each asset that loses service (sums to impact)
+             */
+            impact_by_sector: components["schemas"]["SectorImpact"][];
             /** Paths */
             paths: components["schemas"]["PathOut"][];
+            /** @description P / p_local: chance an attacker gets to try it (E1) */
+            reach: components["schemas"]["Number"];
             top_driver: components["schemas"]["TopDriver"] | null;
             trace: components["schemas"]["TraceOut"];
             /**
@@ -678,6 +781,15 @@ export interface components {
             asset_id: string;
             hours: components["schemas"]["Number"];
         };
+        /** KevMarkerOut */
+        KevMarkerOut: {
+            /** Asset Id */
+            asset_id: string;
+            /** Cve Id */
+            cve_id: string;
+            /** Date Added */
+            date_added: string;
+        };
         /** ModelCardOut */
         ModelCardOut: {
             /** Markdown */
@@ -813,10 +925,17 @@ export interface components {
         /** PlanStepOut */
         PlanStepOut: {
             action: components["schemas"]["ActionOut"];
+            /**
+             * Asset Id
+             * @description the asset the step protects or patches
+             */
+            asset_id: string;
             city_risk_after: components["schemas"]["Number"];
             /** Compensating For */
             compensating_for: string[];
             cumulative_hours: components["schemas"]["Number"];
+            /** @description city risk at plan start minus after this step */
+            cumulative_removed: components["schemas"]["Number"];
             delta: components["schemas"]["Number"];
             effort_hours: components["schemas"]["Number"];
             /** Rank */
@@ -843,10 +962,104 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ReplaySourcesOut */
+        ReplaySourcesOut: {
+            /** Hai */
+            hai: string[];
+            /** Msu */
+            msu: string[];
+            /** Synthetic */
+            synthetic: string[];
+            /**
+             * Targets
+             * @description asset each source's telemetry maps to
+             */
+            targets: {
+                [key: string]: string;
+            };
+        };
+        /** ReplayStartIn */
+        ReplayStartIn: {
+            /**
+             * File
+             * @description default: first available
+             */
+            file?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "hai" | "msu" | "synthetic";
+            /**
+             * Speed
+             * @description x real time (D-523)
+             * @default 50
+             */
+            speed: number;
+        };
+        /** ReplayStartOut */
+        ReplayStartOut: {
+            /** Asset Id */
+            asset_id: string;
+            /**
+             * Fallback
+             * @description why the synthetic stream replaced the request
+             */
+            fallback: string | null;
+            /** File */
+            file: string;
+            /** Replay Id */
+            replay_id: string;
+            /**
+             * Source
+             * @description the source actually played (synthetic when it stood in)
+             */
+            source: string;
+        };
+        /** ReplayStatusOut */
+        ReplayStatusOut: {
+            /** Asset Id */
+            asset_id: string;
+            /**
+             * Count
+             * @description points produced so far
+             */
+            count: number;
+            /** Done */
+            done: boolean;
+            /** Error */
+            error: string | null;
+            /** File */
+            file: string;
+            /** Replay Id */
+            replay_id: string;
+            /** Source */
+            source: string;
+            /** Stopped */
+            stopped: boolean;
+        };
+        /** ReplayStopIn */
+        ReplayStopIn: {
+            /** Replay Id */
+            replay_id: string;
+        };
+        /** ReplayStopOut */
+        ReplayStopOut: {
+            /** Replay Id */
+            replay_id: string;
+            /** Stopped */
+            stopped: boolean;
+        };
         /** SectorCount */
         SectorCount: {
             /** Count */
             count: number;
+            /** Sector */
+            sector: string;
+        };
+        /** SectorImpact */
+        SectorImpact: {
+            impact: components["schemas"]["Number"];
             /** Sector */
             sector: string;
         };
@@ -858,6 +1071,46 @@ export interface components {
             technique_id: string;
             /** Url */
             url: string | null;
+        };
+        /** TimelineOut */
+        TimelineOut: {
+            baseline: components["schemas"]["Number"];
+            city_risk: components["schemas"]["Number"];
+            /** Kev Markers */
+            kev_markers: components["schemas"]["KevMarkerOut"][];
+            /** Points */
+            points: components["schemas"]["TimelinePointOut"][];
+            /** Replays */
+            replays: components["schemas"]["ReplayStatusOut"][];
+            /**
+             * Threat Level
+             * @enum {string}
+             */
+            threat_level: "baseline" | "elevated" | "high";
+        };
+        /** TimelinePointOut */
+        TimelinePointOut: {
+            /** Asset Id */
+            asset_id: string;
+            /**
+             * Attack
+             * @description the dataset labels this row as an attack
+             */
+            attack: boolean;
+            city_risk: components["schemas"]["Number"];
+            lr: components["schemas"]["Number"];
+            p_after: components["schemas"]["Number"];
+            p_before: components["schemas"]["Number"];
+            score: components["schemas"]["Number"];
+            /** Source */
+            source: string;
+            /**
+             * Threat Level
+             * @enum {string}
+             */
+            threat_level: "baseline" | "elevated" | "high";
+            /** Ts */
+            ts: string;
         };
         /** TopDriver */
         TopDriver: {
@@ -1384,6 +1637,123 @@ export interface operations {
             };
         };
     };
+    replay_sources_api_replay_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplaySourcesOut"];
+                };
+            };
+        };
+    };
+    replay_start_api_replay_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplayStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replay_stop_api_replay_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplayStopIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayStopOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replay_stream_api_replay_stream_get: {
+        parameters: {
+            query: {
+                replay_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     scenario_api_scenario__name__get: {
         parameters: {
             query?: never;
@@ -1402,6 +1772,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_timeline_api_timeline_get: {
+        parameters: {
+            query?: {
+                since_ts?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineOut"];
                 };
             };
             /** @description Validation Error */

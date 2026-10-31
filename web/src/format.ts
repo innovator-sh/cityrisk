@@ -29,6 +29,15 @@ export function fmtProb(p: number): string {
   return `${Math.round(p * 100)}%`
 }
 
+/** A small probability with two decimals under 1 %: 0.0031 -> "0.31%" (for values that move a little). */
+export function fmtProbFine(p: number): string {
+  const pct = p * 100
+  if (pct <= 0) return '0%'
+  if (pct < 1) return `${pct.toFixed(2)}%`
+  if (pct < 10) return `${pct.toFixed(1)}%`
+  return `${Math.round(pct)}%`
+}
+
 /** "1 asset", "2 assets". */
 export const fmtAssets = (n: number): string => `${n} ${n === 1 ? 'asset' : 'assets'}`
 
