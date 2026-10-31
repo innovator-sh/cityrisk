@@ -9,7 +9,7 @@ logged in `docs/phases/defects.md` as D-601 onwards.
 ```bash
 cd web
 npm ci
-npm run dev:mock   # msw serves recorded API responses (default; no backend needed)
+npm run dev:mock   # msw serves recorded API responses (no backend needed; `npm run dev` is real mode)
 ```
 
 Against the real API (from the repository root, after `make setup`):

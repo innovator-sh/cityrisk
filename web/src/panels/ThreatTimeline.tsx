@@ -64,7 +64,7 @@ export function ThreatTimeline() {
         detail: 'Risk at the last tick',
         effect: peak.city_risk,
         effectFormat: 'phe',
-        source: 'MODEL',
+        source: peak.score.badge.kind, // the data's own provenance (stub and synthetic: SYNTHETIC)
         assetId: peak.asset_id,
         status: 'Done',
       })
@@ -75,16 +75,13 @@ export function ThreatTimeline() {
     setError(null)
     try {
       finished.current = false
-      const r = await api.replayStart({
-        source,
-        file: source === 'hai' ? 'test4' : 'stub01',
-        speed,
-      })
+      // No file: the API plays the first replay file it has for the source (P5-1, D-521).
+      const r = await api.replayStart({ source, speed })
       setReplayId(r.replay_id)
       log({
         kind: 'replay',
         title: `Replay started on ${source === 'hai' ? 'water plant' : source === 'msu' ? 'grid relay' : 'synthetic'} data`,
-        source: 'MODEL',
+        source: source === 'synthetic' ? 'SYNTHETIC' : 'MODEL',
         status: 'Running',
       })
     } catch (e) {

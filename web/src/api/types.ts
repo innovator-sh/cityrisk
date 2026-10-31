@@ -380,7 +380,8 @@ export interface Timeline {
 
 export interface ReplayStartRequest {
   source: ReplaySource
-  file: string
+  /** Omit to play the first replay file the API has for the source (P5-1). */
+  file?: string
   speed: number
 }
 
