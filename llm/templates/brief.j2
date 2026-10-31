@@ -2,7 +2,7 @@
     `d` (facts.data) is used for conditions, never printed (D-705). One output line per field:
     "summary: ...", "why: ..." (3-5 of them), "fix: ...". llm/render.py parses the lines. -#}
 summary: {{ t.asset_id }} ({{ t.name }}) has a {{ t.p }} chance of being compromised
-{%- if t.p_band %} (P10 {{ t.p_band.low }} to P90 {{ t.p_band.high }}){% endif %}
+{%- if t.p_band %} (uncertainty run: {{ t.p_band.low }}, {{ t.p_band.mid }}, {{ t.p_band.high }}){% endif %}
 {%- if d.g.value > 0 %} and ranks {{ t.rank }} of {{ t.count }} by city risk: securing it removes {{ t.g }} PHE, {{ t.g_share }} of the total. Act {{ t.urgency }}.
 {%- else %}; securing it would not lower city risk, so it can wait ({{ t.urgency }}).
 {%- endif %}

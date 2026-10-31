@@ -55,8 +55,8 @@ def validate(obj: Any, numbers: Set[str], ids: Set[str]) -> tuple[Any, int]:
         for key, item in obj.items():
             clean, n = validate(item, numbers, ids)
             stripped += n
-            if not _empty(clean, item) or isinstance(item, str):
-                out_dict[key] = clean  # a text field stays, possibly as ""
+            if not _empty(clean, item) or isinstance(item, str | list):
+                out_dict[key] = clean  # a text or list field stays, possibly empty
         return out_dict, stripped
     raise TypeError(f"cannot validate {type(obj).__name__}")
 

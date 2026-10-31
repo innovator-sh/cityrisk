@@ -73,7 +73,7 @@ def test_identifiers_are_masked_before_numbers() -> None:
 
 def test_tokens_read_plain_numbers() -> None:
     assert tokens("removes 3.65M PHE in 6 h across 12,000 beds (47.9%)") == {
-        "3.65",
+        "3.65M",
         "6",
         "12,000",
         "47.9%",
@@ -176,8 +176,9 @@ def test_band_is_shown_when_cached(demo: CityState, results: dict[str, object]) 
         [],
         band=((0.5, 0.7, 0.82), badge),
     )  # type: ignore[arg-type]
-    assert f.text["p_band"] == {"low": "50%", "mid": "70%", "high": "82%"}
+    assert f.text["p_band"] == {"low": "P10 50%", "mid": "P50 70%", "high": "P90 82%"}
     assert {"50%", "70%", "82%"} <= f.numbers and f.badges["p_band"] == badge
+    assert {"P10", "P50", "P90"} <= f.ids  # the labels the brief prints (D-710)
     assert f.data["path"] is None and f.text["path"] is None
 
 
@@ -192,6 +193,15 @@ def test_display_formats_match_the_dashboard() -> None:
     ]
     assert [fmt_prob(p) for p in (0.0, 0.004, 0.704, 0.125)] == ["0%", "<1%", "70%", "13%"]
     assert fmt_pct(-20.42) == "20.4%"
+    # JavaScript toFixed rounds the exact binary value, half away from zero (D-705)
+    assert [fmt_phe(1.45), fmt_pct(20.45), fmt_phe(4.35e6), fmt_phe(2.5), fmt_phe(0.25)] == [
+        "1.4",
+        "20.4%",
+        "4.3 M",
+        "2.5",
+        "0.3",
+    ]
+    assert [fmt_prob(0.125), fmt_prob(0.115), fmt_prob(0.0049999)] == ["13%", "12%", "<1%"]
 
 
 def test_kev_cves_with_dates(demo: CityState, results: dict[str, object]) -> None:

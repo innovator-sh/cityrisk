@@ -104,3 +104,20 @@ def test_sentence_split_keeps_decimals_and_ids() -> None:
         "Done?",
         "Yes.",
     ]
+
+
+def test_validator_hardening(plc: Facts) -> None:
+    """D-709: suffix, sign, number words, non-ASCII numerals and letter-glued digits."""
+    g = plc.text["g"]  # "4.1 M"
+    assert _v(f"Securing it removes {g} PHE.", plc)[1] == 0
+    assert _v(f"Securing it removes {g.replace(' ', '')} PHE.", plc)[1] == 0  # "4.1M" reads alike
+    assert _v(f"Securing it removes {g.replace('M', 'B')} PHE.", plc)[1] == 1  # other magnitude
+    share = plc.text["g_share"]
+    assert _v(f"City risk falls by {share}.", plc)[1] == 0
+    assert _v(f"City risk rises by -{share}.", plc)[1] == 1  # a sign the facts do not carry
+    assert _v("Twelve hospitals lose water within a day.", plc)[1] == 1
+    assert _v("It affects 1 million people.", plc)[1] == 1
+    assert _v("Half of the city loses water.", plc)[1] == 1
+    assert _v("½ of the city loses water.", plc)[1] == 1
+    assert _v("It runs iec104 and s7comm.", plc)[1] == 0  # digits inside words are not quantities
+    assert _v("Pumps 5-10 stop.", plc)[1] == 1

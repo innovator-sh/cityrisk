@@ -34,13 +34,20 @@ router = APIRouter(tags=["explain"])
 CONTROLS_KEY = "config/controls.json: topics.incident_draft."
 
 
-def _facts(request: Request, res: Results, overrides: dict[str, Any], asset_id: str) -> Facts:
+def _facts(
+    request: Request, res: Results, overrides: dict[str, Any], asset_id: str
+) -> tuple[str, Facts]:
+    """(memo key, facts). Checked again under the lock, so concurrent first requests build the
+    facts once (as ``Results.paths`` does)."""
     i = res.index(asset_id)  # 404 for an unknown asset
     hit = request.app.state.dynamics.cached_band(res.scenario, overrides)
     key = f"facts|{asset_id}|{hit[1] if hit else ''}"
     found: Facts | None = res._explain.get(key)
     if found is None:
         with ENGINE_LOCK:
+            found = res._explain.get(key)
+            if found is not None:
+                return key, found
             band = None
             if hit is not None:
                 result = hit[0]
@@ -57,7 +64,7 @@ def _facts(request: Request, res: Results, overrides: dict[str, Any], asset_id: 
                 band,
             )
             res._explain[key] = found
-    return found
+    return key, found
 
 
 def _sources(res: Results, facts: Facts) -> dict[str, Badge]:
@@ -68,8 +75,8 @@ def _sources(res: Results, facts: Facts) -> dict[str, Badge]:
 def get_explain(
     asset_id: str, request: Request, res: ResultsDep, overrides: OverridesDep
 ) -> ExplainOut:
-    facts = _facts(request, res, overrides, asset_id)
-    key = f"brief|{id(facts)}"
+    fkey, facts = _facts(request, res, overrides, asset_id)
+    key = f"brief|{fkey}"  # a string key: an object id can be reused once it is freed
     brief: Brief | None = res._explain.get(key)
     if brief is None:
         brief = explain(facts)  # outside the engine lock: the optional LLM may take seconds
@@ -103,7 +110,7 @@ def _first_observed(request: Request, res: Results, asset_id: str) -> str | None
 def get_incident_draft(
     asset_id: str, request: Request, res: ResultsDep, overrides: OverridesDep
 ) -> IncidentDraftOut:
-    facts = _facts(request, res, overrides, asset_id)
+    _, facts = _facts(request, res, overrides, asset_id)
     draft = incident_draft(facts, load_controls(), _first_observed(request, res, asset_id))
     sabotage = draft["sabotage_window_hours"]
     return IncidentDraftOut(

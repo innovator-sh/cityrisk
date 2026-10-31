@@ -76,3 +76,27 @@ def test_unreachable_asset(all_facts: dict[str, Facts]) -> None:
     brief = render_template(all_facts["HLT-002"])
     assert "would not lower city risk" in str(brief["summary"])
     assert "No attack path reaches it" in " ".join(brief["why"])  # type: ignore[arg-type]
+
+
+def test_band_brief_is_grounded_for_every_asset() -> None:
+    """D-710: with a cached band, every brief still validates, and the band is labelled as the
+    uncertainty run's own numbers."""
+    from engine.provenance import Badge
+    from engine.uncertainty import uncertainty
+    from llm.validator import validate
+
+    s = CityState.from_dir(ROOT / "data" / "city" / "baseline", load_assumptions())
+    risk = evaluate(s)
+    g = gateway_values(s, risk.trials, risk.seed)
+    u = urgency_bands(g.G, s.assumptions)
+    c = [confidence(a, s.vulns[a.asset_id], s.traces[i]) for i, a in enumerate(s.assets)]
+    band = uncertainty(s)
+    for i, aid in enumerate(s.ids):
+        lo, mid, hi = (float(v) for v in band.P[:, i])
+        f = build_facts(
+            s, risk, g, u, c, aid, top_paths(s, aid, 3), ((lo, mid, hi), Badge("GRAPH", "b"))
+        )
+        brief = render_template(f)
+        body = {k: brief[k] for k in ("summary", "why", "fix")}
+        assert validate(body, f.numbers, f.ids) == (body, 0), aid
+        assert "(uncertainty run: P10 " in str(brief["summary"]), aid

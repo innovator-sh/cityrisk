@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from engine.explain import Facts, build_facts, mask_ids, tokens
 from engine.timeline import TimelinePoint
 from llm import provider
 from llm.render import render_template
+from llm.validator import validate
 
 pytestmark = pytest.mark.smoke
 
@@ -92,8 +94,26 @@ def test_explain_shows_a_cached_band(client: TestClient) -> None:
     """Once /uncertainty has computed the band, the brief quotes P10 and P90 (P7-1)."""
     assert client.get("/api/uncertainty").status_code == 200
     body = client.get("/api/explain/PWR-001").json()
-    assert "P10" in body["summary"] and "P90" in body["summary"]
+    assert "(uncertainty run: P10 " in body["summary"] and "P90" in body["summary"]
     assert "p_band" in body["sources"]
+    store = client.app.state.store  # type: ignore[attr-defined]
+    res = store.results(store.default, {})
+    facts = next(v for k, v in res._explain.items() if k.startswith("facts|PWR-001|2"))
+    text = {k: body[k] for k in ("summary", "why", "fix")}
+    assert validate(text, facts.numbers, facts.ids) == (text, 0)  # D-710
+
+
+def test_concurrent_first_requests_build_the_facts_once(client: TestClient) -> None:
+    """The memo is checked again under the lock and the brief is keyed by a string (review)."""
+    aid = "TEL-002"
+    urls = [f"/api/explain/{aid}", f"/api/report/incident-draft/{aid}"] * 4
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        bodies = list(pool.map(lambda u: client.get(u).json(), urls))
+    assert all(b == bodies[0] for b in bodies[0::2]) and all(b == bodies[1] for b in bodies[1::2])
+    store = client.app.state.store  # type: ignore[attr-defined]
+    memo = store.results(store.default, {})._explain
+    assert len([k for k in memo if k.startswith(f"facts|{aid}|")]) == 1
+    assert all(k.startswith(("facts|", "brief|facts|")) for k in memo)
 
 
 def test_compliance_route_only_from_config(client: TestClient) -> None:

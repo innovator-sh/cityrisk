@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 import numpy as np
@@ -44,7 +46,17 @@ ID_PATTERNS = (
     r"\bP(?:10|50|90)\b",
 )
 ID_RE = re.compile("|".join(f"(?:{p})" for p in ID_PATTERNS))
-NUMBER_RE = re.compile(r"\d[\d,]*\.?\d*%?")
+# research.md §15's number regex, made stricter (D-709): a leading sign and a magnitude suffix
+# belong to the token ("-22.9%" is not "22.9%", "4.1 B" is not "4.1 M"), and digits glued to
+# letters ("iec104", "s7comm") are part of a word, not a quantity.
+NUMBER_RE = re.compile(r"(?:(?<![\w.])[-\u2212+]|(?<!\w))\d[\d,]*\.?\d*(?:%|\s?[kMB]\b)?")
+NUMBER_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty "
+    "ninety hundred hundreds thousand thousands million millions billion billions dozen dozens "
+    "half halves twice thrice double doubled triple tripled quarter quarters percent".split()
+)
+WORD_RE = re.compile(r"[^\W\d_]+")
 ID_MASK = " ID "
 
 
@@ -54,20 +66,24 @@ def mask_ids(text: str) -> tuple[str, list[str]]:
 
 
 def tokens(text: str) -> set[str]:
-    """The numbers in ``text`` once identifiers are masked. A trailing '.' or ',' is sentence
-    punctuation, not part of the number ("ranked 1." reads 1)."""
+    """The quantities in ``text`` once identifiers are masked: numbers (with their sign and
+    magnitude suffix, spaces removed: "4.1 M" reads "4.1M"), number words, and any non-ASCII
+    numeral. A trailing '.' or ',' is sentence punctuation ("ranked 1." reads 1)."""
     masked, _ = mask_ids(text)
-    return {t.rstrip(".,") for t in NUMBER_RE.findall(masked)}
+    out = {re.sub(r"\s+", "", t).rstrip(".,") for t in NUMBER_RE.findall(masked)}
+    out |= {w.lower() for w in WORD_RE.findall(masked) if w.lower() in NUMBER_WORDS}
+    out |= {c for c in masked if not c.isascii() and unicodedata.numeric(c, None) is not None}
+    return out
 
 
 # ---- display formats (the dashboard's, web/src/format.ts) --------------------------------------
 
 
 def _half_up(x: float, digits: int) -> str:
-    """JavaScript's ``toFixed`` rounding (half away from zero), so the brief matches the UI."""
-    q = 10.0**digits
-    v = math.floor(abs(x) * q + 0.5) / q
-    return f"{-v if x < 0 else v:.{digits}f}"
+    """JavaScript's ``toFixed``: the exact binary value rounded half away from zero, so the
+    brief matches the UI (1.45 is stored as 1.4499... and reads "1.4"; 0.25 reads "0.3")."""
+    out = Decimal(x).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    return str(out.copy_abs() if out.is_zero() else out)
 
 
 def fmt_phe(v: float) -> str:
@@ -92,7 +108,9 @@ def fmt_prob(p: float) -> str:
         return "0%"
     if p < 0.01:
         return "<1%"
-    return f"{math.floor(p * 100 + 0.5)}%"
+    x = p * 100
+    whole = math.floor(x)
+    return f"{whole + 1 if x - whole >= 0.5 else whole}%"  # Math.round: ties go up
 
 
 def fmt_pct(v: float) -> str:
@@ -360,7 +378,11 @@ def build_facts(
         "city_risk": fmt_phe(city),
         "p": fmt_prob(float(risk.P[i])),
         "p_band": (
-            {"low": fmt_prob(band[0][0]), "mid": fmt_prob(band[0][1]), "high": fmt_prob(band[0][2])}
+            {
+                "low": f"P10 {fmt_prob(band[0][0])}",
+                "mid": f"P50 {fmt_prob(band[0][1])}",
+                "high": f"P90 {fmt_prob(band[0][2])}",
+            }
             if band
             else None
         ),
@@ -442,5 +464,12 @@ def build_facts(
             )
             badges[f"{key}_effort"] = assumption_badge(
                 f"config/actions.json: {chosen['action']['id']}.effort_hours"
+            )
+    for n, r in enumerate(refused):
+        if tokens(r["reason"]):  # "OT rule: patch window 60 d > 30 d" (D-709 review)
+            badges[f"refused_{n}_reason"] = Badge(
+                "ASSUMPTION",
+                "planner.ot_patch_window_max_days (OT rule); the asset's patch_window_days is "
+                "synthetic city data",
             )
     return Facts(asset_id, data, text, numbers, ids, badges)
