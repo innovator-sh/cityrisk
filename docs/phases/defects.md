@@ -15,16 +15,16 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | ID | Phase | Severity | Title | Status | Dev? | Proven by |
 |---|---|---|---|---|---|---|
 | D-001 | all | build | ML moved to an external collaborator; integration contract | RESOLVED | no | `make ml-verify` PASS on the first drop |
-| D-002 | P0 | breaks-test | Population-type fields must be `number`, not `integer` | RESOLVED | no | `test_schema_valid`; mini_city loads |
-| D-003 | P0 | build | `asset_id` pattern too narrow for the `state` profile | RESOLVED | yes (§6.1) | `test_schema_valid`; `state` generation |
-| D-004 | P0, P7 | build | `controls.json` shape cannot hold non-action rows | RESOLVED | no | `test_config_loads`, `test_incident_draft_fields_from_config` |
-| D-005 | P0, P1 | build | `city`/`state` profiles had no sector counts | RESOLVED | no | `test_config_loads`; P1 city test |
-| D-006 | P0, P5 | minor | Constants introduced by later phases | RESOLVED | yes (adds keys to §11) | `test_config_loads` |
-| D-007 | P0, P3 | build | `.gitignore` would ignore contract JSON files | RESOLVED | no | `git check-ignore` shows the 5 files tracked |
-| D-008 | P0, P6 | build | `create-vite@latest` scaffolds React 19; pins say React 18 | RESOLVED | no | `npm ls react vite` |
+| D-002 | P0 | breaks-test | Population-type fields must be `number`, not `integer` | VERIFIED 70baad5 | no | `test_schema_valid`; mini_city loads |
+| D-003 | P0 | build | `asset_id` pattern too narrow for the `state` profile | VERIFIED 70baad5 | yes (§6.1) | `test_schema_valid`; `state` generation |
+| D-004 | P0, P7 | build | `controls.json` shape cannot hold non-action rows | VERIFIED 816a261 | no | `test_config_loads`, `test_incident_draft_fields_from_config` |
+| D-005 | P0, P1 | build | `city`/`state` profiles had no sector counts | VERIFIED 816a261 | no | `test_config_loads`; P1 city test |
+| D-006 | P0, P5 | minor | Constants introduced by later phases | VERIFIED 816a261 | yes (adds keys to §11) | `test_config_loads` |
+| D-007 | P0, P3 | build | `.gitignore` would ignore contract JSON files | VERIFIED be70138 | no | `git check-ignore` shows the 5 files tracked |
+| D-008 | P0, P6 | build | `create-vite@latest` scaffolds React 19; pins say React 18 | VERIFIED affa836 | no | `npm ls react vite` |
 | D-009 | P0 | minor | Spec says Node 20; dev machine runs Node 24 | RESOLVED | no | CI green on Node 20 |
-| D-010 | P0, P2 | build | `mypy --strict` fails on untyped scipy/networkx | RESOLVED | no | `make lint` |
-| D-011 | P0 | build | setuptools rejects a flat layout with many top-level packages | RESOLVED | no | `make setup` |
+| D-010 | P0, P2 | build | `mypy --strict` fails on untyped scipy/networkx | VERIFIED affa836 | no | `make lint` |
+| D-011 | P0 | build | setuptools rejects a flat layout with many top-level packages | VERIFIED be70138 | no | `make setup` |
 | D-012 | P0, P1, P4, P5, P8 | build | Scenario/cache directory layout inconsistent across phases | RESOLVED | no | P1 acceptance; `/scenario` smoke |
 | D-013 | P1 | breaks-test | Byte-identical outputs need explicit serialisation rules | RESOLVED | no | same-seed sha256 test |
 | D-014 | P3 | minor | MSU LR table calibrated on the rows that are replayed | RESOLVED | no | `ml-verify` calib ∩ replay = ∅ |
@@ -50,6 +50,11 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-034 | P8 | build | API image < 400 MB at risk with pandas + scipy + pyarrow | OPEN | no | measured size in P8 handoff |
 | D-035 | all | blocks-demo | Organiser questions (§21) unanswered | OPEN | no | answers recorded here |
 | D-036 | P3 | minor | NVD bulk-feed source for CVE training data unverified | OPEN | no | collaborator names the source |
+| D-037 | P0 | minor | Repo rules file moved to the root instead of copied | VERIFIED be70138 | no | single copy at root |
+| D-038 | P0, P4 | breaks-test | Replacing `socket.socket` in tests would break asyncio/TestClient | VERIFIED affa836 | no | `test_network_guard.py`; sandbox run |
+| D-039 | P0, P6 | minor | Vite 5 pin carries dev-tooling advisories; fix needs Vite 8 | OPEN | no | P6 decision recorded |
+| D-040 | P0 | minor | Makefile deviates from the guide's literal lines (venv, guards) | VERIFIED e05add9 | no | `tests/test_stubs.py` |
+| D-041 | P0 | minor | Copyright line in NOTICE, LICENSE kept verbatim | VERIFIED be70138 | no | LICENSE sha256 `cfc7749b…` |
 
 ---
 
@@ -136,6 +141,24 @@ Found by checking every phase guide against the `research.md` §16 arithmetic, t
 Template: `**D-NNN — title.** *Where:* … *Problem:* … *Resolution:* … *Proof:* …`
 
 ### P0 — Scaffold
+
+Verified this phase (index updated): D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-010, D-011. Still RESOLVED: D-009 (needs a green CI run on Node 20), D-012 (P1 proves the layout), D-032 (P8 adds the Docker test).
+
+**D-037 — repo rules file moved, not copied.** *Where:* P0-1 step 3 ("copy `docs/phases/CLAUDE.md` to the root"). *Problem:* a second copy under `docs/phases/` would load as nested instructions whenever files there are read, and the two copies would drift. *Resolution:* `git mv` to the root; the master plan's file index says so. *Proof:* one copy, at the root (be70138).
+
+**D-038 — test network guard.** *Where:* P0-5 ("a `conftest.py` fixture that monkeypatches `socket.socket` to raise"). *Problem:* replacing `socket.socket` also breaks `socket.socketpair`, which every asyncio event loop uses. FastAPI's `TestClient` (P4, D-026) would then fail in every test. *Resolution:* patch `socket.socket.connect`/`connect_ex` and `socket.getaddrinfo` to raise for non-loopback targets; loopback and AF_UNIX stay allowed; `CITYRISK_ALLOW_NET=1` disables the guard. *Proof:* `tests/test_network_guard.py` (blocked DNS, blocked public IP, loopback and socketpair work); the full suite passes with outbound network denied by `sandbox-exec` (affa836).
+
+**D-039 — Vite 5 dev-tooling advisories (OPEN, P6 decides).** *Where:* `web/` pins (P6 stack, D-008). *Problem:* `npm audit` reports 14 findings (13 moderate, 1 high). All are in dev tooling: the ESLint chain (`minimatch`), the esbuild dev server, and the Vite dev server (path traversal in optimized deps). `npm audit --omit=dev` reports 0, so the production bundle is unaffected. The only fix is Vite 8, a major upgrade that breaks the P6 pins. *Current mitigation:* the dev server binds localhost only (Vite default); production is served as a static build (P8 nginx). *Close by:* P6 records either "stay on Vite 5 (dev-only risk accepted)" or "move to React 19 + react-leaflet 5 + current Vite".
+
+**D-040 — Makefile vs the guide's literal lines.** *Where:* P0-2. *Problem:* four of the guide's lines would misbehave as written:
+- `pip install -e .[dev]` installs into the global interpreter;
+- `uvicorn --reload` keeps its reload supervisor running after the stub exits, so `make run` hangs instead of failing;
+- `pytest -m smoke` with no smoke tests exits 5 without the required "not implemented" message;
+- `pytest -q` would also collect the P8 Docker test.
+
+*Resolution:* `make setup` builds `.venv` (`PYTHON=` overrides the interpreter; CI passes `PYTHON=python`), and every target runs `.venv/bin/python`; `run` first imports `api.main`; `smoke` checks that its test file exists; `test` runs `-m "not docker"`. *Proof:* `tests/test_stubs.py` and the stub-target checks in the P0 handoff (e05add9).
+
+**D-041 — copyright line.** *Where:* P0-1 step 1 ("LICENSE … copyright 'CityRisk contributors'"). *Problem:* editing the Apache-2.0 text itself is discouraged. *Resolution:* LICENSE is the official text, verbatim (sha256 `cfc7749b96f6…`); `NOTICE` carries "Copyright 2026 CityRisk contributors" and the data-licence notes. *Proof:* be70138.
 
 ### P1 — Feeds and generator
 
