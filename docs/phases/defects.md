@@ -131,16 +131,16 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-527 | P5, P6 | should-fix | Dashboard blanked once `/timeline` existed: an empty timeline crashed the threat panel; baseline line used the first point | VERIFIED 65dcce6 | no | dashboard drive on the real API; web tests |
 | D-528 | P3, P5, P8 | minor | HAI replay series committed under CC BY-SA 4.0 with attribution; MSU kept local (licence unknown) | RESOLVED | no | `test_committed_replay_matches_the_drop_and_carries_attribution` |
 | D-529 | P3, P5, P8 | minor | MSU replay series committed with attribution although no licence is published (owner's decision); permission requested | RESOLVED (permission pending) | no | `test_committed_replay_matches_the_drop_and_carries_attribution` |
-| D-701 | P7 | minor | `/explain` returns `grounding.stripped` (a count) as a bare number, outside the badge allow-list | RESOLVED | no | `test_every_number_has_badge` |
-| D-702 | P7 | minor | The optional LLM is the one runtime network call; §0.2 says none | RESOLVED | no (§15 allows it, off by default) | `test_explain_template_when_llm_off`, `test_llm_off_makes_no_network_call` |
-| D-703 | P7 | minor | "Best action and its delta" undefined when several actions apply | RESOLVED | no | `test_best_action_is_the_planner_choice` |
-| D-704 | P7 | minor | "Cascade victims (counts by sector, hospitals under their tolerance)" undefined | RESOLVED | no | `test_facts_cascade_victims` |
-| D-705 | P7 | minor | Facts `numbers` and validator could disagree on formats | RESOLVED | no | `test_explain_numbers_grounded` |
-| D-706 | P7 | minor | Incident draft `first_observed` source unstated | RESOLVED | no | `test_incident_draft_fields_from_config` |
-| D-707 | P7 | minor | Which compliance references apply to an asset | RESOLVED | no | `test_compliance_only_from_config` |
-| D-708 | P7 | minor | "Temperature 0" cannot be sent to current Claude models | RESOLVED | no | `test_claude_request_shape` |
-| D-709 | P7 | minor | The §15 number regex alone lets "4.1 B", "-22.9%", "twelve" and "½" through | RESOLVED | no | `test_validator_hardening` |
-| D-710 | P7 | minor | The brief's P and its cached band come from different runs | RESOLVED | no | `test_band_brief_is_grounded_for_every_asset` |
+| D-701 | P7 | minor | `/explain` returns `grounding.stripped` (a count) as a bare number, outside the badge allow-list | VERIFIED ddacf4e | no | `test_every_number_has_badge` |
+| D-702 | P7 | minor | The optional LLM is the one runtime network call; §0.2 says none | VERIFIED ddacf4e | no (§15 allows it, off by default) | `test_explain_template_when_llm_off`, `test_llm_off_makes_no_network_call` |
+| D-703 | P7 | minor | "Best action and its delta" undefined when several actions apply | VERIFIED 09e44b0 | no | `test_best_action_is_the_planner_choice` |
+| D-704 | P7 | minor | "Cascade victims (counts by sector, hospitals under their tolerance)" undefined | VERIFIED 09e44b0 | no | `test_facts_cascade_victims` |
+| D-705 | P7 | minor | Facts `numbers` and validator could disagree on formats | VERIFIED ff28a9c | no | `test_explain_numbers_grounded` |
+| D-706 | P7 | minor | Incident draft `first_observed` source unstated | VERIFIED ddacf4e | no | `test_incident_draft_fields_from_config`, `test_first_observed_comes_from_the_timeline` |
+| D-707 | P7 | minor | Which compliance references apply to an asset | VERIFIED ef68905 | no | `test_compliance_only_from_config` |
+| D-708 | P7 | minor | "Temperature 0" cannot be sent to current Claude models | VERIFIED c96edc9 | yes (§15: no temperature on the Claude path) | `test_claude_request_shape` |
+| D-709 | P7 | minor | The §15 number regex alone lets "4.1 B", "-22.9%", "twelve" and "½" through | VERIFIED ff28a9c | yes (§15: stricter than its regex) | `test_validator_hardening` |
+| D-710 | P7 | minor | The brief's P and its cached band come from different runs | VERIFIED ff28a9c | no | `test_band_brief_is_grounded_for_every_asset` |
 | D-601 | P6 | minor | Mock API serves a recorded engine snapshot, not the guide's "obviously fake" values | RESOLVED | no (P6-1 wording) | `web/mock/record_snapshot.py`; MOCK flag in the header; contract tests |
 | D-602 | P6 | minor | Provenance rendered as a shape mark with a hover tooltip, not a coloured chip | RESOLVED | no (P6-3 wording) | `data-badge` on every mark; badge unit and e2e tests |
 | D-603 | P0, P6 | minor | Vite 5 stays; Recharts 2 is upstream-deprecated (closes D-039) | RESOLVED | no | `npm audit --omit=dev` reports 0 |

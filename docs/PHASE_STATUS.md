@@ -11,7 +11,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
 | P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode, the real P4 API and P5's `/plan` and `/uncertainty` done 2026-11-01; replay, timeline (P5-1/P5-2) and P7 routes pending |
-| P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
+| P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
 | P8 Ship | `phase-8-ship` | not started |
 
 ## Blocked
@@ -28,19 +28,20 @@ One list of what still needs a decision or handling. IDs point to `docs/phases/d
 1. **Threat level during replays (D-519).** With real data the level never leaves `baseline`: the replay targets (pump WTR-009, substation PWR-015) were already down in the baseline cascade whenever evidence newly compromises them, so city risk cannot rise. The asset's own P does rise about 4x during HAI attacks. Options: (a) keep as is; (b) treat strong evidence as compromise (deviates from §10.4); (c) accumulate evidence across ticks (deviates); (d) level from asset-level evidence (deviates); (e) re-map the replay targets to the control chain (water HMI WTR-002 gives `elevated`, power SCADA PWR-003 gives `high`; §10.4 unchanged, a P1 data decision). Also: show the asset's P in the threat chart so the ML evidence is visible either way (P6).
 2. **MSU permission (D-529).** Both datasets' scored replay series are now committed with attribution (HAI CC BY-SA 4.0, D-528; MSU with no published licence, committed by the owner's decision, D-529), so every clone and the deploy replay real data. Send the permission request to the MSU/ORNL author (morris@ece.msstate.edu); remove the MSU files if they object. Revisit before the repository is ever made public.
 3. **Organiser questions (D-035).** Offline judging, hardware, time slot. They decide D-406 (offline Swagger assets) and part of D-033.
-4. **Deviations from research.md to sign off:** `entry_weight.ot` 0.0 (D-101); a patch is refused when no vendor fix exists (D-513); 300 requests/minute, not 60 (D-516); compute-size assumption keys read-only through the API and unbounded keys capped at 10x (D-402, D-411); `city_risk`, not "P50" (D-407); the attack-vs-normal test stated per window with a 2 SE margin (D-518).
+4. **Explainer for the demo (P7, decision §21).** Default is template-only, with no API key and no network; every brief is grounded by construction. The optional LLM (Claude through the official SDK, or a local OpenAI-compatible model) is validated sentence by sentence and falls back to the template. Decide whether the demo shows it; it needs `pip install -e .[llm]` and a key (a Claude Pro/Max plan is not an API key, §15).
+5. **Deviations from research.md to sign off:** `entry_weight.ot` 0.0 (D-101); a patch is refused when no vendor fix exists (D-513); 300 requests/minute, not 60 (D-516); compute-size assumption keys read-only through the API and unbounded keys capped at 10x (D-402, D-411); `city_risk`, not "P50" (D-407); the attack-vs-normal test stated per window with a 2 SE margin (D-518). P7: no `temperature` on the Claude path, which current models reject (D-708); a number tokenizer stricter than §15's regex (D-709).
 
 **For the ML collaborator (P3)**
-5. His branch `phase-3-ml-integration` on GitHub still holds the old commits with the co-author lines; `main` has the cleaned ones. Reset it to `main` (or delete it, since it is merged): `git fetch origin && git checkout phase-3-ml-integration && git reset --hard origin/main && git push --force-with-lease origin phase-3-ml-integration`. Turn off the co-author trailer in his tooling for future commits.
-6. MSU evidence is weak (attack-minus-normal 1.2-1.5 SE; the asset's P peaks at 1.43x baseline, D-518): worth a look if he revisits the MSU model.
+6. His branch `phase-3-ml-integration` on GitHub still holds the old commits with the co-author lines; `main` has the cleaned ones. Reset it to `main` (or delete it, since it is merged): `git fetch origin && git checkout phase-3-ml-integration && git reset --hard origin/main && git push --force-with-lease origin phase-3-ml-integration`. Turn off the co-author trailer in his tooling for future commits.
+7. MSU evidence is weak (attack-minus-normal 1.2-1.5 SE; the asset's P peaks at 1.43x baseline, D-518): worth a look if he revisits the MSU model.
 
 **For the frontend collaborator (P6)**
-7. Re-sync with `main` (it was rewritten for the P3 commits only; P6's own history is unchanged). Then: an error boundary so one failing panel cannot blank the page (D-515, D-527 both did); `compensating_for` is a list (D-616); show the replayed asset's P in the threat chart (D-519); the asset drawer can now render the full Why chain (`reach`, `entry_weight`, `impact_by_sector`, D-517).
+8. Re-sync with `main` (it was rewritten for the P3 commits only; P6's own history is unchanged). Then: compliance chips from `GET /api/compliance/{id}` and the incident-report draft from `GET /api/report/incident-draft/{id}` (P7; types in `web/src/api/openapi.json`); the Explain tab already works and can show `sources` (the badges behind the brief's numbers); an error boundary so one failing panel cannot blank the page (D-515, D-527 both did); `compensating_for` is a list (D-616); show the replayed asset's P in the threat chart (D-519); the asset drawer can now render the full Why chain (`reach`, `entry_weight`, `impact_by_sector`, D-517).
 
 **For the core team (P7, P8)**
-8. P8: one uvicorn worker with `--proxy-headers` and `--timeout-graceful-shutdown` (D-522); persist plans in `make precompute` like uncertainty (D-514); measure memory on the deploy tier (D-412 residual); a first plan or band for new inputs still holds the engine lock for 2-6 s (D-509); Swagger assets offline (D-406); image size (D-034).
-9. P7 adds `/explain`, `/compliance`, `/report/incident-draft` (the dashboard already calls `/explain` and shows "not available yet").
-10. Demo wording: planner and replay results come from the synthetic city and configured control strengths ("on our synthetic city", `docs/PERFORMANCE.md`).
+9. P8: one uvicorn worker with `--proxy-headers` and `--timeout-graceful-shutdown` (D-522); persist plans in `make precompute` like uncertainty (D-514); measure memory on the deploy tier (D-412 residual); a first plan or band for new inputs still holds the engine lock for 2-6 s (D-509); Swagger assets offline (D-406); image size (D-034).
+10. P7 is done: `/explain` (the dashboard's Explain tab now shows the brief), `/compliance/{id}`, `/report/incident-draft/{id}`. P8: say in the runbook how to turn on the optional LLM (env vars in the P7 block).
+11. Demo wording: planner and replay results come from the synthetic city and configured control strengths ("on our synthetic city", `docs/PERFORMANCE.md`).
 
 ## P0 — Scaffold, schemas, config, rules — DONE 2026-10-31
 - Commit: affa836 (step commits P0-1 be70138, P0-2 e05add9, P0-3 70baad5, P0-4 816a261, P0-5 affa836)
@@ -348,3 +349,18 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Deviations: D-513 (no-fix refusal), D-514 (precompute scope), D-516 (rate limit), D-518 (test wording).
 - Defects: opened D-501..D-527; all verified except D-519 (decision). Dependencies: none added (pandas already a dependency; mypy override for its missing stubs, D-520).
 - For P6: the routes, shapes and fallback behaviour above; `web/src/api/openapi.json` is current. For P8: `make precompute` should build uncertainty (and plans, D-514); run uvicorn with `--timeout-graceful-shutdown`.
+
+## P7 — Explainer (template first, LLM behind a flag) and compliance — DONE 2026-11-01
+- Commits: P7-1 09e44b0 (facts bundle), P7-2 16f1dd1 (template), P7-3 5b4f3fa (validator), P7-4 c96edc9 (optional LLM), P7-5/P7-6 ef68905 (compliance, incident draft), P7-7 ddacf4e (routes), P7-R1 ff28a9c (gate-review fixes: stricter tokenizer, band wording, memo race, refusal-reason badge, exact rounding). Every step test-first; one read-only gate review (6 findings, all fixed).
+- Acceptance: ruff and `mypy --strict engine api llm` clean (with and without the optional SDK installed); `make test` 720 passed, 19 skipped (smoke included: three new routes under the badge walker, 24 documented operations); web lint, 51 tests and build green; the dashboard's Explain tab driven on the real API (PWR-003 brief, no page errors).
+- Produced:
+  - `GET /api/explain/{id}` -> `{asset_id, summary, why[3-5], fix, grounding: {stripped, template_used}, sources}`. Template always; every number and identifier in it comes from the facts, formatted as the dashboard formats them (checked for all 90 assets, with and without a cached band). Kept per asset and result set.
+  - `GET /api/compliance/{id}` -> `{asset_id, groups: [{kind: action|topic, key, refs: [{ref, title, note, url, verified, tag}]}]}`, only from `config/controls.json` (D-707).
+  - `GET /api/report/incident-draft/{id}` -> `{asset_id, fields (topics.incident_draft.fields, in order), clock: {reporting_window_hours, sabotage_window_hours (power), elapsed: null}, refs, footer: "Not legal advice."}`; `first_observed` from the timeline's first attack-labelled point (D-706).
+  - `engine/explain.py` (`build_facts`, the one tokenizer `tokens`/`mask_ids`, dashboard formats); `llm/render.py` (`render_template`, `explain`), `llm/validator.py`, `llm/provider.py`, `llm/compliance.py`, `llm/templates/brief.j2`.
+- LLM: **off by default; the demo is template-only unless the owner decides otherwise** (decision list item 4). Env vars: `CITYRISK_LLM=1` turns it on; Claude backend: `ANTHROPIC_API_KEY`, `CITYRISK_LLM_MODEL` (default `claude-opus-5-5`), `CITYRISK_LLM_EFFORT` (default `medium`); local OpenAI-compatible backend: `CITYRISK_LLM_BASE_URL`, `CITYRISK_LLM_MODEL`, optional `CITYRISK_LLM_API_KEY`. A reply is used only if at most one sentence is stripped and it keeps 3-5 reasons within 200 words; otherwise the template.
+- UNVERIFIED refs in `controls.json`: none.
+- Dependencies: optional extra `llm = ["anthropic>=2.0,<3"]` (not installed by `make setup`; imported only when the LLM is on); mypy override for it. `make lint` now type-checks `llm/` too.
+- Deviations from research.md: D-708 (no temperature on the Claude path), D-709 (stricter tokenizer than §15's regex).
+- Defects: opened D-701..D-710; all verified.
+- Open for next phase: P6 can add compliance chips and the incident draft (decision list item 8). P8: document the LLM env vars in the runbook; the brief cache lives in memory per result set, so nothing to persist.
