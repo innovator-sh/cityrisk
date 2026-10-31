@@ -62,6 +62,16 @@ def stream(seed: int, name: str) -> np.random.Generator:
     return np.random.default_rng([seed, int.from_bytes(digest[:8], "big")])
 
 
+def write_lf(path: Path, text: str) -> None:
+    """Write ``text`` with LF line endings on every platform.
+
+    `.gitattributes` stores these files as LF, and `models/README.md` records a
+    sha256 of each. Writing CRLF on Windows would make a fresh clone's bytes
+    differ from the manifest and fail the verifier's hash check in CI.
+    """
+    path.write_bytes(text.encode("utf-8"))
+
+
 def read_cve_ids(path: Path) -> list[str]:
     """CVE IDs from ``feeds/cve_list.yaml`` (P1-A6 writes ``cve_id:`` keys)."""
     import re
@@ -182,8 +192,9 @@ def main(argv: list[str] | None = None) -> int:
         table[model] = build_entry(
             scores, labels, model=model, split=split, built_at=STUB_BUILT_AT
         )
-    (models / "lr_table.json").write_text(
-        json.dumps(table, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    write_lf(
+        models / "lr_table.json",
+        json.dumps(table, indent=2, sort_keys=True) + "\n",
     )
 
     # --- replay series, every one badged SYNTHETIC ---------------------------
@@ -195,8 +206,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {name}.parquet ({N_REPLAY_ROWS} rows, {n} attack)")
 
     # --- metrics: gate_passed FALSE everywhere, so no MODEL badge can show ----
-    (models / "metrics.json").write_text(
-        json.dumps(
+    write_lf(models / "metrics.json", json.dumps(
             {
                 "hai_if": {
                     "metric": "PR-AUC", "value": 0.0, "split": "SYNTHETIC stub",
@@ -217,12 +227,10 @@ def main(argv: list[str] | None = None) -> int:
             indent=2,
         )
         + "\n",
-        encoding="utf-8",
     )
 
     # --- splits.json: contract-shaped, and disjoint where it must be ----------
-    (models / "splits.json").write_text(
-        json.dumps(
+    write_lf(models / "splits.json", json.dumps(
             {
                 "hai": {
                     "fit": ["train1", "train2", "train3"],
@@ -251,11 +259,9 @@ def main(argv: list[str] | None = None) -> int:
             indent=2,
         )
         + "\n",
-        encoding="utf-8",
     )
 
-    (models / "ENV.json").write_text(
-        json.dumps(
+    write_lf(models / "ENV.json", json.dumps(
             {
                 "python": "SYNTHETIC stub", "numpy": np.__version__, "pandas": "SYNTHETIC stub",
                 "scikit_learn": "not used by the stub", "xgboost": "not used by the stub",
@@ -265,7 +271,6 @@ def main(argv: list[str] | None = None) -> int:
             indent=2,
         )
         + "\n",
-        encoding="utf-8",
     )
 
     # A prediction for every CVE in feeds/cve_list.yaml, so the stub satisfies the
@@ -279,13 +284,13 @@ def main(argv: list[str] | None = None) -> int:
         rng = stream(seed, "ml_stub/cve_predictions")
         for cve_id in sorted(read_cve_ids(cve_list)):
             predictions[cve_id] = round(float(rng.uniform(0.001, 0.05)), 6)
-    (models / "cve_model_predictions.json").write_text(
-        json.dumps(predictions, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    write_lf(
+        models / "cve_model_predictions.json",
+        json.dumps(predictions, indent=2, sort_keys=True) + "\n",
     )
     print(f"cve_model_predictions.json: {len(predictions)} SYNTHETIC prediction(s)")
 
-    (models / "MODEL_CARD.md").write_text(
-        "# Model card — SYNTHETIC STUB\n\n"
+    write_lf(models / "MODEL_CARD.md", "# Model card — SYNTHETIC STUB\n\n"
         "**This is not a model card.** `scripts/make_ml_stub.py` generated it so P5 can "
         "build and test before the real ML drop arrives. Every number here is synthetic and "
         "every model is recorded as having failed its gate, so no `MODEL` badge can appear "
@@ -299,7 +304,6 @@ def main(argv: list[str] | None = None) -> int:
         "## cve_xgb — SYNTHETIC\nData: none. No predictions are emitted.\n"
         "Failure modes: as above.\n\n"
         "**Not for operational use.**\n",
-        encoding="utf-8",
     )
 
     # --- models/README.md: sha256 and size of every file, per the contract ---
@@ -323,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in listed:
         rel = path.relative_to(out).as_posix()
         lines.append(f"| `{rel}` | `{sha256_of(path)}` | {path.stat().st_size} |")
-    readme_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_lf(readme_path, "\n".join(lines) + "\n")
 
     print(f"stub written to {out} ({len(listed) + 1} files); every gate_passed is false")
     return 0
