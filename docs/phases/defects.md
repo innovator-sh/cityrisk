@@ -40,9 +40,9 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-023 | P3 | minor | MSU has no gate; smoothing could read the future | OPEN | yes (adds a gate) | collaborator confirms; `ml-verify` |
 | D-024 | P3 | build | ML split tests needed datasets that are never committed | RESOLVED | no | `test_ml_splits.py` in CI |
 | D-025 | P3, P5, P8 | build | joblib/sklearn version skew between environments | RESOLVED | no | API starts without scikit-learn |
-| D-026 | P4 | breaks-test | `httpx.AsyncClient(app=)` removed; lifespan not run | RESOLVED | no | `make smoke` |
-| D-027 | P4 | breaks-test | 60 req/min rate limit throttles the smoke suite | RESOLVED | no | `make smoke`, `test_rate_limit` |
-| D-028 | P4 | breaks-test | Badge walker would fail on run metadata (`seed`, `startup_ms`) | RESOLVED | no | `test_every_number_has_badge` |
+| D-026 | P4 | breaks-test | `httpx.AsyncClient(app=)` removed; lifespan not run | VERIFIED c21d831 | no | `make smoke` |
+| D-027 | P4 | breaks-test | 60 req/min rate limit throttles the smoke suite | VERIFIED c21d831 | no | `make smoke`, `test_rate_limit` |
+| D-028 | P4 | breaks-test | Badge walker would fail on run metadata (`seed`, `startup_ms`) | VERIFIED c21d831 | no | `test_every_number_has_badge` |
 | D-029 | P5 | breaks-test | `engine/timeline.py` importing `ml/` breaks the architecture rule | RESOLVED | no | `test_architecture.py` |
 | D-030 | P7 | minor | Explainer location: research.md `engine/` vs guide `llm/` | RESOLVED | no (reconciled) | `test_architecture.py` |
 | D-031 | P7 | breaks-test | Validator would strip sentences containing CVE/ATT&CK IDs | RESOLVED | no | validator unit tests |
@@ -86,22 +86,22 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-212 | P2, P4, P8 | build | `city` profile (600 assets) misses the startup and what-if budget | VERIFIED (see entry) | no | `make bench-city`; `test_cascade_equivalence.py`; `docs/PERFORMANCE.md` |
 | D-213 | P2 | minor | Tests that proved less than claimed (no-op targets, same-process determinism, oracle %) | VERIFIED d23517c | no | `test_control_lowers_risk`, `test_determinism.py`, `test_fixture_pct.py` |
 | D-214 | P2 | minor | Badge details and architecture-test gaps | VERIFIED d23517c | no | provenance and transitive architecture tests |
-| D-401 | P4 | breaks-test | `/cascade/{id}` needs a per-step down-set series; the engine returns only hours lost | RESOLVED | no | `test_cascade_series_sums_to_hours_lost` |
-| D-402 | P4 | should-fix | `PUT /assumptions` had no rule for which keys a session may change | RESOLVED | no | `test_locked_assumption_keys_are_refused` |
-| D-403 | P4 | minor | Confidence rule (§10.8) silent on KEV-but-internal assets and weakness floors | RESOLVED | no | `test_confidence_rule` |
-| D-404 | P4 | should-fix | Engine memo caches are not thread-safe; FastAPI runs sync routes in a thread pool | RESOLVED | no | `test_concurrent_whatifs_match_serial` |
-| D-405 | P4 | minor | "Applicable controls" for an asset undefined | RESOLVED | no | `test_candidate_actions_each_change_something` |
+| D-401 | P4 | breaks-test | `/cascade/{id}` needs a per-step down-set series; the engine returns only hours lost | VERIFIED fbd11e7 | no | `test_cascade_series_sums_to_hours_lost` |
+| D-402 | P4 | should-fix | `PUT /assumptions` had no rule for which keys a session may change | VERIFIED c21d831 | no | `test_locked_assumption_keys_are_refused` |
+| D-403 | P4 | minor | Confidence rule (§10.8) silent on KEV-but-internal assets and weakness floors | VERIFIED 48ea865 | no | `test_confidence_rule` |
+| D-404 | P4 | should-fix | Engine memo caches are not thread-safe; FastAPI runs sync routes in a thread pool | VERIFIED fbd11e7 | no | `test_concurrent_whatifs_match_serial` |
+| D-405 | P4 | minor | "Applicable controls" for an asset undefined | VERIFIED 48ea865 | no | `test_candidate_actions_each_change_something` |
 | D-406 | P4, P8 | minor | `/api/docs` HTML is local but Swagger UI's JS/CSS load from a CDN in the browser | OPEN | no | P8 decision recorded |
-| D-407 | P4, P5 | minor | `/city` "P50" label before any uncertainty band exists | RESOLVED | no | `/city` schema: `city_risk` + `band: null` |
-| D-408 | P4 | should-fix | FastAPI 0.16x ships OpenTelemetry that env vars can switch to OTLP export | RESOLVED | no | `test_fastapi_telemetry_is_off` |
-| D-409 | P4 | critical | slowapi silently exempts every route under FastAPI 0.162 (no rate limit at all) | RESOLVED | no | `test_rate_limit` |
-| D-410 | P4 | build | `fastapi>=0.110` floor cannot import `fastapi.telemetry`; nothing pinned, so the OpenAPI sync test could break on any release | RESOLVED | no | fresh-clone `make setup` + `test_openapi_in_sync` |
-| D-411 | P4 | should-fix | Non-finite or huge assumption overrides gave 500s and left a session failing until reset | RESOLVED | no | `test_assumption_bounds_are_enforced`, `test_bad_override_never_poisons_a_session` |
-| D-412 | P4, P8 | should-fix | Override recomputes hold the engine lock for 0.4-2.9 s; one client could keep the server busy | RESOLVED (residual for P8) | no | `test_identical_cache_misses_compute_once`, `test_health_does_not_wait_for_the_engine` |
-| D-413 | P4 | minor | Percent-decoded paths let a request forge log lines; uvicorn's access log printed query strings | RESOLVED | no | `test_log_lines_cannot_be_forged` |
-| D-414 | P4 | minor | Browsers could not read 500 responses (no CORS headers) or `Retry-After` | RESOLVED | no | `test_500_is_readable_by_the_ui`, `test_rate_limit` |
-| D-415 | P4 | minor | Badge details: schema bounds, cascade `t`, and numbers under overrides were not described precisely | RESOLVED | no | `test_every_number_has_badge` (detail checks) |
-| D-416 | P4 | minor | Tests that proved less than claimed: D-404's lock test, D-401's totals-only series test | RESOLVED | no | `test_engine_caches_are_only_touched_under_the_lock`, `test_cascade_series_matches_reference_step_by_step` |
+| D-407 | P4, P5 | minor | `/city` "P50" label before any uncertainty band exists | VERIFIED c21d831 | no | `/city` schema: `city_risk` + `band: null` |
+| D-408 | P4 | should-fix | FastAPI 0.16x ships OpenTelemetry that env vars can switch to OTLP export | VERIFIED c21d831 | no | `test_fastapi_telemetry_is_off` |
+| D-409 | P4 | critical | slowapi silently exempts every route under FastAPI 0.162 (no rate limit at all) | VERIFIED c21d831 | no | `test_rate_limit` |
+| D-410 | P4 | build | `fastapi>=0.110` floor cannot import `fastapi.telemetry`; nothing pinned, so the OpenAPI sync test could break on any release | VERIFIED 6ad4ee1 | no | fresh-clone `make setup` + `test_openapi_in_sync` |
+| D-411 | P4 | should-fix | Non-finite or huge assumption overrides gave 500s and left a session failing until reset | VERIFIED fbd11e7 | no | `test_assumption_bounds_are_enforced`, `test_bad_override_never_poisons_a_session` |
+| D-412 | P4, P8 | should-fix | Override recomputes hold the engine lock for 0.4-2.9 s; one client could keep the server busy | VERIFIED fbd11e7 (residual for P8) | no | `test_identical_cache_misses_compute_once`, `test_health_does_not_wait_for_the_engine` |
+| D-413 | P4 | minor | Percent-decoded paths let a request forge log lines; uvicorn's access log printed query strings | VERIFIED fbd11e7 | no | `test_log_lines_cannot_be_forged` |
+| D-414 | P4 | minor | Browsers could not read 500 responses (no CORS headers) or `Retry-After` | VERIFIED fbd11e7 | no | `test_500_is_readable_by_the_ui`, `test_rate_limit` |
+| D-415 | P4 | minor | Badge details: schema bounds, cascade `t`, and numbers under overrides were not described precisely | VERIFIED fbd11e7 | no | `test_every_number_has_badge` (detail checks) |
+| D-416 | P4 | minor | Tests that proved less than claimed: D-404's lock test, D-401's totals-only series test | VERIFIED fbd11e7 | no | `test_engine_caches_are_only_touched_under_the_lock`, `test_cascade_series_matches_reference_step_by_step` |
 
 ---
 

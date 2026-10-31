@@ -8,7 +8,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P1 Feeds + generator | `phase-1-feeds-generator` | DONE 2026-10-31 |
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
-| P4 API | `phase-4-api` | not started |
+| P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
 | P6 Dashboard | `phase-6-dashboard` | not started |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
@@ -129,3 +129,40 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 - Exact speed-ups (cascade gathers + event skipping, memoised Monte Carlo), bit-identical to the previous engine: `tests/test_cascade_equivalence.py`.
 - demo: full compute 0.7 s, worst what-if p95 0.06 s. city (600 assets): exact G for all assets 56 s (precompute), worst what-if p95 0.53 s. state (5,000): no runtime claim.
 - What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
+
+## P4 — FastAPI surface with provenance on every number — DONE 2026-10-31
+- Commit: 6ad4ee1 (+ this handoff). Steps: P4-1 48ea865 (engine helpers, tests written first and failing on import), P4-1..P4-5 c21d831 (app factory, middleware, badged models, routes, OpenAPI export: one commit, because the routes, the stub removal and the OpenAPI sync test only pass together), P4-6 2b0b313 (CI + API import rule). Gate-review fixes: P4-R1 fbd11e7, P4-R2 6ad4ee1.
+- Acceptance: all green, run from a fresh clone of the branch (`make setup` installs `limits`, no `slowapi`; fastapi 0.162.0, pydantic 2.14.2):
+  ```
+  make lint    -> ruff clean; mypy --strict engine api clean (32 files)
+  make test    -> 485 passed (smoke included; CI sets CITYRISK_SKIP_PERF=1 for the p95 test only)
+  make smoke   -> 124 passed: every route 200 + valid body; badge walker over every response,
+                  including numbers under session/request overrides (kinds, ASSUMPTION keys, FEED
+                  dates); route coverage from the OpenAPI paths (13 operations); narrative segment
+                  PWR-002->WTR-002 delta -20.4 %; WTR-004 patch refused with 3 alternatives;
+                  p95 of 20 what-ifs < 1 s; all 3 scenarios change city risk; session overrides
+                  cookie-scoped, reach what-ifs, YAML untouched; locked keys, bounds, NaN/Infinity;
+                  CORS, 429, 413, 500 readable by the UI, headers, log forging, telemetry off,
+                  engine caches only touched under the lock; OpenAPI file in sync
+  make bench   -> demo worst what-if p95 0.069 s (target < 1.0 s)
+  outbound network denied by the OS (sandbox-exec): smoke suite green; uvicorn starts in 3.1 s
+  for all four scenarios (target < 20 s) and serves /api/health, /api/docs, /api/whatif (0.06 s)
+  mutation checks: no lock, no re-check, sync health, series shifted by one step -> each fails
+  ```
+- Produced:
+  - Base URL `http://localhost:8000/api` via `make run` (regenerates `web/src/api/openapi.json`, then uvicorn with `--no-access-log`; the API logs one line per request with its request ID). Docs `/api/docs`, `/api/redoc`; schema `/api/openapi.json`.
+  - Number/Badge shape: `{"value": float, "badge": {"kind": "FEED"|"MODEL"|"GRAPH"|"ASSUMPTION"|"SYNTHETIC", "detail": str}}`. Bare numbers only for `asset_id, lat, lon, rank, count, *_at, seed, *_ms, version, schema_version, trials`. Under session or request overrides, GRAPH details end with `; session overrides: <keys>` / `; request overrides: <keys>`.
+  - Routes (all under `/api`): `GET health, city, assets?sector=&sort=gateway_value|p|impact&limit=, assets/{id}, graph?kind=dependency|network, paths/{id}?k=, cascade/{id}, scenario/{name}, assumptions, model-card`; `POST whatif {actions:[{id,target}], assumption_overrides?, scenario?}`; `PUT assumptions {key: number}` (merges into the session), `DELETE assumptions` (reset). Read routes take `?scenario=`; `/scenario/{name}` is a stateless read (it does not switch the served scenario). `rank` in `/assets` is the position in that response, not the city-wide G rank.
+  - Env vars (`api/settings.py`): `CITYRISK_PROFILE` (demo), `CITYRISK_SCENARIO` (baseline), `CITYRISK_DATA_DIR` (data/city), `CITYRISK_CORS_ORIGINS` (http://localhost:5173; `*` refused), `CITYRISK_RATE_LIMIT` (60/minute per client IP across routes; `off`; `/api/health` exempt), `CITYRISK_SESSION_CAP` (256), `CITYRISK_RESULT_CACHE` (16), `CITYRISK_MAX_PATHS_K` (10), `CITYRISK_MAX_BODY_BYTES` (65536), `CITYRISK_COOKIE_SECURE` (0), `CITYRISK_COOKIE_SAMESITE` (lax).
+  - Headers on every response, errors included: `X-Data-Provenance: synthetic`, `X-CityRisk-Profile`, `X-CityRisk-Seed`, `X-Request-ID`; exposed to the browser with `Retry-After`.
+  - Scenario directories served: `data/city/{baseline, vendor_compromise, iot_botnet, insider_sldc}` (90 assets each).
+  - Engine additions (additive, tested): `cascade.cascade_series`, `risk.gateway_deciles`, `likelihood.confidence`, `whatif.candidate_actions`, `CityState.with_assumptions`.
+- Deviations from research.md: none in the model. API decisions: compute-size keys are read-only through `PUT /assumptions` (D-402); confidence edge cases (D-403); `city_risk` is not labelled P50 until P5's band exists (D-407); unbounded assumption keys accept up to 10x their configured value (D-411).
+- Dependencies: `slowapi` removed (it silently limited nothing under FastAPI 0.162, D-409); `limits>=5.8,<6` added; `fastapi>=0.162,<0.163` and `pydantic>=2.14,<2.15` pinned (D-410). `make lint` now type-checks `api/`.
+- Defects: opened D-401…D-416. Verified D-026, D-027, D-028, D-401–D-405, D-407–D-416. **D-406 OPEN** (P8: Swagger UI assets load from a CDN in the browser). D-412 has a residual for P8.
+- Open for next phases:
+  - P5: add `/timeline`, `/replay/*`, `/uncertainty`, `/plan` as routers in `api/routers/`, listed in `api.main.ROUTERS`; `test_every_api_route_is_exercised` will fail until each is in the smoke suite. Fill `CityOut.band` (P10/P50/P90) and `threat_level`. `whatif.candidate_actions` is the planner's candidate list. Wrap every engine call in `api.deps.ENGINE_LOCK`; the cache-guard test will catch a miss.
+  - P6: generate the TypeScript client from `web/src/api/openapi.json`. Sessions are an HttpOnly cookie: call with `credentials: "include"` (CORS allows credentials for listed origins) or proxy `/api` through Vite. Use the assumption table's `minimum`/`maximum` for slider ranges. Show `X-Request-ID` on errors.
+  - P7: add `/explain`, `/compliance`, `/report/incident-draft` the same way. `/assets/{id}` already returns the likelihood trace and the controls with refs from `controls.json`.
+  - P8: one uvicorn worker (sessions, results and the limiter are per process), `--proxy-headers` behind Render so the limit keys on the caller, `CITYRISK_CORS_ORIGINS` set to the UI origin. If UI and API are on different sites (two `*.onrender.com` subdomains count as different sites), set `CITYRISK_COOKIE_SECURE=1` and `CITYRISK_COOKIE_SAMESITE=none`. Measure memory on the deploy tier (D-412: the engine impact cache can grow to about 300 MB under many distinct overrides). Decide D-406.
+  - Watch item: Starlette warns that `httpx` in its TestClient is deprecated in favour of `httpx2`. Tests pass today; no dependency change made.
