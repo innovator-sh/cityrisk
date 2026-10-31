@@ -1,0 +1,2 @@
+src,dst,segmentation,mfa,monitored,crosses_zone,protocol
+VHMI-001,PLC-001,flat,false,false,true,modbus

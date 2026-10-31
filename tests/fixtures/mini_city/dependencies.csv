@@ -1,0 +1,3 @@
+src,dst,dep_type,redundancy_group,tolerance_hours
+PLC-001,PUMP-001,control,PUMP-001:control,0.0
+PUMP-001,HOSP-001,water,HOSP-001:water,0.0

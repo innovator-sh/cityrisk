@@ -1,0 +1,4 @@
+asset_id,cve_id,cvss_base,cvss_vector,cvss_source,epss,epss_percentile,epss_date,epss_model,in_kev,kev_date_added,kev_ransomware,fix_available,fix_type,p_source
+VHMI-001,CVE-2020-28221,9.8,,NVD,0.9,0.5,2026-10-30,v2026.06.15,false,,,true,patch,EPSS
+PLC-001,CVE-2020-7540,9.8,,NVD,0.6,0.5,2026-10-30,v2026.06.15,false,,,true,patch,EPSS
+MAIL-001,CVE-2015-9280,10.0,,NVD,0.3,0.5,2026-10-30,v2026.06.15,false,,,true,patch,EPSS
