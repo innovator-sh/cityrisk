@@ -1,6 +1,6 @@
 # CLAUDE.md — CityRisk repository rules
 
-You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at the repo root is the specification of record. `docs/phases/` holds one implementation guide per phase. `docs/PHASE_STATUS.md` records what is done. `docs/phases/defects.md` logs every spec discrepancy (`D-NNN`) and how it was resolved. ML (P3) comes from an external collaborator as a drop that must pass `make ml-verify`; until then use `tests/fixtures/ml_stub/`.
+You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at the repo root is the specification of record. `docs/phases/` holds one implementation guide per phase. `docs/PHASE_STATUS.md` records what is done. `docs/phases/defects.md` logs every spec discrepancy (`D-<phase><nn>`) and how it was resolved. ML (P3) comes from an external collaborator as a drop that must pass `make ml-verify`; until then use `tests/fixtures/ml_stub/`.
 
 ## Before doing anything
 1. Read `docs/PHASE_STATUS.md`. Identify the first phase not marked DONE whose prerequisites are DONE.
@@ -32,7 +32,7 @@ You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at 
 - Prefer editing an existing file over creating a parallel one.
 - When a guide says "write the test first", the test must fail before the implementation exists, then pass.
 - When blocked by an upstream defect, record it under `Blocked` in `docs/PHASE_STATUS.md` and stop. Do not patch around it.
-- When a guide, `research.md` and reality disagree, add a `D-NNN` entry to `docs/phases/defects.md` before acting on your resolution.
+- When a guide, `research.md` and reality disagree, add a `D-<phase><nn>` entry (e.g. D-101 in P1) to `docs/phases/defects.md` before acting on your resolution.
 - Never edit the §16 oracle (`tests/fixtures/mini_city/`, `tests/test_fixture.py`) to make a test pass.
 - Do not add dependencies beyond those listed in the phase guide without noting it in the handoff block.
 
@@ -41,8 +41,13 @@ You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at 
 
 `make setup` creates `.venv/` (override the interpreter with `PYTHON=...`); every other target runs through `.venv/bin/python`. Single test: `.venv/bin/python -m pytest tests/<file>.py::<test> -q`.
 
-## Branches
-One branch per phase (`phase-<n>-<name>`). Commit per numbered step, message `P<n>-<step>: <what>`.
+## Branches and merging (three people work in parallel)
+- One branch per phase (`phase-<n>-<name>`). P3 belongs to the ML collaborator, P6 to the frontend collaborator, the rest to the core team.
+- Before writing code on a phase branch, bring it up to date with `git merge main`; repeat whenever `main` moves.
+- Merge a phase into `main` through a pull request as soon as its acceptance passes and CI is green. Do not hold merges until the end.
+- Critical-path phases land in order: P1 → P2 → P4 → P5 → P8. P3 and P6 merge when their own acceptance passes (P6 in mock mode first, real API after P4).
+- Stay inside your phase's folders. In shared files (`docs/PHASE_STATUS.md`, `docs/phases/defects.md`, `Makefile`, `pyproject.toml`, `NOTICE`, `.gitignore`) only append or edit your own section; list dependency changes in the handoff block.
+- Commit per numbered step, message `P<n>-<step>: <what>`.
 
 ## Handoff
 Finish a phase by appending the handoff block from `docs/phases/00_MASTER_PLAN.md §5` to `docs/PHASE_STATUS.md` and updating `docs/phases/defects.md`, then stop.
