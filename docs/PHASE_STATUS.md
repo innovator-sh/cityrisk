@@ -10,7 +10,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | not started (drop from external ML collaborator) |
 | P4 API | `phase-4-api` | not started |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | not started |
-| P6 Dashboard | `phase-6-dashboard` | not started |
+| P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode done 2026-10-31; real API pending P4 |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
 
@@ -129,3 +129,21 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 - Exact speed-ups (cascade gathers + event skipping, memoised Monte Carlo), bit-identical to the previous engine: `tests/test_cascade_equivalence.py`.
 - demo: full compute 0.7 s, worst what-if p95 0.06 s. city (600 assets): exact G for all assets 56 s (precompute), worst what-if p95 0.53 s. state (5,000): no runtime claim.
 - What may be claimed, and how to word it: `docs/PERFORMANCE.md`. Reproduce: `make bench`, `make bench-city`.
+
+## P6 — Dashboard — mock mode DONE 2026-10-31 (real API, P5 and P7 routes pending)
+- Branch `phase-6-dashboard`, one commit for the mock-mode milestone (the user chose a single commit instead of one per step). Merge as PR 1; PR 2 swaps in the real API once P4 is on `main`; PR 3 adds the P5/P7 routes.
+- Acceptance, run in `web/` from a clean `npm ci` (npm 10, Node 20 lockfile):
+  ```
+  npm run lint && npm run format:check && npm run build   -> clean; bundle 417 kB gzip (< 2 MB)
+  npm test                                                -> 37 passed (contract, adapters, Num, layout, chartData, App integration)
+  npm run e2e (mock)                                      -> 10 passed: GRAPH mark on city risk; FEED mark on a CVE row;
+     segment what-if -20.4 %; replay changes the timeline within 5 s; every number has a mark; Sources switch;
+     graph views; scenario switch; activity; offline (no request leaves localhost)
+  production build (real mode)                            -> contains no mock handlers or fixtures
+  ```
+- Produced: typed client + TanStack hooks + SSE hook (`src/api`), adapters that isolate the wire shape (D-604), `Num` + shape provenance mark (D-602), panels from the wireframe (finding, attack path / service impact / map, fix first, try a fix, plan, threat timeline, under the hood), asset drawer (Overview, Flaws, Paths, Cascade, Why, Fixes, Explain), activity page, mock API (`web/mock`, recorded engine snapshot, D-601; regenerate with `python web/mock/record_snapshot.py`).
+- Contract for the P4 owner: `web/API_CONTRACT.md` (routes, fields, 6 gaps). Types are a proposal until `openapi.json` exists.
+- Dependencies added beyond the guide: vitest, @testing-library/react, @testing-library/jest-dom, jsdom (unit tests); react-markdown (model card); prettier, eslint-config-prettier; @types/geojson. CI gets one appended step, `npm test`.
+- Defects: opened D-601…D-609. **OPEN:** D-604 (P4 shapes), D-609 (KEV markers vs replay axis).
+- Not done yet: dashboard against the real API (needs P4); `/plan`, `/timeline`, `/replay/*` on real data (P5); `/explain`, `/compliance` (P7); light theme (dark first, colours are CSS variables); Playwright against the real stack (`E2E_BASE_URL`).
+- Next for P6 when P4 lands: `git merge main`, `npm run gen:api`, diff against `src/api/types.ts`, log each difference in D-604, update `adapters.ts`, run `contract.test.ts` and the e2e suite against the server.

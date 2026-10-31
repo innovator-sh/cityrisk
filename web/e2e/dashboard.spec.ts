@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const bareNumbers = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll('[data-number]'))
+      .filter((el) => !el.parentElement?.querySelector(':scope > [data-badge]'))
+      .map((el) => el.textContent),
+  )
+
+test.describe('overview', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'is the biggest risk to the city',
+    )
+  })
+
+  test('shows a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
+    const status = page.getByRole('term').filter({ hasText: 'City risk' }).locator('..')
+    await expect(status.locator('[data-badge="GRAPH"]')).toHaveCount(1)
+    await expect(page.getByTestId('mock-flag')).toBeVisible()
+  })
+
+  test('opens the top asset with a FEED mark on a CVE row', async ({ page }) => {
+    await page.locator('tr[data-asset]').first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Vendor Remote Access Gateway 1')
+    await dialog.getByRole('tab', { name: 'Flaws' }).click()
+    const cveRow = dialog.locator('tr', { hasText: 'CVE-2018-13379' })
+    await expect(cveRow.locator('[data-badge="FEED"]').first()).toBeVisible()
+  })
+
+  test('applying the narrative segment fix gives a negative delta', async ({ page }) => {
+    await page.getByLabel('Action').selectOption('segment')
+    await page.getByLabel('Link').selectOption('PWR-002->WTR-002')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    const result = page.getByTestId('whatif-result')
+    await expect(result).toBeVisible()
+    await expect(result).toContainText('−')
+    await expect(result.locator('[data-badge]').first()).toBeVisible()
+  })
+
+  test('starting a replay changes the threat timeline within 5 seconds', async ({ page }) => {
+    const latest = page.locator('#threat p').first()
+    const before = await latest.textContent()
+    await page.getByRole('button', { name: 'Replay', exact: true }).click()
+    await expect(latest).not.toHaveText(before ?? '', { timeout: 5000 })
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+  })
+
+  test('every number has a sibling provenance mark', async ({ page }) => {
+    await expect(page.locator('tr[data-asset]')).toHaveCount(6)
+    expect(await bareNumbers(page)).toEqual([])
+    await page.locator('tr[data-asset]').first().click()
+    for (const tab of ['Overview', 'Flaws', 'Paths', 'Cascade', 'Why', 'Fixes', 'Explain']) {
+      await page.getByRole('dialog').getByRole('tab', { name: tab }).click()
+      await page.waitForTimeout(150)
+      expect(await bareNumbers(page), `tab ${tab}`).toEqual([])
+    }
+  })
+
+  test('the Sources switch shows the word next to each mark', async ({ page }) => {
+    const mark = page.locator('#path .mark-label').first()
+    await expect(mark).toBeHidden()
+    await page.getByRole('button', { name: 'Sources' }).click()
+    await expect(mark).toBeVisible()
+  })
+
+  test('graph views: lanes, service impact and the offline map', async ({ page }) => {
+    await expect(page.locator('#path canvas').first()).toBeVisible()
+    await page.getByRole('tab', { name: 'Service impact' }).click()
+    await expect(page.getByText(/affected assets are down/)).toBeVisible()
+    await page.getByRole('tab', { name: 'Map' }).click()
+    await expect(page.locator('.leaflet-container')).toBeVisible()
+    await expect(page.locator('.leaflet-interactive')).not.toHaveCount(0)
+  })
+
+  test('switching scenario reloads the ranking', async ({ page }) => {
+    const risk = page.locator('dl[aria-label="City status"] dd').first()
+    const before = await risk.textContent()
+    await page.getByLabel('Scenario').selectOption('vendor_compromise')
+    await expect(risk).not.toHaveText(before ?? '')
+  })
+})
+
+test.describe('activity', () => {
+  test('lists session events and opens one', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('biggest risk')
+    await page.getByRole('link', { name: 'Open all' }).click()
+    await expect(page.getByRole('heading', { name: 'Recent activity', level: 1 })).toBeVisible()
+    await expect(page.getByTestId('activity-row').first()).toBeVisible()
+    await page.getByTestId('activity-row').first().click()
+    await expect(page.getByRole('dialog', { name: 'Event details' })).toBeVisible()
+    expect(await bareNumbers(page)).toEqual([])
+  })
+})
+
+test('works offline: no request leaves localhost (no tiles, fonts or CDN)', async ({ page }) => {
+  const external: string[] = []
+  page.on('request', (r) => {
+    const u = new URL(r.url())
+    if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) {
+      external.push(r.url())
+    }
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('biggest risk')
+  await page.getByRole('tab', { name: 'Map' }).click()
+  await expect(page.locator('.leaflet-container')).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(external).toEqual([])
+})

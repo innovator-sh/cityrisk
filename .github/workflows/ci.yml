@@ -34,3 +34,8 @@ jobs:
       - name: Web lint + build
         working-directory: web
         run: npm run lint && npm run build
+
+      # P6-0: unit and contract tests (vitest); Playwright e2e needs a running API and runs locally (P6-8).
+      - name: Web unit tests
+        working-directory: web
+        run: npm test

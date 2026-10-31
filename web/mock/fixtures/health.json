@@ -1,0 +1,1 @@
+{"status":"ok","version":"mock-snapshot","profile":"demo","scenario":"baseline","seed":42,"manifest_sha":"b1fae2b8be809290","models_loaded":[],"startup_ms":1003,"feeds":[{"name":"attack_ics","fetched_at":"2026-10-31"},{"name":"epss","fetched_at":"2026-10-31"},{"name":"kev","fetched_at":"2026-10-31"},{"name":"nvd","fetched_at":"2026-10-31"}]}

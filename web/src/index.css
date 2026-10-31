@@ -1,68 +1,179 @@
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+/* IBM Plex Sans, self-hosted (SIL OFL 1.1, see public/fonts/LICENSE-IBM-Plex.txt). No CDN. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/plex-400.woff2') format('woff2');
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-display: swap;
 }
-
-a {
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/plex-500.woff2') format('woff2');
   font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+  font-display: swap;
 }
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/plex-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark theme tokens (the only theme in the first build). A light theme is a second
+   [data-theme='light'] block with the same variable names; components never use raw colours. */
+:root,
+:root[data-theme='dark'] {
+  --bg: #0a0e1a;
+  --surface: #10162a;
+  --surface2: #161d36;
+  --hover: #1b2342;
+  --line: #1c2542;
+  --line2: #2b3760;
+  --ink: #e9edf8;
+  --ink2: #aab4d0;
+  --ink3: #7f8aab;
+  --accent: #6f95ff;
+  --accent-bg: #3d68ff;
+  --accent-on: #ffffff;
+  --risk: #ff7c4a;
+  --good: #52d9a3;
+  --warn: #e9b44c;
+  /* provenance marks: shape carries the meaning, colour supports it */
+  --p-feed: #43d1c5;
+  --p-graph: #7ea2ff;
+  --p-model: #b496ff;
+  --p-assume: #e594b8;
+  --p-synth: #8f99b8;
+  color-scheme: dark;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
-  a:hover {
-    color: #747bff;
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 14px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
   }
-  button {
-    background-color: #f9f9f9;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .num-wrap {
+    white-space: nowrap;
+  }
+
+  /* Provenance mark (D-602): the shape names the kind, colour only supports it. */
+  .mark {
+    --c: var(--p-graph);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px;
+    margin: -4px -4px -4px 2px;
+    vertical-align: middle;
+    cursor: help;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--ink3);
+  }
+  .mark::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    flex: none;
+    background: var(--c);
+  }
+  .mark-label {
+    display: none;
+    font-weight: 400;
+  }
+  :root[data-sources='on'] .mark-label {
+    display: inline;
+  }
+  .mark[data-badge='FEED'] {
+    --c: var(--p-feed);
+  }
+  .mark[data-badge='FEED']::before {
+    border-radius: 50%;
+  }
+  .mark[data-badge='MODEL'] {
+    --c: var(--p-model);
+  }
+  .mark[data-badge='MODEL']::before {
+    width: 9px;
+    height: 9px;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+  .mark[data-badge='ASSUMPTION'] {
+    --c: var(--p-assume);
+  }
+  .mark[data-badge='ASSUMPTION']::before {
+    width: 9px;
+    height: 8px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .mark[data-badge='SYNTHETIC'] {
+    --c: var(--p-synth);
+  }
+  .mark[data-badge='SYNTHETIC']::before {
+    background: transparent;
+    border: 1.5px solid var(--c);
+    border-radius: 50%;
+  }
+  .mark::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 300;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 280px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--ink);
+    border: 1px solid var(--line2);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    font:
+      400 12px/1.45 'IBM Plex Sans',
+      system-ui,
+      sans-serif;
+    white-space: normal;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+  }
+  .mark:hover::after,
+  .mark:focus-visible::after {
+    opacity: 1;
   }
 }
