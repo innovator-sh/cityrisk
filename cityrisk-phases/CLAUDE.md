@@ -1,0 +1,40 @@
+# CLAUDE.md — CityRisk repository rules
+
+You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at the repo root is the specification of record. `docs/phases/` holds one implementation guide per phase. `docs/PHASE_STATUS.md` records what is done.
+
+## Before doing anything
+1. Read `docs/PHASE_STATUS.md`. Identify the first phase not marked DONE whose prerequisites are DONE.
+2. Open `docs/phases/phase_<n>_*.md` for that phase and follow it step by step.
+3. If a prerequisite is missing, switch to that phase. Do not improvise around a gate.
+
+## Hard rules (research.md §0.2)
+- Every number exposed by the API or UI carries a provenance badge: `FEED` (name + fetch date), `MODEL` (name + held-out metric), `GRAPH` (assumptions used), `ASSUMPTION` (config key), `SYNTHETIC`.
+- An LLM never produces numbers. The explainer validator strips any number not present in its input JSON.
+- Never train a model on labels produced by our own generator.
+- No network calls at runtime. Feeds are fetched by `feeds/` scripts at dev time and cached under `data/feeds/` with a manifest (url, sha256, fetched_at).
+- Synthetic RFC1918 IPs only. No Shodan/Censys. No scanning of anything.
+- One seed from `config/assumptions.yaml` (`seed: 42`). Same seed → byte-identical outputs.
+- All sizes come from `config/profiles.yaml`. No magic numbers in code.
+- Engine tests first. `tests/fixtures/mini_city/` and research.md §16 are the oracle.
+- Never invent CVE IDs, ATT&CK technique IDs, CERT-In section numbers or citations. Load IDs from the cache or `config/controls.json`; a missing ID fails the test.
+
+## Architecture invariants (§4)
+- `engine/` is pure Python and imports nothing from `api/`, `web/`, `llm/` or `ml/`. Engine functions operate on a `CityState`.
+- Data enters through adapters: `AssetSource`, `VulnSource`, `TelemetrySource` (§4.2). Adding a source is one adapter class, never an engine change.
+- Risk ranking uses gateway value `G(a) = CityRisk − CityRisk(a uncompromisable)` with common random numbers. Per-asset `R(a) = P(a) × Impact({a})` is a drawer view and is never summed (§10.7).
+- Exploit probability is sampled once per node: `P(v) = p_local(v) × Reach(v)`. Never put `p_local` in both the entry prior and the edge transition (errata E1).
+- All edge and node factors are ≤ 1. There is no ×1.5 "unmonitored" multiplier (E19).
+- Impact is a time-stepped 24 h cascade (§10.5), not `pop × (restore − backup)` (E2).
+
+## Working style
+- Small, verifiable steps. Run `make test` after each step. One commit per step, message `P<n>-<step>: <what>`.
+- Prefer editing an existing file over creating a parallel one.
+- When a guide says "write the test first", the test must fail before the implementation exists, then pass.
+- When blocked by an upstream defect, record it under `Blocked` in `docs/PHASE_STATUS.md` and stop. Do not patch around it.
+- Do not add dependencies beyond those listed in the phase guide without noting it in the handoff block.
+
+## Make targets (P0 creates them)
+`make setup` · `make lint` · `make test` · `make seed` · `make feeds` · `make run` · `make web` · `make precompute` · `make bench` · `make smoke`
+
+## Handoff
+Finish a phase by appending the handoff block from `docs/phases/00_MASTER_PLAN.md §5` to `docs/PHASE_STATUS.md`, then stop.
