@@ -59,7 +59,7 @@ end-to-end suite are in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Live demo
 
-`<SPACE_URL>` (Hugging Face Space). It sleeps after 48 hours without traffic; the first request
+<https://dvd1906-cityrisk.hf.space> (Hugging Face Space [DvD1906/cityrisk](https://huggingface.co/spaces/DvD1906/cityrisk)). It sleeps after 48 hours without traffic; the first request
 after a restart takes a little longer.
 
 ## Documentation

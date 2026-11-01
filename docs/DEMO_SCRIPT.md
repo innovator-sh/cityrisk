@@ -17,7 +17,7 @@ matches the screen.
 
 ## Before you start
 
-- Browser on `http://localhost:8000/#/` (local compose), or on `<SPACE_URL>` if local is down.
+- Browser on `http://localhost:8000/#/` (local compose), or on `https://dvd1906-cityrisk.hf.space` if local is down.
   Window at least 1360 px wide, so the left navigation shows its labels.
 - Top bar: "Scenario: Baseline". The Model page settings are at their defaults ("Reset all to the
   defaults" if anything was changed in this browser).

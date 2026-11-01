@@ -12,7 +12,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; D-519 resolved in P8-0) |
 | P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; light theme added 2026-11-01; explain and compliance panels wait for P7 |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
-| P8 Ship | `phase-8-ship` | IN PROGRESS 2026-11-01: P8-0 (D-519), P8-1 precompute, P8-2 one-container image + compose (D-801) done; Hugging Face Space and docs next |
+| P8 Ship | `phase-8-ship` | IN PROGRESS 2026-11-01: P8-0..P8-7 done; live at https://dvd1906-cityrisk.hf.space (Gradio Space, D-802; e2e 13/14 live, the 14th asserts a localhost host); merge, tag and handoff next |
 
 ## Blocked
 

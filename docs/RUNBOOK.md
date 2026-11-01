@@ -8,7 +8,7 @@ Hugging Face Gradio Space that hosts the same app (defects.md D-802).
 | Path | Where | When |
 |---|---|---|
 | Primary | Local compose on the demo laptop, `http://localhost:8000` | Always. It needs no network once the image is built. |
-| Shared link | Hugging Face Space, `<SPACE_URL>` (direct form `https://<user>-cityrisk.hf.space`) | For judges and remote viewers, and if a laptop fails. |
+| Shared link | Hugging Face Space, `https://dvd1906-cityrisk.hf.space` (Space page https://huggingface.co/spaces/DvD1906/cityrisk) | For judges and remote viewers, and if a laptop fails. |
 | Last resort | `docs/demo.mp4` (the owner records it, phase_8_ship.md P8-8) | When nothing else works. |
 
 ## Commands
@@ -70,7 +70,7 @@ Adapted from phase_8_ship.md P8-4 for one container (D-801).
 |---|---|---|
 | T-60 | `git checkout <demo tag>`; `docker compose up -d`; wait for `(healthy)`. Open `http://localhost:8000/#/`. Switch "Sources" on in the top bar. | City risk shows its GRAPH badge and equals the value in `DEMO_SCRIPT.md`. |
 | T-45 | `make smoke`. Browser end-to-end against `http://localhost:8000`. Offline check (`test_offline_boot.py`). | All green. |
-| T-30 | Open `<SPACE_URL>`. `curl -s <SPACE_URL>/api/health`. In the Space, open the Logs tab. | `/api/health` answers `"status": "ok"`. The log shows the startup line and one "plan warmed" line per extra scenario (see "Space logs"). |
+| T-30 | Open `https://dvd1906-cityrisk.hf.space`. `curl -s https://dvd1906-cityrisk.hf.space/api/health`. In the Space, open the Logs tab. | `/api/health` answers `"status": "ok"`. The log shows the startup line and one "plan warmed" line per extra scenario (see "Space logs"). |
 | T-20 | Top bar: "Scenario: Vendor compromise". Click "Vendor Remote Access Gateway 1", then "Full details". Check the Overview brief and the Compliance tab. Switch back to "Scenario: Baseline". | The brief renders with "Written from the engine's results". The Compliance tab shows the reporting clock and the guidance list. |
 | T-10 | Tab 2: `http://localhost:8000/#/live?source=hai&start=1`. Time the seconds from start to the first "Attack labelled in the data" detection. Write the number on the printed script. Stop the replay. | The replay streams. The threat level reaches Elevated during the attack. This also warms the parquet reads. |
 | T-5 | Turn Wi-Fi off. Reload `http://localhost:8000`. Open a drawer, run a what-if, open Priorities, start and stop a replay. Then reset: Model page "Reset all to the defaults" if anything changed, "Scenario: Baseline", drawers closed, tab 2 on `#/live` not started. | Everything renders with no network. |
@@ -85,7 +85,7 @@ warm-up about 16 s more.
 
 1. **The Space is down or slow.** You are already on local compose. Nothing to do.
 2. **The laptop dies.** Second laptop, same tag, image built the day before: `docker compose up -d`.
-   Or open `<SPACE_URL>` on any machine with a browser.
+   Or open `https://dvd1906-cityrisk.hf.space` on any machine with a browser.
 3. **Everything is down.** Play `docs/demo.mp4`.
 
 ## The Hugging Face Space
@@ -118,9 +118,9 @@ The Space variable `REF` selects the branch or tag to run (default `main`). For 
    request).
 3. In the Space: Settings, then "Factory rebuild". The new start clones the new commit.
 4. Watch the container log (below).
-5. `curl -s <SPACE_URL>/api/health`: `"status": "ok"` and `models_loaded` lists `cve_xgb`, `hai_if`
+5. `curl -s https://dvd1906-cityrisk.hf.space/api/health`: `"status": "ok"` and `models_loaded` lists `cve_xgb`, `hai_if`
    and `msu_rf`.
-6. Open `<SPACE_URL>` and check the city risk against `DEMO_SCRIPT.md`.
+6. Open `https://dvd1906-cityrisk.hf.space` and check the city risk against `DEMO_SCRIPT.md`.
 
 To change the Space's own files, upload the files in `deploy/gradio-space/` to the Space repository
 (Files tab, or a git push to the Space repository); the Space rebuilds. To rotate the token:
@@ -130,7 +130,9 @@ Settings, "Variables and secrets", replace `GITHUB_TOKEN`, then "Factory rebuild
 
 Expected lines after a start, in this order:
 
+- `bootstrap: Python 3.11 environment` and the package install (the Space image is Python 3.10).
 - The precompute output (`make precompute` runs before the API starts).
+- `ZeroGPU start-up report sent (no GPU function is ever called)`.
 - `precomputed scenario=<name> ...` for each scenario (the API's stage timings).
 - `startup profile=demo scenario=baseline scenarios=<n> startup_ms=<ms> (budget < 40000, D-304)`:
   the API is serving.
@@ -142,6 +144,12 @@ Expected lines after a start, in this order:
 `deploy/dashboard-build/` is missing on that branch (step 1 above). A `plan warm-up failed
 scenario=<name>` line means that scenario's plan is computed on first request instead; the server
 keeps running.
+
+Seen on the first live start (2026-11-01): one `GET / status=500` in the first second after
+`Uvicorn running`, then `200` on every request, and it did not recur on any kind of request. Within
+a minute of going live a bot probed for `/.env`, `config.js`, `/file=secrets.toml` and similar
+paths. Every probe got 404: the app serves only the dashboard bundle, `/api` and `/gradio`, and the
+token is removed from the process after the clone. This happens to every public URL.
 
 Use the direct `*.hf.space` address for the demo. Inside the huggingface.co page the dashboard runs
 in an iframe, and browsers that block third-party cookies then drop settings changes.
