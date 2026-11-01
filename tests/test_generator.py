@@ -162,8 +162,8 @@ def test_narrative_assets_carry_their_cves_and_weaknesses(demo: dict[str, Any]) 
     assert vulns[plc][0]["in_kev"] and vulns[plc][0]["p_source"] == "KEV_FLOOR"
     targets = demo["narrative"]["replay_targets"]
     assert vulns.get(targets["hai"]) and vulns.get(targets["msu"])  # p_local > 0 for the LR update
-    assert by_id[targets["msu"]]["name"] == "Substation-07"
-    assert by_id[targets["hai"]]["name"] == "Water Pump Stn-2"
+    assert by_id[targets["msu"]]["name"] == "Power SCADA Server 1"
+    assert by_id[targets["hai"]]["name"] == "Water HMI 1"
 
 
 def test_decoy_is_cvss10_with_no_path_into_ot(demo: dict[str, Any]) -> None:

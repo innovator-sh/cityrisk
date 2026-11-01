@@ -66,7 +66,7 @@ def test_kev_markers_are_the_citys_kev_cves(demo: CityState) -> None:
 
 def test_lr_update_monotone(demo: CityState) -> None:
     """With common random numbers, LR > 1 strictly raises the target's P and LR < 1 strictly
-    lowers it (WTR-009 has reach > 0); city risk never moves the other way (D-526)."""
+    lowers it (the HAI target has reach > 0); city risk never moves the other way (D-526)."""
     aid = TARGETS["hai"]
     for lr, direction in ((20.0, 1), (0.5, -1)):
         tl = ThreatTimeline(demo, None, 100)
@@ -263,8 +263,8 @@ def test_non_finite_scores_rejected_at_open(tmp_path: Path) -> None:
     reason="real MSU replay files are local only (D-033): run make replay-data",
 )
 def test_msu_attack_above_normal_on_the_real_drop(demo: CityState) -> None:
-    """MSU evidence is directional only (gap 1.2-1.5 SE, D-518): attack rows raise PWR-015's P
-    above normal rows on average, on every held-out file."""
+    """MSU evidence is directional only (gap 1.2-1.5 SE, D-518): attack rows raise the MSU
+    target's P above normal rows on average, on every held-out file."""
     table = _table(ROOT / "models" / "lr_table.json")
     for file in available(REAL_REPLAY, "msu"):
         rep = open_replay(REAL_REPLAY, "msu", file, TARGETS, table, 42)

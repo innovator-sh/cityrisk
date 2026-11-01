@@ -287,7 +287,7 @@ def apply_narrative(
         },
         "segment_edge": [jump["asset_id"], hmi_w["asset_id"]],
         "unpatchable_plc": plc["asset_id"],
-        "replay_targets": {"hai": pump["asset_id"], "msu": sub07["asset_id"]},
+        "replay_targets": {"hai": hmi_w["asset_id"], "msu": scada_p["asset_id"]},
         "test_anchors": {
             "dual_fed_hospital": dual_anchor,
             "diesel_hospital": diesel,

@@ -51,16 +51,16 @@ def _wait_points(c: TestClient, replay_id: str, n: int, timeout: float = 20.0) -
 def test_sources_list_the_files_and_targets(client: TestClient) -> None:
     s = client.get("/api/replay/sources").json()
     assert s["hai"] and s["msu"] and s["synthetic"] == ["sine"]
-    assert s["targets"] == {"hai": "WTR-009", "msu": "PWR-015"}
+    assert s["targets"] == {"hai": "WTR-002", "msu": "PWR-003"}
 
 
 def test_replay_feeds_the_timeline(client: TestClient) -> None:
     r = client.post("/api/replay/start", json={"source": "hai", "file": "test4", "speed": 1000})
     assert r.status_code == 200, r.text
     rid = r.json()["replay_id"]
-    assert r.json()["asset_id"] == "WTR-009"
+    assert r.json()["asset_id"] == "WTR-002"
     tl = _wait_points(client, rid, 5)
-    pts = [p for p in tl["points"] if p["asset_id"] == "WTR-009"]
+    pts = [p for p in tl["points"] if p["asset_id"] == "WTR-002"]
     assert len(pts) >= 5 and tl["kev_markers"]
     for p in pts:
         assert p["score"]["badge"]["kind"] == "SYNTHETIC"  # the stub is labelled synthetic
@@ -229,7 +229,7 @@ def test_models_unavailable_falls_back_and_hides_model_badges(
     with TestClient(create_app(rate_limit="off")) as c:
         assert c.get("/api/health").json()["models_loaded"] == []
         r = c.post("/api/replay/start", json={"source": "msu", "speed": 1000}).json()
-        assert (r["source"], r["asset_id"]) == ("synthetic", "PWR-015") and r["fallback"]
+        assert (r["source"], r["asset_id"]) == ("synthetic", "PWR-003") and r["fallback"]
         tl = _wait_points(c, r["replay_id"], 3)
         kinds = {p[k]["badge"]["kind"] for p in tl["points"] for k in ("score", "lr")}
         assert kinds == {"SYNTHETIC"}
@@ -248,7 +248,7 @@ def test_missing_files_fall_back_to_synthetic(tmp_path: Path) -> None:
             r = c.post("/api/replay/start", json={"source": "hai", "speed": 1000})
             assert r.status_code == 200
             body = r.json()
-            assert (body["source"], body["asset_id"]) == ("synthetic", "WTR-009")
+            assert (body["source"], body["asset_id"]) == ("synthetic", "WTR-002")
             assert "make replay-data" in body["fallback"]
             explicit = c.post(
                 "/api/replay/start", json={"source": "hai", "file": "test4", "speed": 1000}
@@ -261,7 +261,7 @@ def test_missing_files_fall_back_to_synthetic(tmp_path: Path) -> None:
 def test_second_replay_on_a_busy_asset_is_409(client: TestClient) -> None:
     first = client.post("/api/replay/start", json={"source": "hai", "speed": 1}).json()
     second = client.post("/api/replay/start", json={"source": "hai", "speed": 1})
-    assert second.status_code == 409 and "WTR-009" in second.text
+    assert second.status_code == 409 and "WTR-002" in second.text
     client.post("/api/replay/stop", json={"replay_id": first["replay_id"]})
 
 
