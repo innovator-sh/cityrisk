@@ -63,17 +63,26 @@ def test_missing_secret_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> Non
         app.source()
 
 
-def test_requirements_match_the_project_dependencies() -> None:
-    """Every runtime dependency is pinned in the Space's requirements, nothing else."""
+def _pins(name: str) -> dict[str, str]:
+    lines = (ROOT / "deploy" / "gradio-space" / name).read_text().splitlines()
+    reqs = [ln for ln in lines if ln and not ln.startswith("#")]
+    assert all("==" in ln for ln in reqs), name
+    return dict(ln.lower().split("==") for ln in reqs)
+
+
+def test_runtime_requirements_pin_every_project_dependency() -> None:
+    """The Python 3.11 environment gets every runtime dependency, pinned, plus gradio."""
     import re
     import tomllib
 
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
     names = {re.split(r"[<>=!~ \[]", d, maxsplit=1)[0].lower() for d in deps}
-    lines = (ROOT / "deploy" / "gradio-space" / "requirements.txt").read_text().splitlines()
-    pinned = {ln.split("==")[0].lower() for ln in lines if ln and not ln.startswith("#")}
-    assert pinned == names
-    assert all("==" in ln for ln in lines if ln and not ln.startswith("#"))
+    assert set(_pins("runtime-requirements.txt")) == names | {"gradio"}
+
+
+def test_space_build_installs_only_uv() -> None:
+    """The Space image is Python 3.10 (ZeroGPU): its build must not see the 3.11-only pins."""
+    assert set(_pins("requirements.txt")) == {"uv"}
 
 
 def test_dashboard_bundle_is_committed_and_same_origin() -> None:

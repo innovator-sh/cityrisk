@@ -91,8 +91,10 @@ warm-up about 16 s more.
 ## The Hugging Face Space
 
 The Space is a Gradio Space used only as a host (defects.md D-802; Docker Spaces need a paid plan).
-Its repository holds the three files in `deploy/gradio-space/`: `README.md` (Space settings),
-`requirements.txt` and `app.py`. At start-up `app.py`:
+Its repository holds the four files in `deploy/gradio-space/`: `README.md` (Space settings),
+`requirements.txt` (only `uv`), `runtime-requirements.txt` (the pinned stack) and `app.py`. The
+Space image is Python 3.10; at start-up `app.py` first fetches Python 3.11 with `uv`, installs
+`runtime-requirements.txt` and restarts itself on 3.11 (about a minute). Then `app.py`:
 
 1. clones the private GitHub repository with the Space secret `GITHUB_TOKEN` (it is removed from
    the environment first, and `.git` is deleted). Use a fine-grained token (this repository only,

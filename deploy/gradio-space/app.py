@@ -1,6 +1,9 @@
 """CityRisk on a Hugging Face Gradio Space (ZeroGPU, free tier; defects.md D-802).
 
 The Space is only a host. At start-up this file:
+0. if it runs on the Space's Python 3.10, uses uv to fetch Python 3.11, installs
+   runtime-requirements.txt into a virtual environment and restarts itself there (CityRisk needs
+   Python 3.11 and the exact pinned versions its tests pass with);
 1. clones the private CityRisk repository with the Space secret GITHUB_TOKEN (the token is removed
    from the environment first and `.git` is deleted, so nothing downstream can read it);
 2. precomputes the uncertainty bands (`make precompute`);
@@ -28,6 +31,27 @@ REPO = os.environ.get("CITYRISK_REPO", "github.com/D3C0Y-1-0/KernelSanders_D3C0Y
 REF = os.environ.get("REF", "main")
 DEST = Path(os.environ.get("CITYRISK_SRC_DIR", Path.home() / "cityrisk"))
 PORT = int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", "7860")))
+HERE = Path(__file__).resolve().parent
+VENV = Path(os.environ.get("CITYRISK_VENV", Path.home() / ".cityrisk-py311"))
+BOOTSTRAPPED = "CITYRISK_BOOTSTRAPPED"
+
+
+def bootstrap() -> None:
+    """Re-run this file on Python 3.11 with the pinned runtime requirements (D-802).
+
+    The Space image is Python 3.10. uv downloads a standalone Python 3.11, creates VENV and
+    installs runtime-requirements.txt into it (about a minute), then this process is replaced by
+    the same script on that interpreter. Nothing here touches the token.
+    """
+    python = VENV / "bin" / "python"
+    uv = [sys.executable, "-m", "uv"]
+    print("bootstrap: Python 3.11 environment", flush=True)
+    if not python.exists():
+        subprocess.run([*uv, "venv", "--python", "3.11", str(VENV)], check=True)
+    requirements = str(HERE / "runtime-requirements.txt")
+    subprocess.run([*uv, "pip", "install", "--python", str(python), "-r", requirements], check=True)
+    env = {**os.environ, BOOTSTRAPPED: "1"}
+    os.execve(str(python), [str(python), str(Path(__file__).resolve())], env)
 
 
 def fetch_source(token: str, repo: str = REPO, ref: str = REF, dest: Path = DEST) -> Path:
@@ -137,4 +161,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 11) or os.environ.get("CITYRISK_FORCE_BOOTSTRAP") == "1":
+        if os.environ.get(BOOTSTRAPPED) == "1":
+            raise SystemExit(f"bootstrap ran but Python is still {sys.version.split()[0]}")
+        bootstrap()
     main()
