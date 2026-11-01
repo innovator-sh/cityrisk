@@ -109,6 +109,22 @@ class DynamicsStore:
             self._pinned_plans[fp] = result
         return {"uncertainty_cache_ms": load_ms, "plan_ms": 1000 * (time.perf_counter() - t)}
 
+    def warm_other_plans(self) -> None:
+        """Pin the default plan of every other scenario (D-514 follow-up, P8). Runs in a
+        background thread when ``CITYRISK_WARM_ALL=1`` so startup stays fast."""
+        for name in self.store.scenarios:
+            if name == self.store.default:
+                continue
+            t = time.perf_counter()
+            try:
+                fp, result = self._plan(name, {}, None)
+            except Exception:  # a failed warm-up must never take the server down
+                log.exception("plan warm-up failed scenario=%s", name)
+                continue
+            with self._lock:
+                self._pinned_plans[fp] = result
+            log.info("plan warmed scenario=%s ms=%.0f", name, 1000 * (time.perf_counter() - t))
+
     # ---- uncertainty ---------------------------------------------------------------------------
 
     def _path(self, scenario: str) -> Path:

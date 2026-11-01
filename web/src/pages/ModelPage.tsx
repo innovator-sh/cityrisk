@@ -68,12 +68,12 @@ const MODEL_NAME: Record<string, { title: string; body: string; feeds: string }>
   hai_if: {
     title: 'Water-plant anomaly detector',
     body: 'Flags unusual sensor readings in the water treatment process (HAI testbed).',
-    feeds: 'Feeds live evidence on the water pump during replays.',
+    feeds: 'Feeds live evidence on the water plant’s control screen (HMI) during replays.',
   },
   msu_rf: {
     title: 'Grid-relay attack classifier',
     body: 'Recognises attack patterns in power-grid phasor measurements (MSU / ORNL).',
-    feeds: 'Feeds live evidence on the substation during replays.',
+    feeds: 'Feeds live evidence on the power control (SCADA) server during replays.',
   },
 }
 

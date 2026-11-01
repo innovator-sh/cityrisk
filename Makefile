@@ -8,7 +8,7 @@ SCENARIO ?= baseline
 DROP     ?= .
 DROP_ZIP ?= cityrisk_ml_drop.zip
 
-.PHONY: setup lint test seed feeds run web precompute bench bench-city smoke ml-verify replay-data
+.PHONY: setup lint test seed feeds run web precompute bench bench-city smoke ml-verify replay-data dashboard-bundle
 
 setup:      ; $(PYTHON) -m venv $(VENV) && $(PY) -m pip install -q --upgrade pip && $(PY) -m pip install -q -e '.[dev]' && cd web && npm ci
 lint:       ; $(PY) -m ruff check . && $(PY) -m mypy engine api llm
@@ -23,3 +23,4 @@ bench-city: ; $(PY) -m generator.build_city --profile city --out build/bench_cit
 smoke:      ; @if [ -f tests/test_api_smoke.py ]; then $(PY) -m pytest -q -m smoke; else echo "make smoke: not implemented until P4" >&2; exit 2; fi
 ml-verify:  ; $(PY) scripts/verify_ml_artifacts.py $(DROP)
 replay-data: ; @if [ -f $(DROP_ZIP) ]; then unzip -o -q $(DROP_ZIP) 'data/city/replay/*' && ls data/city/replay; else echo "make replay-data: put the P3 drop archive at $(DROP_ZIP) (it is not in git, D-033)" >&2; exit 2; fi
+dashboard-bundle: ; cd web && npx tsc -b && npx vite build --mode deploy --outDir ../deploy/dashboard-build --emptyOutDir  # Gradio Space (D-802)

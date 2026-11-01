@@ -189,7 +189,7 @@ describe('dashboard against the recorded engine snapshot', () => {
     ).toBeInTheDocument()
     const radios = await screen.findAllByRole('radio')
     expect(radios).toHaveLength(2)
-    expect((await screen.findAllByText('Water Pump Stn-2')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Water HMI 1')).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Start the replay' })).toBeInTheDocument()
   })
 

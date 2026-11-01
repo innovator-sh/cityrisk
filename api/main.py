@@ -12,6 +12,7 @@ import json
 import logging
 import math
 import sys
+import threading
 import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -23,6 +24,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.telemetry import TelemetryConfig
 from limits import parse as parse_limit
 from starlette.middleware.gzip import GZipMiddleware
@@ -189,6 +191,12 @@ def create_app(
         app.state.sessions = SessionStore(settings.session_cap)
         app.state.stage_ms = stage_ms
         app.state.startup_ms = 1000 * (time.perf_counter() - t0)
+        app.state.warm_thread = None
+        if settings.warm_all:  # deploy: other scenarios' plans ready before a visitor asks
+            app.state.warm_thread = threading.Thread(
+                target=dynamics.warm_other_plans, name="warm-plans", daemon=True
+            )
+            app.state.warm_thread.start()
         for name, stages in stage_ms.items():
             log.info(
                 "precomputed scenario=%s %s",
@@ -219,6 +227,8 @@ def create_app(
     app.add_exception_handler(RequestValidationError, _validation_error)
     for module in ROUTERS:
         app.include_router(module.router, prefix="/api")
+    if settings.web_dir is not None:  # one-container deploy: the dashboard on the same origin
+        app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
 
     # Added innermost first. Outermost to innermost: provenance headers, CORS, gzip, rate limit,
     # body limit, JSON 500s (inside CORS so the UI can read them, D-414).

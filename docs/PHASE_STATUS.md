@@ -9,10 +9,10 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
-| P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
+| P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; D-519 resolved in P8-0) |
 | P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; light theme added 2026-11-01; explain and compliance panels wait for P7 |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
-| P8 Ship | `phase-8-ship` | not started |
+| P8 Ship | `phase-8-ship` | IN PROGRESS 2026-11-01: P8-0..P8-7 done; live at https://dvd1906-cityrisk.hf.space (Gradio Space, D-802; e2e 13/14 live, the 14th asserts a localhost host); merge, tag and handoff next |
 
 ## Blocked
 
@@ -25,7 +25,7 @@ One list of what still needs a decision or handling. IDs point to `docs/phases/d
 **Resolved since the last list:** P3 merged to `main` (its history cleaned of AI co-author lines with the owner's approval); the drop archive is out of git (D-033, repo side); rate limit 300/minute (D-516, was D-614); startup budget 40 s (D-304); the mypy errors on Windows annotated away (D-615, collaborator to confirm); the dashboard's Why chain served (D-517).
 
 **Decisions for the project owner**
-1. **Threat level during replays (D-519).** With real data the level never leaves `baseline`: the replay targets (pump WTR-009, substation PWR-015) were already down in the baseline cascade whenever evidence newly compromises them, so city risk cannot rise. The asset's own P does rise about 4x during HAI attacks. Options: (a) keep as is; (b) treat strong evidence as compromise (deviates from §10.4); (c) accumulate evidence across ticks (deviates); (d) level from asset-level evidence (deviates); (e) re-map the replay targets to the control chain (water HMI WTR-002 gives `elevated`, power SCADA PWR-003 gives `high`; §10.4 unchanged, a P1 data decision). Also: show the asset's P in the threat chart so the ML evidence is visible either way (P6).
+1. **Threat level during replays (D-519): RESOLVED in P8-0** (owner chose option (e), 2026-11-01). The replays now feed the control chain: HAI → Water HMI 1 (WTR-002), MSU → Power SCADA Server 1 (PWR-003). On the real drop the level reaches `elevated` during HAI attacks and `high` during MSU attacks; §10.4 and the thresholds are unchanged.
 2. **MSU permission (D-529).** Both datasets' scored replay series are now committed with attribution (HAI CC BY-SA 4.0, D-528; MSU with no published licence, committed by the owner's decision, D-529), so every clone and the deploy replay real data. Send the permission request to the MSU/ORNL author (morris@ece.msstate.edu); remove the MSU files if they object. Revisit before the repository is ever made public.
 3. **Organiser questions (D-035).** Offline judging, hardware, time slot. They decide D-406 (offline Swagger assets) and part of D-033.
 4. **Explainer for the demo (P7, decision §21).** Default is template-only, with no API key and no network; every brief is grounded by construction. The optional LLM (Claude through the official SDK, or a local OpenAI-compatible model) is validated sentence by sentence and falls back to the template. Decide whether the demo shows it; it needs `pip install -e .[llm]` and a key (a Claude Pro/Max plan is not an API key, §15).
@@ -376,3 +376,23 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Mock: real P7 fixtures for every asset (`explain/`, `compliance/`, `incident/`, `replay_sources.json`) via `record_p7` in `web/mock/record_snapshot.py`; the hand-written explain mock is gone.
 - Acceptance: web lint, format check and build clean; `npm test` 61 passed; Playwright 13 passed against the mock and 13 passed against the real API (`E2E_API=real`), including the full attack simulation and a bare-number walk on every screen and drawer tab.
 - Open: the brief text names assets by ID (P7 template; names would be a small backend change); D-519 still keeps the threat level at Normal during replays.
+
+## P8 — Ship — DONE 2026-11-01 (agent steps; owner items listed below)
+- Commits on `phase-8-ship`: P8-0 dc05023 (D-519: replays feed the control chain), P8-1 6d8f484 (`make precompute`), P8-2 5582f08 (one-container image, compose, offline boot test, background plan warm-up), P8-3 b100c78 (Docker Space files, kept for a paid plan), 47694b2, cb77e42, 29667e5, d92c92e, 4113190 (Gradio Space host: Python 3.11 bootstrap, ZeroGPU start-up report, SSR off), P8-4..P8-7 07bfad3 (runbook, demo script, limitations, facts, README, architecture), 1f5b24f (live link).
+- Live: https://dvd1906-cityrisk.hf.space (Space page https://huggingface.co/spaces/DvD1906/cityrisk, variable `REF=phase-8-ship`, secret `GITHUB_TOKEN`). City risk on the Space equals the local run exactly (17,874,513 PHE, GRAPH).
+- Acceptance:
+  - `make lint` clean; `make test` at 1f5b24f: 733 passed, 20 skipped (Gradio-only test skipped without gradio; real-data tests skip in CI), 3 deselected (docker marker); `make smoke` is a subset.
+  - Offline: `tests/test_offline_boot.py -m docker` 3 passed with `--network none` (city risk identical to the in-process engine; uncertainty served from the image's precompute).
+  - Playwright: 14/14 against the compose image, 14/14 against the Gradio host run locally from a Python 3.10 environment, 13/14 against the live Space (the 14th asserts the host is `localhost`; all 21 requests it saw went to the Space itself, none to a CDN, font service or tracker).
+  - Docs: `docs/RUNBOOK.md`, `docs/DEMO_SCRIPT.md` (numbers and badges from the API by `scripts/fill_demo_script.py`, byte-identical on rerun), `docs/LIMITATIONS.md`, `docs/FACTS.md`, `docs/architecture.md`, `README.md`.
+- Produced: root `Dockerfile` + `docker-compose.yml` (port 8000, offline), `CITYRISK_WEB_DIR` and `CITYRISK_WARM_ALL` settings, `deploy/gradio-space/` (the Space's four files), `deploy/dashboard-build/` (`make dashboard-bundle`), `deploy/hf-space/` (Docker Space, paid plan only), `engine/precompute.py`, `scripts/fill_demo_script.py`.
+- Deviations from research.md / the P8 guide: Hugging Face instead of Render + Vercel, one image instead of api + web images (D-801); Gradio Space host because Docker Spaces now need a paid plan (D-802); image 201 MB compressed, not < 400 MB unpacked (D-034, accepted); DEMO_SCRIPT numbers read through the API in-process, not from a `city.json` cache file.
+- Defects: opened D-801, D-802, D-803; resolved D-519 (option e), D-801, D-802; D-034 accepted; D-514 follow-up done. D-803 (spec text vs code, documentation only) stays OPEN.
+- Dependencies: none added to `pyproject.toml`. The Space pins its own: `uv==0.13.4` (build) and `runtime-requirements.txt` (the project pins plus `gradio==6.31.0`, `spaces==0.51.3`).
+- Owner items: record `docs/demo.mp4` (P8-8); merge `phase-6-dashboard` then `phase-8-ship` into `main` through pull requests once CI is green; tag `v1.0-demo` on `main`; then set the Space variable `REF` to `main` (or `v1.0-demo`) and restart it; revoke the GitHub token after the demo window (the Space clones on every restart, so not before).
+
+## Demo-ready — 2026-11-01
+- Primary: local compose (`docker compose up --build`, http://localhost:8000), no network needed. Shared: https://dvd1906-cityrisk.hf.space. Fallback: `docs/demo.mp4` once recorded.
+- Cut-list (master plan §6): **Render deploy** replaced by a Hugging Face Gradio Space (D-801, D-802). **Map tiles** cut: the map is our own SVG, fully offline (P6-R). **LLM** kept but off by default: the template explainer is grounded by construction (D-708). Uncertainty bands, the CVE model and the MSU classifier are all kept.
+- Never-cut, all present: fixture tests (§16 oracle untouched), badges on every number, G ranking, what-if delta, CVSS-first vs CityRisk plan chart, HAI replay changing P (and, since D-519, the city threat level: Elevated on HAI, High on MSU), limitations slide (`docs/LIMITATIONS.md`).
+- Open `blocks-demo` defects: only D-035 (organiser questions unanswered). It cannot be closed from the code; the demo assumes no venue internet, the LLM off and a 4-minute slot, and `docs/LIMITATIONS.md` lists it.

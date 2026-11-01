@@ -20,6 +20,8 @@ read from the environment.
 | ``CITYRISK_REPLAY_DIR`` | ``<data dir>/replay`` | replay parquet (``make replay-data``) |
 | ``CITYRISK_TIMELINE_CAPACITY`` | ``2000`` | timeline points kept for ``GET /timeline`` |
 | ``CITYRISK_MAX_REPLAYS`` | ``4`` | replays running at once |
+| ``CITYRISK_WARM_ALL`` | ``0`` | ``1`` warms every scenario's default plan in the background |
+| ``CITYRISK_WEB_DIR`` | unset | dashboard build served at ``/`` (one-container deploy, D-801) |
 
 Sessions, cached results and the rate limiter live in one process: run a single worker.
 """
@@ -47,6 +49,7 @@ DEFAULTS = {
     "CITYRISK_COOKIE_SAMESITE": "lax",
     "CITYRISK_TIMELINE_CAPACITY": "2000",
     "CITYRISK_MAX_REPLAYS": "4",
+    "CITYRISK_WARM_ALL": "0",
 }
 SameSite = Literal["lax", "strict", "none"]
 
@@ -83,6 +86,8 @@ class Settings:
     replay_dir: Path
     timeline_capacity: int
     max_replays: int
+    web_dir: Path | None = None
+    warm_all: bool = False
 
     @classmethod
     def from_env(
@@ -114,6 +119,13 @@ class Settings:
         data = Path(data_dir) if data_dir is not None else Path(_env("CITYRISK_DATA_DIR"))
         cache_env = os.environ.get("CITYRISK_CACHE_DIR")
         replay_env = os.environ.get("CITYRISK_REPLAY_DIR")
+        warm_raw = _env("CITYRISK_WARM_ALL").strip()
+        if warm_raw not in ("0", "1"):
+            raise ValueError(f"CITYRISK_WARM_ALL must be 0 or 1, got {warm_raw!r}")
+        web_env = os.environ.get("CITYRISK_WEB_DIR", "").strip()
+        web_dir = Path(web_env) if web_env else None
+        if web_dir is not None and not (web_dir / "index.html").is_file():
+            raise ValueError(f"CITYRISK_WEB_DIR has no index.html: {web_dir}")
         return cls(
             profile=profile or _env("CITYRISK_PROFILE"),
             scenario=scenario or _env("CITYRISK_SCENARIO"),
@@ -130,4 +142,6 @@ class Settings:
             replay_dir=Path(replay_env) if replay_env else data / "replay",
             timeline_capacity=_positive_int("CITYRISK_TIMELINE_CAPACITY"),
             max_replays=_positive_int("CITYRISK_MAX_REPLAYS"),
+            web_dir=web_dir,
+            warm_all=warm_raw == "1",
         )

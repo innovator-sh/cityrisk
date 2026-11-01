@@ -6,27 +6,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 
-STUBS = [
-    (["-m", "engine.precompute"], "make precompute: not implemented until P8"),
-    # Both entries left this list once their phase landed: `make run` in P4
-    # (api/main.py is implemented) and `make ml-verify` in P3-INT
-    # (scripts/verify_ml_artifacts.py is implemented and covered by
-    # tests/test_lr_table.py, tests/test_ml_splits.py and the positive test below).
-]
-
-
-@pytest.mark.parametrize(("args", "message"), STUBS, ids=[m.split(":")[0] for _, m in STUBS])
-def test_stub_exits_2_with_message(args: list[str], message: str) -> None:
-    proc = subprocess.run(
-        [sys.executable, *args], cwd=ROOT, capture_output=True, text=True, timeout=60
-    )
-    assert proc.returncode == 2
-    assert message in proc.stderr
-    assert "Traceback" not in proc.stderr
+# Every P0 stub has left: `make run` in P4 (api/main.py), `make ml-verify` in P3-INT
+# (scripts/verify_ml_artifacts.py, covered by tests/test_lr_table.py, tests/test_ml_splits.py and
+# the positive test below) and `make precompute` in P8-1 (engine/precompute.py, covered by
+# tests/test_precompute.py).
 
 
 def test_ml_verify_is_implemented() -> None:

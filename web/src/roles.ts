@@ -31,7 +31,7 @@ export const ROLES: Role[] = [
     tasks: [
       {
         title: 'Watch a real attack on the water plant, live',
-        body: 'Recorded HAI sensor data streams through the anomaly model; see the pump’s risk rise.',
+        body: 'Recorded HAI sensor data streams through the anomaly model; see the water control screen’s risk and the city threat level rise.',
         href: '#/live?source=hai&start=1',
       },
       {
