@@ -34,14 +34,25 @@
   --line: #1c2542;
   --line2: #2b3760;
   --ink: #e9edf8;
-  --ink2: #aab4d0;
-  --ink3: #838eaf;
+  --ink2: #d3d9ea;
+  --ink3: #b3bcd5;
   --accent: #6f95ff;
   --accent-bg: #3d68ff;
   --accent-on: #ffffff;
   --risk: #ff7c4a;
   --good: #52d9a3;
   --warn: #e9b44c;
+  --crit: #ff6b6b;
+  /* city map (src/city): sea, land and decoration recede; colour on assets means state */
+  --sea: #04070e;
+  --land: #121c35;
+  --block: #1b2645;
+  --coast: #3a4a7a;
+  --park: #0d2420;
+  --lake: #0a1427;
+  --rail: #4a5986;
+  --road: #202b4c;
+  --node: #1d2647;
   /* provenance marks: shape carries the meaning, colour supports it */
   --p-feed: #43d1c5;
   --p-graph: #7ea2ff;
@@ -61,14 +72,24 @@
   --line: #dfe4f0;
   --line2: #b9c2da;
   --ink: #121a33;
-  --ink2: #38435f;
-  --ink3: #566282;
+  --ink2: #283250;
+  --ink3: #3f4a68;
   --accent: #2748c4;
   --accent-bg: #2f56d6;
   --accent-on: #ffffff;
   --risk: #b83a0a;
   --good: #0a6e4b;
   --warn: #855400;
+  --crit: #c0262d;
+  --sea: #d6e2f1;
+  --land: #f8f9fc;
+  --block: #e6eaf3;
+  --coast: #a9b5d1;
+  --park: #d6ebde;
+  --lake: #c4d7ee;
+  --rail: #96a1bf;
+  --road: #dbe0ec;
+  --node: #ffffff;
   --p-feed: #0b7f76;
   --p-graph: #3558c8;
   --p-model: #6f45cf;
@@ -204,5 +225,79 @@
   .mark:hover::after,
   .mark:focus-visible::after {
     opacity: 1;
+  }
+}
+
+/* ---- city map motion (src/city). Off for users who ask for reduced motion. ---- */
+@layer components {
+  .city-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: city-pulse 1.6s ease-out infinite;
+  }
+  .city-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: city-pop 0.9s ease-out 1 forwards;
+  }
+  .city-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: city-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .city-flow {
+    stroke-dasharray: 4 6;
+    animation: city-flow 0.9s linear infinite;
+  }
+  .city-fade-in {
+    animation: city-fade 0.5s ease-out both;
+  }
+}
+@keyframes city-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes city-pop {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes city-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes city-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+@keyframes city-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-pulse,
+  .city-pop,
+  .city-flow {
+    animation: none;
+  }
+  .city-draw {
+    animation-duration: 0.01s;
   }
 }

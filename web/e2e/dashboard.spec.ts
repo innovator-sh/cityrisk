@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** E2E_API=real runs the same specs against `make run` (the Phase 4 API); the explain route (P7) answers 404 there. */
+/** E2E_API=real runs the same specs against `make run` (the real API) instead of the mock. */
 const REAL = process.env.E2E_API === 'real'
 
 const bareNumbers = (page: Page) =>
@@ -10,33 +10,90 @@ const bareNumbers = (page: Page) =>
       .map((el) => el.textContent),
   )
 
-test.describe('overview', () => {
+const mapReady = async (page: Page) => {
+  await expect(page.getByTestId('city-map').locator('g[data-asset]')).toHaveCount(90)
+}
+
+test.describe('city', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'is the biggest risk to the city',
-    )
+    await mapReady(page)
   })
 
-  test('shows a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
-    const status = page.getByRole('term').filter({ hasText: 'City risk' }).locator('..')
-    await expect(status.locator('[data-badge="GRAPH"]').first()).toBeVisible()
+  test('shows every asset, a GRAPH mark on city risk and flags the mock data', async ({ page }) => {
+    const headline = page.getByText('City risk', { exact: true }).locator('..')
+    await expect(headline.locator('[data-badge="GRAPH"]').first()).toBeVisible()
     if (!REAL) await expect(page.getByTestId('mock-flag')).toBeVisible()
     else await expect(page.getByTestId('mock-flag')).toHaveCount(0)
+    expect(await bareNumbers(page)).toEqual([])
   })
 
-  test('opens the top asset with a FEED mark on a CVE row', async ({ page }) => {
-    await page.locator('tr[data-asset]').first().click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toContainText('Vendor Remote Access Gateway 1')
-    await dialog.getByRole('tab', { name: 'Flaws' }).click()
-    const cveRow = dialog.locator('tr', { hasText: 'CVE-2018-13379' })
-    await expect(cveRow.locator('[data-badge="FEED"]').first()).toBeVisible()
+  test('the attack simulation plays the break-in, the 24 h outage and a defence', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Run the attack' }).click()
+    const story = page.getByTestId('sim-story')
+    await expect(story.getByText(/Valid Accounts/)).toBeVisible({ timeout: 5000 })
+    await expect(page.locator('g[data-state="compromised"]').first()).toBeVisible()
+    await expect(page.getByTestId('time-bar')).toBeVisible({ timeout: 8000 })
+    await expect(page.locator('g[data-state="down"]').first()).toBeVisible()
+    await expect(story.getByRole('button', { name: 'Apply this fix' })).toBeVisible({
+      timeout: 20000,
+    })
+    expect(await bareNumbers(page)).toEqual([])
+    await story.getByRole('button', { name: 'Apply this fix' }).click()
+    const result = page.getByTestId('defence-result')
+    await expect(result).toContainText('City risk falls by')
+    await expect(result.locator('[data-badge="GRAPH"]').first()).toBeVisible()
+    await expect(page.locator('g[data-state="protected"]')).toHaveCount(1)
+  })
+
+  test('map layers: supply lines and network links', async ({ page }) => {
+    const map = page.getByTestId('city-map')
+    const paths = () => map.locator('svg path').count()
+    const before = await paths()
+    await page.getByRole('tab', { name: 'Supply lines' }).click()
+    expect(await paths()).toBeGreaterThan(before + 100)
+    await page.getByRole('tab', { name: 'Network' }).click()
+    await expect(map.locator('svg line')).not.toHaveCount(0)
+  })
+
+  test('the Sources switch shows the word next to each mark', async ({ page }) => {
+    const mark = page.locator('.mark-label').first()
+    await expect(mark).toBeHidden()
+    await page.getByRole('button', { name: 'Sources' }).click()
+    await expect(mark).toBeVisible()
+  })
+
+  test('switching scenario reloads the city risk', async ({ page }) => {
+    const value = page
+      .getByText('City risk', { exact: true })
+      .locator('..')
+      .locator('[data-number]')
+      .first()
+    const before = await value.textContent()
+    await page.getByLabel('Scenario').selectOption('vendor_compromise')
+    await expect(value).not.toHaveText(before ?? '')
+  })
+})
+
+test.describe('priorities', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/#/priorities')
+    await expect(page.locator('tr[data-asset]')).toHaveCount(9)
+  })
+
+  test('ranks by risk removed, shows the decoy, and draws both plan curves', async ({ page }) => {
+    await expect(page.locator('tr[data-asset]').last()).toContainText('Corporate Mail Server 1')
+    await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
+    await expect(page.getByTestId('plan-outcome')).toContainText('CityRisk plan')
+    await expect(page.getByTestId('work-plan').locator('li')).toHaveCount(6)
+    expect(await bareNumbers(page)).toEqual([])
   })
 
   test('applying the narrative segment fix gives a negative delta', async ({ page }) => {
-    await page.getByLabel('Action').selectOption('segment')
-    await page.getByLabel('Link').selectOption('PWR-002->WTR-002')
+    await page.getByLabel('Action', { exact: true }).selectOption('segment')
+    await page.getByLabel('Link', { exact: true }).selectOption('PWR-002->WTR-002')
     await page.getByRole('button', { name: 'Apply' }).click()
     const result = page.getByTestId('whatif-result')
     await expect(result).toBeVisible()
@@ -44,93 +101,95 @@ test.describe('overview', () => {
     await expect(result.locator('[data-badge]').first()).toBeVisible()
   })
 
-  test('starting a replay shows the replayed asset within 5 seconds', async ({ page }) => {
-    await page.getByRole('button', { name: 'Replay', exact: true }).click()
-    const readout = page.getByTestId('replay-asset')
-    await expect(readout).toBeVisible({ timeout: 5000 })
-    await expect(readout.locator('[data-badge]').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-    // The mock replays a series with an attack burst. Against the real API the machine may only
-    // have the synthetic fallback (D-524), which stays flat until its burst, so only the mock is
-    // asked to change within seconds.
-    if (!REAL) {
-      const first = await readout.textContent()
-      await expect(readout).not.toHaveText(first ?? '', { timeout: 8000 })
-    }
-    expect(await bareNumbers(page)).toEqual([])
-    // Leave no replay running: a second one on the same asset is refused with a 409.
-    await page.getByRole('button', { name: 'Stop' }).click()
-    await expect(page.getByRole('button', { name: 'Replay', exact: true })).toBeVisible()
-  })
-
-  test('shows the P10 to P90 range and the plan with both curves', async ({ page }) => {
-    await expect(page.getByText('Likely range')).toBeVisible()
-    await expect(page.locator('#plan path.recharts-line-curve')).toHaveCount(2)
-    await expect(page.locator('#plan [data-number]').first()).toBeVisible()
-  })
-
-  test('every number has a sibling provenance mark', async ({ page }) => {
-    await expect(page.locator('tr[data-asset]')).toHaveCount(6)
-    expect(await bareNumbers(page)).toEqual([])
-    await page.locator('tr[data-asset]').first().click()
-    for (const tab of ['Overview', 'Flaws', 'Paths', 'Cascade', 'Why', 'Fixes', 'Explain']) {
-      await page.getByRole('dialog').getByRole('tab', { name: tab }).click()
-      await page.waitForTimeout(150)
-      expect(await bareNumbers(page), `tab ${tab}`).toEqual([])
-    }
-  })
-
-  test('the light theme changes the colours, keeps every number marked and is remembered', async ({
+  test('the asset drawer: FEED mark on a CVE, compliance, and every tab marked', async ({
     page,
   }) => {
-    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    const dark = await background()
-    await page.getByRole('button', { name: 'Switch to the light theme' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    expect(await background()).not.toBe(dark)
-    expect(await bareNumbers(page)).toEqual([])
-    await page.reload()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await page.getByRole('button', { name: 'Switch to the dark theme' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    expect(await background()).toBe(dark)
-  })
-
-  test('the Sources switch shows the word next to each mark', async ({ page }) => {
-    const mark = page.locator('#path .mark-label').first()
-    await expect(mark).toBeHidden()
-    await page.getByRole('button', { name: 'Sources' }).click()
-    await expect(mark).toBeVisible()
-  })
-
-  test('graph views: lanes, service impact and the offline map', async ({ page }) => {
-    await expect(page.locator('#path canvas').first()).toBeVisible()
-    await page.getByRole('tab', { name: 'Service impact' }).click()
-    await expect(page.getByText(/affected assets are down/)).toBeVisible()
-    await page.getByRole('tab', { name: 'Map' }).click()
-    await expect(page.locator('.leaflet-container')).toBeVisible()
-    await expect(page.locator('.leaflet-interactive')).not.toHaveCount(0)
-  })
-
-  test('switching scenario reloads the ranking', async ({ page }) => {
-    const risk = page.locator('dl[aria-label="City status"] dd').first()
-    const before = await risk.textContent()
-    await page.getByLabel('Scenario').selectOption('vendor_compromise')
-    await expect(risk).not.toHaveText(before ?? '')
+    await page.locator('tr[data-asset]').first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Vendor Remote Access Gateway 1')
+    await expect(dialog.getByTestId('brief')).toBeVisible()
+    for (const tab of ['Overview', 'Flaws', 'Paths', 'Impact', 'Why', 'Fixes', 'Compliance']) {
+      await dialog.getByRole('tab', { name: tab }).click()
+      await page.waitForTimeout(200)
+      expect(await bareNumbers(page), `tab ${tab}`).toEqual([])
+    }
+    await expect(dialog.getByTestId('incident-draft')).toContainText('Not legal advice.')
+    await dialog.getByRole('tab', { name: 'Flaws' }).click()
+    const cveRow = dialog.locator('tr', { hasText: 'CVE-2018-13379' })
+    await expect(cveRow.locator('[data-badge="FEED"]').first()).toBeVisible()
   })
 })
 
-test.describe('activity', () => {
-  test('lists session events and opens one', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('biggest risk')
-    await page.getByRole('link', { name: 'Open all' }).click()
-    await expect(page.getByRole('heading', { name: 'Recent activity', level: 1 })).toBeVisible()
-    await expect(page.getByTestId('activity-row').first()).toBeVisible()
-    await page.getByTestId('activity-row').first().click()
-    await expect(page.getByRole('dialog', { name: 'Event details' })).toBeVisible()
-    expect(await bareNumbers(page)).toEqual([])
+test('live detection streams readings with their provenance', async ({ page }) => {
+  await page.goto('/#/live')
+  await page.getByRole('button', { name: 'Start the replay' }).click()
+  const banner = page.getByTestId('live-banner')
+  // MODEL against the real API; the mock's recorded series is the synthetic stream (SYNTHETIC).
+  await expect(banner.locator(REAL ? '[data-badge="MODEL"]' : '[data-badge]').first()).toBeVisible({
+    timeout: 5000,
   })
+  if (!REAL) {
+    const first = await banner.textContent()
+    await expect(banner).not.toHaveText(first ?? '', { timeout: 8000 })
+  }
+  await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
+  expect(await bareNumbers(page)).toEqual([])
+  // Leave no replay running: a second one on the same asset is refused with a 409.
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByRole('button', { name: /Start the replay|Replay again/ })).toBeVisible()
+})
+
+test('a role shortcut on the Start screen launches the attack simulation', async ({ page }) => {
+  await page.goto('/#/start')
+  await page.getByRole('radio', { name: /City CISO/ }).click()
+  await expect(page.getByRole('link', { name: /City CISO/ })).toBeVisible()
+  await page
+    .getByTestId('role-shortcuts')
+    .getByRole('button', { name: /Run an attack on the riskiest asset/ })
+    .click()
+  await expect(page.getByTestId('sim-story').getByText(/Valid Accounts/)).toBeVisible({
+    timeout: 8000,
+  })
+  await expect(page).toHaveURL(/#\/$/)
+})
+
+test('the model screen shows the marks, the model gates and the settings', async ({ page }) => {
+  await page.goto('/#/model')
+  await expect(page.getByText('Exploit likelihood')).toBeVisible()
+  await expect(page.getByText('Gate passed').first()).toBeVisible()
+  await expect(page.getByText('Flaw on the CISA exploited list')).toBeVisible()
+  expect(await bareNumbers(page)).toEqual([])
+})
+
+test('the light theme changes the colours, keeps every number marked and is remembered', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await mapReady(page)
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const dark = await background()
+  await page.getByRole('button', { name: 'Switch to the light theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(await background()).not.toBe(dark)
+  expect(await bareNumbers(page)).toEqual([])
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Switch to the dark theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await background()).toBe(dark)
+})
+
+test('activity lists session events and opens one', async ({ page }) => {
+  await page.goto('/')
+  await mapReady(page)
+  await page.getByRole('link', { name: /Activity/ }).click()
+  await expect(
+    page.getByRole('heading', { name: 'What happened in this session', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByTestId('activity-row').first()).toBeVisible()
+  await page.getByTestId('activity-row').first().click()
+  await expect(page.getByRole('dialog', { name: 'Event details' })).toBeVisible()
+  expect(await bareNumbers(page)).toEqual([])
 })
 
 test('works offline: no request leaves localhost (no tiles, fonts or CDN)', async ({ page }) => {
@@ -142,9 +201,10 @@ test('works offline: no request leaves localhost (no tiles, fonts or CDN)', asyn
     }
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('biggest risk')
-  await page.getByRole('tab', { name: 'Map' }).click()
-  await expect(page.locator('.leaflet-container')).toBeVisible()
-  await page.waitForTimeout(500)
+  await mapReady(page)
+  for (const screen of ['#/priorities', '#/live', '#/model']) {
+    await page.goto(`/${screen}`)
+    await page.waitForTimeout(400)
+  }
   expect(external).toEqual([])
 })

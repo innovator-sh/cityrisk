@@ -141,6 +141,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ budget_hours: budgetHours, ...sc() }),
     }).then(adaptPlan),
+  replaySources: () => request<W['ReplaySourcesOut']>('/replay/sources'),
   replayStart: (body: ReplayStartRequest) =>
     request<W['ReplayStartOut']>('/replay/start', {
       method: 'POST',
@@ -151,5 +152,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ replay_id: replayId }),
     }),
-  explain: (id: string) => request<Explain>(`/explain/${encodeURIComponent(id)}`),
+  explain: (id: string) => request<Explain>(`/explain/${encodeURIComponent(id)}${qs(sc())}`),
+  compliance: (id: string) =>
+    request<W['ComplianceOut']>(`/compliance/${encodeURIComponent(id)}${qs(sc())}`),
+  incidentDraft: (id: string) =>
+    request<W['IncidentDraftOut']>(`/report/incident-draft/${encodeURIComponent(id)}${qs(sc())}`),
 }

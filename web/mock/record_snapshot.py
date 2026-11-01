@@ -9,7 +9,7 @@ as the browser will call it; each response is written verbatim, so the mock serv
 shapes, badges and values as `make run` (`web/src/api/types.gen.ts` describes them). The baseline
 scenario gets the full set; the other scenarios get `city.json` and `assets.json` so the scenario
 switch changes the ranking; `/uncertainty`, `/plan`, `/timeline` and one `/replay` run (P5) are recorded for every scenario. Routes
-that do not exist yet (explain: P7) are hand-written in the shapes of `web/src/api/types.ts`, and their badge
+that do not exist yet are hand-written in the shapes of `web/src/api/types.ts`, and their badge
 details say "mock". This is a dev-time tool; it is not part of the Python test suite.
 """
 
@@ -114,6 +114,16 @@ def record_replay(api: Api, out: Path) -> None:
     print(f"replay recorded: {len(tl['points'])} points, source {started['source']}")
 
 
+def record_p7(api: Api, out: Path, ids: list[str]) -> None:
+    """The explainer, compliance and incident-draft routes (P7) for every asset, and the replay
+    sources with their target assets."""
+    write(out / "replay_sources.json", api.get("/replay/sources"))
+    for aid in ids:
+        write(out / "explain" / f"{aid}.json", api.get(f"/explain/{aid}"))
+        write(out / "compliance" / f"{aid}.json", api.get(f"/compliance/{aid}"))
+        write(out / "incident" / f"{aid}.json", api.get(f"/report/incident-draft/{aid}"))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(ROOT / "web" / "mock" / "fixtures"))
@@ -147,6 +157,7 @@ def main() -> int:
             for aid, d in details.items():
                 write(out / "assets" / f"{aid}.json", d)
                 write(out / "cascade" / f"{aid}.json", api.get(f"/cascade/{aid}"))
+            record_p7(api, out, ids)
             whatifs = record_whatifs(api, details)
             write(out / "whatifs.json", whatifs)
             print(f"what-ifs recorded: {len(whatifs)}")

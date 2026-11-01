@@ -57,6 +57,16 @@ describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
     }
   })
 
+  it('has the explainer, compliance and incident draft for each baseline asset (P7)', () => {
+    const rows = one('baseline/assets.json') as { asset_id: string }[]
+    for (const r of rows) {
+      check('ExplainOut', one(`explain/${r.asset_id}.json`), `explain/${r.asset_id}`)
+      check('ComplianceOut', one(`compliance/${r.asset_id}.json`), `compliance/${r.asset_id}`)
+      check('IncidentDraftOut', one(`incident/${r.asset_id}.json`), `incident/${r.asset_id}`)
+    }
+    check('ReplaySourcesOut', one('replay_sources.json'), 'replay sources')
+  })
+
   it('has both graphs and a what-if for every candidate fix', () => {
     check('GraphOut', one('graph_network.json'), 'network graph')
     check('GraphOut', one('graph_dependency.json'), 'dependency graph')

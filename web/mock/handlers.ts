@@ -7,10 +7,8 @@
  * graphs and details) the limit is stated in the response or in the README.
  */
 import { delay, http, HttpResponse } from 'msw'
-import { adaptAsset } from '../src/api/adapters'
 import type { components } from '../src/api/types.gen'
 import type { Num, ReplayStartRequest } from '../src/api/types'
-import { explainFor } from './explain'
 
 type W = components['schemas']
 
@@ -253,12 +251,28 @@ export const handlers = [
     return HttpResponse.json({ replay_id: body.replay_id, stopped: true })
   }),
 
+  // P7 routes: recorded from the real API for every asset (record_snapshot.py, record_p7).
   http.get('/api/explain/:id', async ({ params }) => {
     const id = String(params.id)
-    if (!files[`./fixtures/assets/${id}.json`]) return notFound(`unknown asset ${id}`)
-    const detail = await fixture<W['AssetDetailOut']>(`assets/${id}.json`)
-    return HttpResponse.json(explainFor(adaptAsset(detail)))
+    if (!files[`./fixtures/explain/${id}.json`]) return notFound(`unknown asset ${id}`)
+    return HttpResponse.json(await fixture(`explain/${id}.json`))
   }),
+
+  http.get('/api/compliance/:id', async ({ params }) => {
+    const id = String(params.id)
+    if (!files[`./fixtures/compliance/${id}.json`]) return notFound(`unknown asset ${id}`)
+    return HttpResponse.json(await fixture(`compliance/${id}.json`))
+  }),
+
+  http.get('/api/report/incident-draft/:id', async ({ params }) => {
+    const id = String(params.id)
+    if (!files[`./fixtures/incident/${id}.json`]) return notFound(`unknown asset ${id}`)
+    return HttpResponse.json(await fixture(`incident/${id}.json`))
+  }),
+
+  http.get('/api/replay/sources', async () =>
+    HttpResponse.json(await fixture('replay_sources.json')),
+  ),
 ]
 
 async function assumptions(): Promise<W['AssumptionsOut']> {

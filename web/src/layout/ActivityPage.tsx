@@ -7,6 +7,7 @@ import { KIND_LABEL } from '../components/provenance'
 import { ProvenanceMark } from '../components/ProvenanceMark'
 import { clock, useActivity, type ActivityEvent } from '../state/activity'
 import { useSelection } from '../state/selection'
+import { PageHeader } from '../pages/PrioritiesPage'
 import { effectFormat } from './activityView'
 
 const PAGE = 10
@@ -41,13 +42,13 @@ function EventSheet({ e, onClose }: { e: ActivityEvent; onClose: () => void }) {
             ['Source', KIND_LABEL[e.source]],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between border-b border-line py-2.5">
-              <dt className="text-ink3">{k}</dt>
+              <dt className="text-ink2">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
           {e.effect ? (
             <div className="flex justify-between border-b border-line py-2.5">
-              <dt className="text-ink3">Value</dt>
+              <dt className="text-ink2">Value</dt>
               <dd>
                 <Num n={e.effect} format={effectFormat(e)} />
               </dd>
@@ -97,15 +98,13 @@ export function ActivityPage() {
 
   return (
     <div>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-        Recent activity
-      </h1>
-      <p className="mt-2 text-[15px] text-ink2">
-        Everything that changed city risk in this session, newest first.
-      </p>
-      <div className="mb-4 mt-8 flex flex-wrap items-center gap-3">
+      <PageHeader eyebrow="Activity" title="What happened in this session">
+        Simulations, fixes, replays and setting changes, newest first. Nothing here is stored once
+        the browser closes.
+      </PageHeader>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="mr-1 text-[14px] text-ink2">{filtered.length} events</span>
-        <label className="flex h-9 w-72 items-center gap-2 rounded-r2 border border-line bg-surface px-3 text-ink3 focus-within:border-accent">
+        <label className="flex h-9 w-72 items-center gap-2 rounded-r2 border border-line bg-surface px-3 text-ink2 focus-within:border-accent">
           <Icon name="search" />
           <span className="sr-only">Search events</span>
           <input
@@ -115,7 +114,7 @@ export function ActivityPage() {
               setPage(0)
             }}
             placeholder="Search events or asset ID"
-            className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink3"
+            className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink2"
           />
         </label>
         <span className="flex-1" />
@@ -139,7 +138,7 @@ export function ActivityPage() {
       </div>
       <table className="w-full overflow-hidden rounded-r3 border border-line bg-surface text-[14px]">
         <thead>
-          <tr className="border-b border-line2 text-left text-[13px] text-ink3">
+          <tr className="border-b border-line2 text-left text-[13px] text-ink2">
             {['Time', 'Event', 'Asset', 'Source', 'Value', 'Status', ''].map((h) => (
               <th key={h} className="px-4 py-3 font-normal">
                 {h}
@@ -150,7 +149,7 @@ export function ActivityPage() {
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-4 py-10 text-center text-ink3">
+              <td colSpan={7} className="px-4 py-10 text-center text-ink2">
                 No events yet. Apply a fix, run a replay or switch scenario to add some.
               </td>
             </tr>
@@ -177,7 +176,7 @@ export function ActivityPage() {
                 {e.effect ? (
                   <Num n={e.effect} format={effectFormat(e)} />
                 ) : (
-                  <span className="text-ink3">None</span>
+                  <span className="text-ink2">—</span>
                 )}
               </td>
               <td className="px-4">{e.status}</td>
@@ -185,7 +184,7 @@ export function ActivityPage() {
                 <button
                   type="button"
                   aria-label={`View ${e.title}`}
-                  className="grid h-8 w-8 place-items-center rounded-r1 text-ink3 hover:bg-hover hover:text-ink"
+                  className="grid h-8 w-8 place-items-center rounded-r1 text-ink2 hover:bg-hover hover:text-ink"
                   onClick={(ev) => {
                     ev.stopPropagation()
                     setShown(e)
