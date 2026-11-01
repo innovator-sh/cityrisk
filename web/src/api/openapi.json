@@ -1665,7 +1665,12 @@
             "$ref": "#/components/schemas/Number"
           },
           "p": {
-            "$ref": "#/components/schemas/Number"
+            "$ref": "#/components/schemas/Number",
+            "description": "P(a) = p_local x Reach, as on the asset sheet"
+          },
+          "p_entry": {
+            "$ref": "#/components/schemas/Number",
+            "description": "device's own exploit chance after the LR update"
           },
           "t_s": {
             "$ref": "#/components/schemas/Number"
@@ -1675,6 +1680,7 @@
           "t_s",
           "event",
           "lr",
+          "p_entry",
           "p",
           "city_risk"
         ],

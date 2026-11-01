@@ -16,7 +16,7 @@ from pathlib import Path
 
 from cityrisk.config import LabConfig, load_lab
 from engine.provenance import Badge, assumption_badge, graph_badge, synthetic_badge
-from engine.risk import RISK_KEYS, city_risk
+from engine.risk import RISK_KEYS, evaluate
 from engine.state import CityState
 
 LAB_DIR = Path(__file__).resolve().parents[1] / "data" / "lab"
@@ -45,7 +45,8 @@ class LabPoint:
     t_s: float  # lab clock seconds (tick x tick_seconds)
     event: str | None  # the event that set this tick's LR; None when the tick had none
     lr: float  # rolling-max likelihood ratio in force at this tick
-    p: float  # updated entry probability of the asset
+    p_entry: float  # the device's own exploit chance after the LR update (p_local, odds x LR)
+    p: float  # P(a) = p_local x Reach(a) from the Monte Carlo: what the rest of the dashboard shows
     city_risk: float
 
 
@@ -76,7 +77,7 @@ def load_recording(directory: Path = LAB_DIR) -> LabRecording:
 
 
 def lab_timeline(state: CityState, rec: LabRecording, cfg: LabConfig | None = None) -> LabTimeline:
-    """Per-tick p and city risk for ``cfg.asset_id`` as the recorded attack unfolds.
+    """Per-tick p_entry, p and city risk for ``cfg.asset_id`` as the recorded attack unfolds.
 
     Runs to ``window`` ticks past the last event so the rolling max can forget it. ``state`` is
     not changed: each distinct p is evaluated on a copy.
@@ -103,32 +104,41 @@ def lab_timeline(state: CityState, rec: LabRecording, cfg: LabConfig | None = No
     ]
 
     prior = float(state.p_local[i])
-    cache: dict[float, float] = {}
+    cache: dict[float, tuple[float, float]] = {}
 
-    def risk_at(p: float) -> float:
-        if p not in cache:
+    def risk_at(p_entry: float) -> tuple[float, float]:
+        """(P(a), city risk) from one Monte Carlo evaluation per distinct p_entry."""
+        if p_entry not in cache:
             copy = state.copy()
-            copy.override_p_local(cfg.asset_id, p)
-            cache[p] = city_risk(copy)
-        return cache[p]
+            copy.override_p_local(cfg.asset_id, p_entry)
+            r = evaluate(copy)
+            cache[p_entry] = (float(r.P[i]), r.city_risk)
+        return cache[p_entry]
 
     points: list[LabPoint] = []
     for k, _ in enumerate(tick_lr):
         lr = min(max(max(tick_lr[max(0, k - window + 1) : k + 1]), lo), hi)
         if 0.0 < prior < 1.0:
             odds = prior / (1.0 - prior) * lr
-            p = odds / (1.0 + odds)
+            p_entry = odds / (1.0 + odds)
         else:
-            p = prior  # certain or impossible stays so
+            p_entry = prior  # certain or impossible stays so
         names = per_tick.get(k, [])
         top = max(names, key=lambda n: cfg.events[n]) if names else None
-        points.append(LabPoint(k, k * cfg.tick_seconds, top, lr, p, risk_at(p)))
+        p, risk = risk_at(p_entry)
+        points.append(LabPoint(k, k * cfg.tick_seconds, top, lr, p_entry, p, risk))
 
     badges = {
         "t_s": synthetic_badge("lab clock; recorded attack, replayed"),
         "tick_seconds": assumption_badge("config/lab_events.yaml: tick_seconds"),
         "lr": assumption_badge("config/lab_events.yaml: events (rolling max over lr_window_ticks)"),
-        "p": graph_badge(["lr_window_ticks", "lr_clip"]),
+        "p_entry": Badge(
+            "GRAPH",
+            "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
+        ),
+        "p": Badge(
+            "GRAPH", "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet"
+        ),
         "city_risk": graph_badge(RISK_KEYS),
     }
     return LabTimeline(cfg.asset_id, cfg.tick_seconds, rec.source, points, badges)

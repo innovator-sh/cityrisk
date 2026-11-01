@@ -43,7 +43,11 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
         Lab clock <Num n={pt.t_s} format={(v) => `${v} s`} />
       </div>
       <div>
-        Chance of compromise <Num n={pt.p} format={fmtProb} />
+        Chance this asset is compromised <Num n={pt.p} format={fmtProb} />
+      </div>
+      <div className="text-ink2">
+        Exploit chance of the device's own flaw, before the route is counted{' '}
+        <Num n={pt.p_entry} format={fmtProb} />
       </div>
       <div className="text-ink2">
         City risk <Num n={pt.city_risk} format={fmtPhe} unit="PHE" />
@@ -59,8 +63,9 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 /**
  * Recorded lab attack (P9-B, defects.md D-902): a scripted attacker against a toy PLC, recorded
  * at dev time and replayed through the likelihood-ratio update for one asset. It is never live.
- * The event strengths are assumptions, and the badges say so. The line is the API's probability
- * at each tick; nothing is derived here.
+ * The event strengths are assumptions, and the badges say so. The line is the API's chance that
+ * this asset is compromised at each tick, the route to it included (the same P the asset sheet
+ * shows); nothing is derived here.
  */
 export function LabAttack() {
   const tokens = useTokens()
@@ -77,14 +82,21 @@ export function LabAttack() {
   }))
   const peak = rows.reduce((a, b) => (b.p > a.p ? b : a))
   const marks = rows.filter((r) => r.event && r.event !== 'connect')
+  // Label an event only on the first of consecutive ticks with the same event; every tick keeps
+  // its marker, so a run of writes reads "Write register" once instead of overprinting itself.
+  const labelled = new Set(
+    marks
+      .filter((r) => LABELLED.has(r.event ?? '') && rows[r.index - 1]?.event !== r.event)
+      .map((r) => r.index),
+  )
 
   return (
     <div>
       <p className="max-w-[64ch] text-[15px] text-ink2">
         Recorded lab attack (replayed, not live). A scripted attacker guesses passwords on a toy
         controller standing in for {lab.data.asset_id}, then uses the vendor default. Each event
-        raises the chance this asset is compromised; the peak is{' '}
-        <Num n={peak.point.p} format={fmtProb} /> and city risk at the peak is{' '}
+        raises the chance that this asset is compromised, counting the attacker's route to it. At
+        the peak that chance is <Num n={peak.point.p} format={fmtProb} /> and city risk is{' '}
         <Num n={peak.point.city_risk} format={fmtPhe} unit="PHE" />.
       </p>
       <div className="mt-4" style={{ height: 300 }} data-testid="lab-chart">
@@ -102,7 +114,7 @@ export function LabAttack() {
               tickLine={false}
               axisLine={false}
               width={48}
-              domain={['auto', 'auto']}
+              domain={[0, 'auto']}
             />
             <Tooltip content={<Tip />} cursor={{ stroke: tokens.line2 }} />
             <Line
@@ -123,7 +135,7 @@ export function LabAttack() {
                 stroke={tokens.surface}
                 strokeWidth={2}
                 label={
-                  r.event && LABELLED.has(r.event)
+                  r.event && labelled.has(r.index)
                     ? { value: label(r.event), fill: tokens.ink2, fontSize: 12, position: 'top' }
                     : undefined
                 }

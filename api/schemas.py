@@ -447,7 +447,8 @@ class LabPointOut(_Out):
     t_s: Number
     event: str | None = Field(description="the recorded event that set this tick's LR, if any")
     lr: Number
-    p: Number
+    p_entry: Number = Field(description="device's own exploit chance after the LR update")
+    p: Number = Field(description="P(a) = p_local x Reach, as on the asset sheet")
     city_risk: Number
 
 

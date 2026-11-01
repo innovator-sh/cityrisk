@@ -20,7 +20,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0928
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.85
@@ -51,7 +58,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -82,7 +96,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -113,7 +134,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -144,7 +172,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -175,7 +210,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -206,7 +248,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0982
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.8947368421052632
@@ -237,7 +286,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1076
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9784172661870504
@@ -268,7 +324,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1076
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9784172661870504
@@ -299,7 +362,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1076
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9784172661870504
@@ -330,7 +400,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1076
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9784172661870504
@@ -361,7 +438,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1076
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9784172661870504
@@ -392,7 +476,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.1002
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9189189189189189
@@ -423,7 +514,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -454,7 +552,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -485,7 +590,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -516,7 +628,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -547,7 +666,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -578,7 +704,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.108
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.9883720930232558
@@ -609,7 +742,14 @@
    },
    "p": {
     "badge": {
-     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "detail": "P(a) = p_local x Reach, Monte Carlo; same quantity as the asset sheet",
+     "kind": "GRAPH"
+    },
+    "value": 0.0928
+   },
+   "p_entry": {
+    "badge": {
+     "detail": "p_local x LR odds update (device's own exploit chance); lr_window_ticks, lr_clip",
      "kind": "GRAPH"
     },
     "value": 0.85

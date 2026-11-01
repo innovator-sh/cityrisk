@@ -15,6 +15,7 @@ import pytest
 
 from cityrisk.config import LabConfig, load_assumptions, load_lab
 from engine.lab import LabRecordingError, lab_timeline, load_recording
+from engine.risk import evaluate
 from engine.state import CityState
 from scripts.lab import attacker, record
 from scripts.lab.plc_sim import FakePLC
@@ -69,12 +70,20 @@ def test_timeline_raises_p_with_evidence_then_decays(mini: CityState, cfg: LabCo
     window = mini.assumptions.lr_window_ticks
     last = max(e.tick for e in rec.events)
     assert [p.tick for p in t.points] == list(range(last + window + 1))
-    prior = float(mini.p_local[mini.index[PLC]])
-    assert t.points[0].p == pytest.approx(prior)  # a bare connect (LR 1.0) is not evidence
-    peak = max(t.points, key=lambda p: p.p)
-    assert peak.p > prior and peak.city_risk > t.points[0].city_risk
-    assert t.points[-1].p == pytest.approx(prior)  # the rolling max forgets after the window
-    assert all(0.0 <= p.p <= 1.0 for p in t.points)
+    i = mini.index[PLC]
+    prior = float(mini.p_local[i])
+    base_p = float(evaluate(mini).P[i])  # what the dashboard shows for this asset
+    # p_entry is the device's own exploit chance after the LR update; p includes the network path
+    assert t.points[0].p_entry == pytest.approx(prior)
+    assert t.points[0].p == pytest.approx(base_p, abs=1e-12)
+    peak = max(t.points, key=lambda p: p.p_entry)
+    assert peak.p_entry > prior and peak.p > base_p and peak.city_risk > t.points[0].city_risk
+    assert t.points[-1].p_entry == pytest.approx(prior)  # the rolling max forgets after the window
+    assert t.points[-1].p == pytest.approx(base_p, abs=1e-12)
+    assert all(0.0 <= p.p_entry <= 1.0 and 0.0 <= p.p <= 1.0 for p in t.points)
+    assert all(p.p <= p.p_entry + 1e-12 for p in t.points)  # Reach <= 1
+    ordered = sorted(t.points, key=lambda p: p.p_entry)  # p is non-decreasing in p_entry
+    assert all(a.p <= b.p + 1e-12 for a, b in zip(ordered, ordered[1:], strict=False))
     lo, hi = mini.assumptions.lr_clip
     assert all(lo <= p.lr <= hi for p in t.points)
 
@@ -85,7 +94,9 @@ def test_timeline_is_deterministic_and_leaves_the_input_alone(
     before = mini.p_local.copy()
     rec = load_recording()
     a, b = lab_timeline(mini, rec, cfg), lab_timeline(mini, rec, cfg)
-    assert [(p.p, p.city_risk) for p in a.points] == [(p.p, p.city_risk) for p in b.points]
+    assert [(p.p_entry, p.p, p.city_risk) for p in a.points] == [
+        (p.p_entry, p.p, p.city_risk) for p in b.points
+    ]
     assert (mini.p_local == before).all() and not mini.p_override
 
 

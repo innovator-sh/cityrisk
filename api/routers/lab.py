@@ -58,6 +58,7 @@ def lab(request: Request, res: ResultsDep) -> LabOut:
                 t_s=num(x.t_s, b["t_s"]),
                 event=x.event,
                 lr=num(x.lr, b["lr"]),
+                p_entry=num(x.p_entry, b["p_entry"]),
                 p=num(x.p, b["p"]),
                 city_risk=num(x.city_risk, b["city_risk"]),
             )

@@ -343,8 +343,10 @@ export interface LabPoint {
   /** The recorded victim-side event that set this tick's likelihood ratio, if any. */
   event: string | null
   lr: Num
-  /** The asset's updated entry probability at this tick. */
+  /** The chance this asset is compromised at this tick, counting the route to it (the asset sheet's P). */
   p: Num
+  /** The device's own exploit chance after the evidence, before the route to it is counted. */
+  p_entry: Num
   city_risk: Num
 }
 

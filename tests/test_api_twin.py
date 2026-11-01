@@ -80,9 +80,15 @@ def test_lab_route_replays_the_recording_with_badges(client: TestClient) -> None
     assert "scripted attacker" in w["source"] and len(w["sha256"]) == 64
     pts = w["points"]
     p = [x["p"]["value"] for x in pts]
+    p_entry = [x["p_entry"]["value"] for x in pts]
     assert p[0] < max(p) and p[-1] == p[0]
+    assert all(a <= b + 1e-12 for a, b in zip(p, p_entry, strict=True))  # Reach <= 1
+    # the lab chart agrees with the asset sheet at tick 0 (the number the judges see elsewhere)
+    sheet = client.get("/api/assets/WTR-004").json()["P"]["value"]
+    assert abs(p[0] - sheet) < 1e-9
     assert max(x["city_risk"]["value"] for x in pts) > pts[0]["city_risk"]["value"]
     assert all(x["lr"]["badge"]["kind"] == "ASSUMPTION" for x in pts)
     assert all(x["t_s"]["badge"]["kind"] == "SYNTHETIC" for x in pts)
     assert all(x["p"]["badge"]["kind"] == "GRAPH" for x in pts)
+    assert all(x["p_entry"]["badge"]["kind"] == "GRAPH" for x in pts)
     assert w["tick_seconds"]["badge"]["kind"] == "ASSUMPTION"
