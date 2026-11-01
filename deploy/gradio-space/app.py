@@ -154,6 +154,10 @@ def build_app(src: Path) -> Any:
     os.environ.setdefault("CITYRISK_COOKIE_SECURE", "1")  # HTTPS, inside an iframe
     os.environ.setdefault("CITYRISK_COOKIE_SAMESITE", "none")
     os.environ.pop("CITYRISK_WEB_DIR", None)  # mounted below, after /gradio
+    # Spaces set GRADIO_SSR_MODE=true. In SSR mode mount_gradio_app starts a Node server whose port
+    # search begins at 7860, so it takes the port before uvicorn binds ("address already in use").
+    # The small Gradio page needs no server-side rendering.
+    os.environ["GRADIO_SSR_MODE"] = "false"
 
     import gradio as gr
     from fastapi.staticfiles import StaticFiles
@@ -164,7 +168,9 @@ def build_app(src: Path) -> Any:
     if not (dashboard / "index.html").is_file():
         raise SystemExit(f"no dashboard bundle at {dashboard}: run make dashboard-bundle")
     app = create_app()
-    app = gr.mount_gradio_app(app, gradio_page(f"http://127.0.0.1:{PORT}"), path="/gradio")
+    app = gr.mount_gradio_app(
+        app, gradio_page(f"http://127.0.0.1:{PORT}"), path="/gradio", ssr_mode=False
+    )
     app.mount("/", StaticFiles(directory=dashboard, html=True), name="web")
     return app
 
