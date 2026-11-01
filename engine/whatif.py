@@ -271,11 +271,31 @@ def run_whatif(
     seed: int | None = None,
 ) -> WhatIfResult:
     after_state, refusals = apply(state, actions)
-    mc_before = run(state, trials, seed)
     specs = _actions()
-    if actions and all(specs[a.id].target == "dependency" for a in actions):
+    groups = (
+        [a.target for a in actions]
+        if actions and all(specs[a.id].target == "dependency" for a in actions)
+        else None
+    )
+    return compare_states(state, after_state, refusals, trials, seed, groups)
+
+
+def compare_states(
+    state: CityState,
+    after_state: CityState,
+    refusals: list[Refusal],
+    trials: int | None = None,
+    seed: int | None = None,
+    tolerance_groups: list[str] | None = None,
+) -> WhatIfResult:
+    """Before/after city risk with common random numbers (shared by ``run_whatif`` and the twin).
+
+    ``tolerance_groups`` is set when only dependency tolerances changed (D-211).
+    """
+    mc_before = run(state, trials, seed)
+    if tolerance_groups is not None:
         imp_before, imp_after = _tolerance_only_impacts(
-            state, after_state, mc_before.compromised, [a.target for a in actions]
+            state, after_state, mc_before.compromised, tolerance_groups
         )
         mc_after = mc_before  # dependencies do not enter the Monte Carlo
     else:

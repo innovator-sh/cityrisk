@@ -41,10 +41,12 @@ from api.routers import (
     city,
     graph,
     health,
+    lab,
     model_card,
     paths,
     plan,
     scenario,
+    twin,
     uncertainty,
     whatif,
 )
@@ -67,6 +69,8 @@ ROUTERS = (
     model_card,
     uncertainty,
     plan,
+    twin,
+    lab,
 )
 RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
 GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x

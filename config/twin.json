@@ -1,0 +1,9 @@
+{
+  "_comment": "Failover twin (plan.md, defects D-901). Both numbers are ASSUMPTIONS: a standby replica, isolated from the network, that takes over when its asset is compromised. It only shortens restore time. Not part of actions.json, so the planner and research.md 12.1 are unchanged.",
+  "twin": {
+    "id": "failover_twin",
+    "effort_hours": 6,
+    "failover_restore_hours": 2,
+    "description": "Isolated standby replica of one asset. When the asset is compromised the twin takes over, so the asset is down for failover_restore_hours instead of its full restore time."
+  }
+}

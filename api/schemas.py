@@ -404,6 +404,55 @@ class WhatIfOut(_Out):
     assumptions_overridden: list[str] = Field(description="session and request override keys")
 
 
+# ---- /twin (P9) --------------------------------------------------------------------------------
+
+
+class TwinIn(_Out):
+    asset_id: str
+    assumption_overrides: dict[str, StrictFloat | StrictInt] | None = None
+    scenario: str | None = None
+
+
+class TwinOut(_Out):
+    scenario: str
+    asset_id: str
+    applies: bool = Field(description="False when the asset already restores within the twin time")
+    restore_hours_before: Number
+    restore_hours_after: Number
+    effort_hours: Number
+    before: Number
+    after: Number
+    delta: Number
+    delta_se: Number
+    delta_pct: Number
+    trials: int
+    seed: int
+    assumptions_overridden: list[str] = Field(description="session and request override keys")
+
+
+# ---- /lab (P9) ---------------------------------------------------------------------------------
+
+
+class LabPointOut(_Out):
+    t_s: Number
+    event: str | None = Field(description="the recorded event that set this tick's LR, if any")
+    lr: Number
+    p: Number
+    city_risk: Number
+
+
+class LabOut(_Out):
+    scenario: str
+    asset_id: str
+    source: str = Field(description="how the recording was made; always a recording, never live")
+    sha256: str = Field(description="checksum of the recording, as in data/lab/manifest.json")
+    tick_seconds: Number
+    points: list[LabPointOut]
+    trials: int
+    seed: int
+    assumptions_overridden: list[str] = Field(description="session override keys")
+
+
 # ---- /uncertainty, /plan (P5) -----------------------------------------------------------------
 
 

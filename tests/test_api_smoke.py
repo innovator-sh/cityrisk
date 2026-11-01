@@ -146,6 +146,8 @@ def _all_responses(client: TestClient) -> list[tuple[str, Any]]:
     out = [(url, client.get(url).json()) for url, _ in GET_ROUTES]
     out.append(("/api/actions", client.get("/api/actions").json()))
     out.append(("POST /api/whatif", client.post("/api/whatif", json={"actions": [SEGMENT]}).json()))
+    out.append(("POST /api/twin", client.post("/api/twin", json={"asset_id": "WTR-004"}).json()))
+    out.append(("/api/lab", client.get("/api/lab").json()))
     out.append(
         (
             "POST /api/whatif (refusal)",
@@ -191,10 +193,14 @@ def _badges(obj: Any) -> list[dict[str, str]]:
 
 ASSUMPTION_PREFIXES = (
     "config/actions.json: ",
+    "config/twin.json: ",  # P9 failover twin (defects D-901)
+    "config/lab_events.yaml: ",  # P9 lab replay (defects D-902)
     "profiles.",
     "mc_trials override",
     "validation bound of ",
     "API bound: ",
+    "twin.",  # config/twin.json (P9, D-901)
+    "lab_events.",  # config/lab_events.yaml (P9, D-902)
 )
 
 
@@ -241,6 +247,8 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
         ("put", "/api/assumptions"),
         ("delete", "/api/assumptions"),
         ("post", "/api/plan"),
+        ("post", "/api/twin"),
+        ("get", "/api/lab"),
     }
     templates = {
         "/api/assets/{asset_id}": "/api/assets/PWR-001",
@@ -251,7 +259,7 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
     # From the OpenAPI document: FastAPI 0.162 hides included routes from app.routes (D-409).
     paths = client.get("/api/openapi.json").json()["paths"]
     documented = {(m, p) for p, ops in paths.items() for m in ops}
-    assert len(documented) == 16  # P4 13 + P6 /actions + P5 /uncertainty, /plan
+    assert len(documented) == 18  # P4 13 + P6 /actions + P5 /uncertainty, /plan + P9 /twin, /lab
     missing = {(m, p) for m, p in documented if (m, templates.get(p, p)) not in covered}
     assert not missing
 

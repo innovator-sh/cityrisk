@@ -1,0 +1,6 @@
+{
+ "file": "lab_attack.json",
+ "sha256": "be3c864b363c3fc4211bad7b7ef16eb680ce1dfa417a99e680bec2a430cac309",
+ "events": 10,
+ "source": "scripts/lab: scripted attacker vs FakePLC, in-process, lab clock"
+}
