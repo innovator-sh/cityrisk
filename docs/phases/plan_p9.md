@@ -1,4 +1,4 @@
-# plan.md — judge suggestions (as built on `p9-judge-followups`)
+# P9 plan (was plan.md) — judge suggestions (as built on `p9-judge-followups`)
 
 Context: the project was deployed and done. The venue allows no live data (D-035 unanswered; the user answered "No"). Both items are therefore **dev-time artefacts replayed offline**; nothing makes a network call at demo time. Work is on branch `p9-judge-followups` off `main`; one commit per step, `P9-<step>: <what>`. Legend: [x] done and tested, [-] skipped by decision, [ ] not done.
 

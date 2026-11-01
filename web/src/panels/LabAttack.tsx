@@ -39,7 +39,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
   const pt = row.point
   return (
     <div className="rounded-r2 border border-line2 bg-surface2 px-3 py-2 text-[13px] shadow-lg">
-      <div className="text-ink3">
+      <div className="text-ink2">
         Lab clock <Num n={pt.t_s} format={(v) => `${v} s`} />
       </div>
       <div>
@@ -70,9 +70,9 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 export function LabAttack() {
   const tokens = useTokens()
   const lab = useLab()
-  if (lab.isLoading) return <p className="text-ink3">Loading the lab recording…</p>
+  if (lab.isLoading) return <p className="text-ink2">Loading the lab recording…</p>
   if (!lab.data || !lab.data.points.length) {
-    return <p className="text-ink3">The lab recording is not available yet.</p>
+    return <p className="text-ink2">The lab recording is not available yet.</p>
   }
   const rows: LabRow[] = lab.data.points.map((point, index) => ({
     index,
@@ -144,7 +144,7 @@ export function LabAttack() {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-3 text-[13px] text-ink3">
+      <p className="mt-3 text-[13px] text-ink2">
         Recording {lab.data.sha256.slice(0, 12)}…, {lab.data.source}.
       </p>
     </div>

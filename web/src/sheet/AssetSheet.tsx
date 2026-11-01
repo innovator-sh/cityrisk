@@ -344,7 +344,7 @@ function TwinCard({ a }: { a: AssetDetail }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="font-medium">Failover twin</div>
-          <p className="mt-0.5 text-ink3">
+          <p className="mt-0.5 text-ink2">
             An isolated standby takes over if this asset is compromised. A modelled replica, not a
             real clone.
           </p>
@@ -378,12 +378,12 @@ function TwinCard({ a }: { a: AssetDetail }) {
                   <Num n={current.delta_pct} format={(v) => fmtPct(v, 1, true)} />
                 </span>
               </div>
-              <div className="mt-1 text-ink3">
+              <div className="mt-1 text-ink2">
                 About <Num n={current.effort_hours} format={fmtHours} /> of work to set up.
               </div>
             </>
           ) : (
-            <p className="text-ink3">
+            <p className="text-ink2">
               This asset already restores within the twin's failover time (
               <Num n={current.restore_hours_after} format={fmtHours} />
               ), so a twin adds nothing here.
