@@ -71,13 +71,13 @@ def _pins(name: str) -> dict[str, str]:
 
 
 def test_runtime_requirements_pin_every_project_dependency() -> None:
-    """The Python 3.11 environment gets every runtime dependency, pinned, plus gradio."""
+    """The Python 3.11 environment gets every runtime dependency, pinned, plus gradio and spaces."""
     import re
     import tomllib
 
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
     names = {re.split(r"[<>=!~ \[]", d, maxsplit=1)[0].lower() for d in deps}
-    assert set(_pins("runtime-requirements.txt")) == names | {"gradio"}
+    assert set(_pins("runtime-requirements.txt")) == names | {"gradio", "spaces"}
 
 
 def test_space_build_installs_only_uv() -> None:
@@ -105,3 +105,9 @@ def test_app_serves_dashboard_gradio_and_api(monkeypatch: pytest.MonkeyPatch) ->
         assert '<div id="root">' in c.get("/").text
         assert c.get("/gradio/").status_code == 200
         assert c.get("/api/city").json()["city_risk"]["badge"]["kind"] == "GRAPH"
+
+
+def test_zerogpu_report_is_skipped_off_zerogpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Off ZeroGPU (no spaces package, or SPACES_ZERO_GPU unset) nothing is reported."""
+    monkeypatch.delenv("SPACES_ZERO_GPU", raising=False)
+    assert _load().zerogpu_startup() is False

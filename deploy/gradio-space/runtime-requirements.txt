@@ -1,6 +1,7 @@
 # Installed by app.py at start-up into a Python 3.11 environment (the Space image is Python 3.10,
 # which CityRisk does not support; D-802). Pinned to the versions the test suite passes with.
 gradio==6.31.0
+spaces==0.51.3
 pydantic==2.14.2
 pyyaml==6.0.3
 numpy==2.4.6

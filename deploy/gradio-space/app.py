@@ -120,8 +120,34 @@ def gradio_page(api_base: str) -> Any:
     return demo
 
 
+def zerogpu_startup() -> bool:
+    """Send ZeroGPU's start-up report; returns whether it was sent (D-802).
+
+    ZeroGPU marks a Space "No @spaces.GPU function detected during startup" unless the app reports
+    at least one GPU function. Gradio's launch() normally sends the report; this app starts uvicorn
+    itself, so it sends it here, before the port opens. CityRisk runs on CPU: the one declared
+    function is never called, so no GPU quota is used. Outside ZeroGPU this does nothing.
+    """
+    try:
+        import spaces  # before gradio, as the spaces package expects
+    except ImportError:
+        return False
+
+    @spaces.GPU
+    def _never_called() -> None:  # pragma: no cover - CityRisk needs no GPU
+        return None
+
+    startup = getattr(getattr(spaces, "zero", None), "startup", None)
+    if startup is None:  # not a ZeroGPU Space
+        return False
+    startup()
+    return True
+
+
 def build_app(src: Path) -> Any:
     """The CityRisk API with the Gradio page at /gradio and the dashboard at /."""
+    if zerogpu_startup():
+        print("ZeroGPU start-up report sent (no GPU function is ever called)", flush=True)
     os.chdir(src)
     sys.path.insert(0, str(src))
     os.environ.setdefault("CITYRISK_WARM_ALL", "1")
