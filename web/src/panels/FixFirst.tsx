@@ -6,7 +6,7 @@ import { ProvenanceMark } from '../components/ProvenanceMark'
 import { fmtCvss, fmtPct, fmtUrgency, SECTOR_LABEL } from '../format'
 import { useSelection } from '../state/selection'
 
-const SHOWN = 5
+const SHOWN = 8
 
 function Row({ a, decoy = false }: { a: AssetSummary; decoy?: boolean }) {
   const { open } = useSelection()
@@ -81,14 +81,8 @@ export function FixFirst() {
   }, [rows])
 
   return (
-    <section id="fix" className="mb-16">
-      <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
-        Fix these first
-      </h2>
-      <p className="mt-2 max-w-[64ch] text-[15px] text-ink2">
-        Assets are ranked by how much city risk goes away if each one is secured, not by CVSS score.
-      </p>
-      <table className="mt-6 w-full border-collapse text-[14px]">
+    <section id="fix">
+      <table className="w-full border-collapse text-[14px]">
         <thead>
           <tr className="border-b border-line2 text-left text-[13px] font-normal text-ink3">
             <th className="w-11 pb-2 pl-3 font-normal">#</th>

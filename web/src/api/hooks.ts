@@ -51,6 +51,8 @@ export const usePlan = (budgetHours = 40) => {
   return useQuery({ queryKey: ['plan', sc, budgetHours], queryFn: () => api.plan(budgetHours) })
 }
 export const useTimeline = () => useQuery({ queryKey: ['timeline'], queryFn: api.timeline })
+export const useReplaySources = () =>
+  useQuery({ queryKey: ['replay-sources'], queryFn: api.replaySources, staleTime: Infinity })
 export const useUncertainty = () => {
   const sc = useScenario()
   return useQuery({ queryKey: ['uncertainty', sc], queryFn: api.uncertainty })
@@ -58,8 +60,30 @@ export const useUncertainty = () => {
 export const useAssumptions = () =>
   useQuery({ queryKey: ['assumptions'], queryFn: api.assumptions })
 export const useModelCard = () => useQuery({ queryKey: ['model-card'], queryFn: api.modelCard })
-export const useExplain = (id: string | null) =>
-  useQuery({ queryKey: ['explain', id], queryFn: () => api.explain(id as string), enabled: !!id })
+export const useExplain = (id: string | null) => {
+  const sc = useScenario()
+  return useQuery({
+    queryKey: ['explain', sc, id],
+    queryFn: () => api.explain(id as string),
+    enabled: !!id,
+  })
+}
+export const useCompliance = (id: string | null) => {
+  const sc = useScenario()
+  return useQuery({
+    queryKey: ['compliance', sc, id],
+    queryFn: () => api.compliance(id as string),
+    enabled: !!id,
+  })
+}
+export const useIncidentDraft = (id: string | null) => {
+  const sc = useScenario()
+  return useQuery({
+    queryKey: ['incident-draft', sc, id],
+    queryFn: () => api.incidentDraft(id as string),
+    enabled: !!id,
+  })
+}
 
 /** What-if requests are POSTs but read-only on the server; nothing is persisted. */
 export const useWhatIf = () =>

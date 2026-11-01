@@ -41,17 +41,9 @@ export function PlanChart() {
   if (plan.isLoading) return <p className="text-ink3">Loading the plan…</p>
   if (!plan.data) return <p className="text-ink3">The plan is not available yet.</p>
   const rows = planRows(plan.data)
-  const oursEnd = plan.data.ours_curve[plan.data.ours_curve.length - 1]?.city_risk
-  const baseEnd = plan.data.baseline_curve[plan.data.baseline_curve.length - 1]?.city_risk
   return (
     <div>
-      <p className="max-w-[64ch] text-[15px] text-ink2">
-        City risk starts at <Num n={plan.data.before} format={fmtPhe} unit="PHE" />. With{' '}
-        <Num n={plan.data.budget_hours} format={fmtHours} /> of work the CityRisk plan takes it down
-        to {oursEnd ? <Num n={oursEnd} format={fmtPhe} unit="PHE" /> : 'nothing'}. Patching in CVSS
-        order gets to {baseEnd ? <Num n={baseEnd} format={fmtPhe} unit="PHE" /> : 'nothing'}.
-      </p>
-      <div className="mt-4" style={{ height: 320 }}>
+      <div style={{ height: 320 }}>
         <ResponsiveContainer
           width="100%"
           height="100%"
@@ -114,7 +106,8 @@ export function PlanChart() {
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-[13px] text-ink3">
-        Devices that cannot be patched in place are skipped in both plans.
+        Devices that cannot be patched in place are skipped in both plans; the CityRisk plan
+        compensates with segmentation or monitoring instead.
       </p>
     </div>
   )

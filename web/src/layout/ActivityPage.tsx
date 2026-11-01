@@ -7,6 +7,7 @@ import { KIND_LABEL } from '../components/provenance'
 import { ProvenanceMark } from '../components/ProvenanceMark'
 import { clock, useActivity, type ActivityEvent } from '../state/activity'
 import { useSelection } from '../state/selection'
+import { PageHeader } from '../pages/PrioritiesPage'
 import { effectFormat } from './activityView'
 
 const PAGE = 10
@@ -97,13 +98,11 @@ export function ActivityPage() {
 
   return (
     <div>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-        Recent activity
-      </h1>
-      <p className="mt-2 text-[15px] text-ink2">
-        Everything that changed city risk in this session, newest first.
-      </p>
-      <div className="mb-4 mt-8 flex flex-wrap items-center gap-3">
+      <PageHeader eyebrow="Activity" title="What happened in this session">
+        Simulations, fixes, replays and setting changes, newest first. Nothing here is stored once
+        the browser closes.
+      </PageHeader>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="mr-1 text-[14px] text-ink2">{filtered.length} events</span>
         <label className="flex h-9 w-72 items-center gap-2 rounded-r2 border border-line bg-surface px-3 text-ink3 focus-within:border-accent">
           <Icon name="search" />
@@ -177,7 +176,7 @@ export function ActivityPage() {
                 {e.effect ? (
                   <Num n={e.effect} format={effectFormat(e)} />
                 ) : (
-                  <span className="text-ink3">None</span>
+                  <span className="text-ink3">—</span>
                 )}
               </td>
               <td className="px-4">{e.status}</td>

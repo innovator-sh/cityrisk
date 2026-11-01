@@ -71,7 +71,7 @@ function AssetSearch() {
   )
 }
 
-/** Header: brand, search, scenario, sources switch, MOCK flag, replay shortcut. */
+/** Header: brand, search, scenario, sources switch, theme, MOCK flag. */
 export function Topbar() {
   const health = useHealth()
   const [sources, toggleSources] = useSources()
@@ -83,13 +83,16 @@ export function Topbar() {
   const scenarios = health.data?.scenarios ?? [active]
 
   return (
-    <header className="sticky top-0 z-50 flex h-[60px] items-center gap-4 border-b border-line bg-bg px-6">
-      <div className="flex w-[192px] items-center gap-2 text-base font-semibold tracking-tight text-ink">
-        <span className="text-accent">
-          <Icon name="bars" className="h-[22px] w-[22px]" />
+    <header className="relative z-50 flex h-[60px] flex-none items-center gap-4 border-b border-line bg-bg px-6">
+      <a href="#/" className="flex w-[214px] flex-none items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-r2 bg-accent-bg text-white">
+          <Icon name="bars" className="h-[18px] w-[18px]" />
         </span>
-        CityRisk
-      </div>
+        <span className="leading-tight">
+          <span className="block text-[15px] font-semibold tracking-tight text-ink">CityRisk</span>
+          <span className="block text-[11.5px] text-ink3">Synthetic Mumbai digital twin</span>
+        </span>
+      </a>
       <AssetSearch />
       <div className="ml-auto flex items-center gap-2">
         {API_MODE === 'mock' ? (
@@ -150,13 +153,6 @@ export function Topbar() {
             <option key={id} value={id}>{`Scenario: ${scenarioLabel(id)}`}</option>
           ))}
         </select>
-        <a
-          href="#threat"
-          className="inline-flex h-9 items-center gap-2 rounded-r2 bg-accent-bg px-4 text-[13.5px] font-medium text-white hover:brightness-110"
-        >
-          <Icon name="play" />
-          Replay attack data
-        </a>
       </div>
     </header>
   )

@@ -117,15 +117,8 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
   }
 
   return (
-    <section id="try" className="mb-16">
-      <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
-        Try a fix
-      </h2>
-      <p className="mt-2 max-w-[64ch] text-[15px] text-ink2">
-        Pick an action and where to apply it to see how much city-wide risk it removes. You can add
-        several fixes and reset at any time; nothing is saved.
-      </p>
-      <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section id="try">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <label className="text-[13px] text-ink3" htmlFor="tf-action">
             Action

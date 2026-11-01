@@ -19,15 +19,16 @@ import {
 } from '../format'
 import { useActivity } from '../state/activity'
 import { useSelection, type SheetTab } from '../state/selection'
+import { Compliance } from './Compliance'
 
 const TABS: { id: SheetTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'vulns', label: 'Flaws' },
   { id: 'paths', label: 'Paths' },
-  { id: 'cascade', label: 'Cascade' },
+  { id: 'cascade', label: 'Impact' },
   { id: 'why', label: 'Why' },
   { id: 'fixes', label: 'Fixes' },
-  { id: 'explain', label: 'Explain' },
+  { id: 'compliance', label: 'Compliance' },
 ]
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -41,13 +42,45 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 const pctFmt = (v: number) => fmtPct(v, 1)
 
+function Brief({ id }: { id: string }) {
+  const ex = useExplain(id)
+  if (ex.isLoading) return <p className="text-ink3">Writing the brief…</p>
+  if (!ex.data) return null
+  const g = ex.data.grounding
+  return (
+    <section data-testid="brief">
+      <p className="text-[15.5px] leading-relaxed">{ex.data.summary}</p>
+      <ul className="mt-3 space-y-1.5 text-[14px] text-ink2">
+        {ex.data.why.map((s) => (
+          <li key={s} className="flex gap-2">
+            <span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-ink3" aria-hidden />
+            <span>{s}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 rounded-r2 border border-good/40 bg-good/10 p-3.5 text-[14px]">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-good">
+          What to do
+        </p>
+        <p className="mt-1">{ex.data.fix}</p>
+      </div>
+      <p className="mt-2 text-[12px] text-ink3">
+        {g.template_used ? 'Written from the engine’s results' : 'Written by the language model'};
+        every number is checked against the engine
+        {g.stripped ? ` (${g.stripped} sentence removed)` : ''}.
+      </p>
+    </section>
+  )
+}
+
 function Overview({ a }: { a: AssetDetail }) {
   return (
     <div>
-      <p className="text-[15.5px]">
-        Securing this asset removes <Num n={a.G_share} format={pctFmt} /> of expected city losses.
-      </p>
-      <dl className="mt-4">
+      <Brief id={a.asset_id} />
+      <dl className="mt-5">
+        <Row label="City risk removed if secured">
+          <Num n={a.G_share} format={pctFmt} />
+        </Row>
         <Row label="Chance it is compromised">
           <Num n={a.P} format={fmtProb} />
         </Row>
@@ -470,27 +503,6 @@ function Fixes({ a }: { a: AssetDetail }) {
   )
 }
 
-function Explain({ id }: { id: string }) {
-  const ex = useExplain(id)
-  if (ex.isLoading) return <p className="text-ink3">Writing the explanation…</p>
-  if (!ex.data) return <p className="text-ink3">No explanation is available.</p>
-  return (
-    <div>
-      <p className="text-[15.5px]">{ex.data.summary}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-ink2">
-        {ex.data.why.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
-      <p className="mt-3 text-ink2">{ex.data.fix}</p>
-      <p className="mt-4 text-[12.5px] text-ink3">
-        {ex.data.grounding.template_used ? 'Template text' : 'Written by the language model'};{' '}
-        {ex.data.grounding.stripped} sentences removed for numbers not in the facts.
-      </p>
-    </div>
-  )
-}
-
 /** Detail drawer for one asset. It opens on demand from any map point, graph node or table row. */
 export function AssetSheet() {
   const { assetId, tab, setTab, close } = useSelection()
@@ -514,7 +526,7 @@ export function AssetSheet() {
         role="dialog"
         aria-modal="true"
         aria-label={a ? `${a.name} details` : 'Asset details'}
-        className="fixed inset-y-0 right-0 z-[80] flex w-[480px] max-w-full flex-col border-l border-line2 bg-surface shadow-2xl"
+        className="fixed inset-y-0 right-0 z-[80] flex w-[520px] max-w-full flex-col border-l border-line2 bg-surface shadow-2xl"
       >
         <header className="px-6 pt-6">
           <div className="flex items-start justify-between gap-4">
@@ -524,7 +536,7 @@ export function AssetSheet() {
               </h2>
               {a ? (
                 <p className="mt-0.5 text-[13.5px] text-ink3">
-                  {a.asset_id}, {SECTOR_LABEL[a.sector]}, {ZONE_LABEL[a.zone]}
+                  {SECTOR_LABEL[a.sector]} · {ZONE_LABEL[a.zone]}
                 </p>
               ) : null}
             </div>
@@ -548,12 +560,12 @@ export function AssetSheet() {
                 key={t.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
+                aria-selected={tab === t.id || (t.id === 'overview' && tab === 'explain')}
                 onClick={() => setTab(t.id)}
-                className={`relative h-10 shrink-0 text-[14px] ${tab === t.id ? 'font-medium text-ink' : 'text-ink3 hover:text-ink'}`}
+                className={`relative h-10 shrink-0 text-[14px] ${tab === t.id || (t.id === 'overview' && tab === 'explain') ? 'font-medium text-ink' : 'text-ink3 hover:text-ink'}`}
               >
                 {t.label}
-                {tab === t.id ? (
+                {tab === t.id || (t.id === 'overview' && tab === 'explain') ? (
                   <span className="absolute inset-x-0 -bottom-px h-0.5 bg-accent" />
                 ) : null}
               </button>
@@ -567,13 +579,13 @@ export function AssetSheet() {
               This asset could not be loaded. Check that the API is running.
             </p>
           ) : null}
-          {a && tab === 'overview' ? <Overview a={a} /> : null}
+          {a && (tab === 'overview' || tab === 'explain') ? <Overview a={a} /> : null}
           {a && tab === 'vulns' ? <Vulns a={a} /> : null}
           {a && tab === 'paths' ? <Paths a={a} /> : null}
           {a && tab === 'cascade' ? <Cascade id={a.asset_id} /> : null}
           {a && tab === 'why' ? <Why a={a} /> : null}
           {a && tab === 'fixes' ? <Fixes a={a} /> : null}
-          {a && tab === 'explain' ? <Explain id={a.asset_id} /> : null}
+          {a && tab === 'compliance' ? <Compliance id={a.asset_id} /> : null}
         </div>
       </aside>
     </>

@@ -1,20 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { useAssets, useHealth, useTimeline } from './api/hooks'
+import { CityPage } from './city/CityPage'
 import { PanelBoundary } from './components/PanelBoundary'
 import { ActivityPage } from './layout/ActivityPage'
-import { RecentActivity } from './layout/RecentActivity'
-import { Sidebar } from './layout/Sidebar'
+import { Nav } from './layout/Nav'
 import { Topbar } from './layout/Topbar'
-import { Finding } from './panels/Finding'
-import { FixFirst } from './panels/FixFirst'
-import { PlanChart } from './panels/PlanChart'
-import { ThreatTimeline } from './panels/ThreatTimeline'
-import { TryFix } from './panels/TryFix'
-import { UnderTheHood } from './panels/UnderTheHood'
+import { LivePage } from './pages/LivePage'
+import { ModelPage } from './pages/ModelPage'
+import { PrioritiesPage } from './pages/PrioritiesPage'
 import { AssetSheet } from './sheet/AssetSheet'
 import { ActivityProvider, useActivity } from './state/activity'
 import { SelectionProvider } from './state/selection'
-import { useRoute } from './useRoute'
+import { useRoute, type Route } from './useRoute'
 
 /**
  * Seeds the activity log with the signals the API already returned at load: the feed cache being
@@ -60,75 +57,38 @@ function useSeedActivity() {
   }, [assets.data, timeline.data, log])
 }
 
-function Overview() {
+function Page({ route }: { route: Route }) {
+  if (route === 'city') return <CityPage />
   return (
-    <>
-      <PanelBoundary name="headline and graph">
-        <Finding />
-      </PanelBoundary>
-      <PanelBoundary name="priority list">
-        <FixFirst />
-      </PanelBoundary>
-      <PanelBoundary name="what-if panel">
-        <TryFix />
-      </PanelBoundary>
-      <section id="plan" className="mb-16">
-        <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
-          Fixing by impact beats fixing by CVSS score
-        </h2>
-        <div className="mt-2">
-          <PanelBoundary name="plan chart">
-            <PlanChart />
-          </PanelBoundary>
-        </div>
-      </section>
-      <section id="threat" className="mb-16">
-        <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
-          Threat over time
-        </h2>
-        <div className="mt-2">
-          <PanelBoundary name="threat panel">
-            <ThreatTimeline />
-          </PanelBoundary>
-        </div>
-      </section>
-      <PanelBoundary name="assumptions and model section">
-        <UnderTheHood />
-      </PanelBoundary>
-      <p className="border-t border-line pt-5 text-[13px] text-ink3">
-        Synthetic city. Nothing real was scanned. Probabilities are relative, not forecasts.
-      </p>
-    </>
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-[1180px] px-10 pb-20 pt-10">
+        {route === 'priorities' ? <PrioritiesPage /> : null}
+        {route === 'live' ? <LivePage /> : null}
+        {route === 'model' ? <ModelPage /> : null}
+        {route === 'activity' ? <ActivityPage /> : null}
+      </div>
+    </div>
   )
 }
 
 function Shell() {
   const route = useRoute()
   useSeedActivity()
-
-  // A section link followed from the activity screen: wait for the overview to render, then scroll.
-  useEffect(() => {
-    if (route !== 'overview') return
-    const id = window.location.hash.replace('#', '')
-    if (id && id !== '/') requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
-  }, [route])
-
   return (
-    <>
+    <div className="flex h-screen flex-col overflow-hidden">
       <Topbar />
-      <div
-        className={`grid items-start ${route === 'overview' ? 'grid-cols-[216px_minmax(0,1fr)_324px]' : 'grid-cols-[216px_minmax(0,1fr)]'}`}
-      >
-        <Sidebar route={route} />
-        <main className="min-w-0 px-8 pb-20 pt-12">
-          {route === 'overview' ? <Overview /> : <ActivityPage />}
+      <div className="grid min-h-0 flex-1 grid-cols-[238px_minmax(0,1fr)]">
+        <Nav route={route} />
+        <main className="min-h-0 min-w-0">
+          <PanelBoundary name={route}>
+            <Page route={route} />
+          </PanelBoundary>
         </main>
-        {route === 'overview' ? <RecentActivity /> : null}
       </div>
       <PanelBoundary name="asset details">
         <AssetSheet />
       </PanelBoundary>
-    </>
+    </div>
   )
 }
 
