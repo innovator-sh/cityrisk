@@ -99,3 +99,28 @@ def test_unknown_asset_is_rejected(mini: CityState) -> None:
     bad = LabConfig(asset_id="NOPE-999", tick_seconds=10, events=load_lab().events)
     with pytest.raises(KeyError):
         lab_timeline(mini, load_recording(), bad)
+
+
+def test_victim_log_is_validated(tmp_path: Path) -> None:
+    good = tmp_path / "good.log"
+    good.write_text(
+        "{'tick': 1, 'event': 'connect'}\n\n{'tick': 2, 'event': 'login_failed'}\n", "utf-8"
+    )
+    assert [e["tick"] for e in record.read_victim_log(good)] == [1, 2]
+    for bad in (
+        "{'event': 'connect'}",
+        "{'tick': '1', 'event': 'x'}",
+        "garbage",
+        "{'tick': 1, 'event': 'x', 'extra': 1}",
+    ):
+        f = tmp_path / "bad.log"
+        f.write_text(bad + "\n", "utf-8")
+        with pytest.raises(ValueError, match="bad.log:1"):
+            record.read_victim_log(f)
+
+
+def test_plc_survives_malformed_requests() -> None:
+    plc = FakePLC()
+    for junk in ("", "x", "5", "5 ", "five CONNECT", "3 WRITE 40001 abc", "3 NOPE"):
+        reply, event = plc.handle(junk)
+        assert reply in {"ERR", "DENIED"} and event["event"] == "rejected"

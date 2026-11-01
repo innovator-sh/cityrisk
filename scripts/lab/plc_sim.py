@@ -29,8 +29,11 @@ class FakePLC:
 
     def handle(self, line: str) -> tuple[str, dict[str, object]]:
         tick_s, _, rest = line.strip().partition(" ")
+        words = rest.split()
+        if not tick_s.isdigit() or not words:
+            return "ERR", {"tick": 0, "event": "rejected"}
         tick = int(tick_s)
-        cmd, *args = rest.split()
+        cmd, *args = words
         if cmd == "CONNECT":
             return "OK", {"tick": tick, "event": "connect"}
         if cmd == "LOGIN" and len(args) == 2:
@@ -43,6 +46,8 @@ class FakePLC:
         if cmd == "READ" and len(args) == 1:
             return str(self.registers.get(args[0], 0)), {"tick": tick, "event": "register_read"}
         if cmd == "WRITE" and len(args) == 2:
+            if not args[1].lstrip("-").isdigit():
+                return "ERR", {"tick": tick, "event": "rejected"}
             self.registers[args[0]] = int(args[1])
             return "OK", {"tick": tick, "event": "register_write"}
         return "ERR", {"tick": tick, "event": "rejected"}
@@ -54,7 +59,7 @@ def serve(host: str = LOOPBACK, port: int = 5020) -> None:
     class Handler(socketserver.StreamRequestHandler):
         def handle(self) -> None:
             plc = FakePLC()
-            for raw in self.rfile:
+            for raw in iter(lambda: self.rfile.readline(4096), b""):  # capped line length
                 reply, event = plc.handle(raw.decode())
                 print(event, flush=True)  # the victim's log, one dict per line
                 self.wfile.write((reply + "\n").encode())

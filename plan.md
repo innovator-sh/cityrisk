@@ -1,6 +1,6 @@
 # plan.md — judge suggestions (as built on `p9-judge-followups`)
 
-Context: the project was deployed and done. The venue allows no live data (D-035 unanswered; the user answered "No"). Both items are therefore **dev-time artefacts replayed offline**; nothing makes a network call at demo time. Work is on branch `p9-judge-followups` off `main`; one commit per step, `P9-<step>: <what>`. Legend: [x] done and tested, [~] written but not run, [ ] not done.
+Context: the project was deployed and done. The venue allows no live data (D-035 unanswered; the user answered "No"). Both items are therefore **dev-time artefacts replayed offline**; nothing makes a network call at demo time. Work is on branch `p9-judge-followups` off `main`; one commit per step, `P9-<step>: <what>`. Legend: [x] done and tested, [-] skipped by decision, [ ] not done.
 
 ## Verdict on the two suggestions
 | Suggestion | Valid? | Resolution |
@@ -21,8 +21,8 @@ Steps:
 - [x] **P9-A1** `tests/test_failover_twin.py` (7 tests; failed before the code existed). `tests/fixtures/mini_city/` and `tests/test_fixture.py` untouched.
 - [x] **P9-A2** `config/twin.json`, `cityrisk.config.load_twin`, `engine/twin.py`, `compare_states` extracted from `run_whatif`.
 - [x] **P9-A3** `POST /api/twin` (`api/routers/twin.py`, `tests/test_api_twin.py`), smoke suite and `openapi.json` updated.
-- [~] **P9-A4** Dashboard `TwinCard`, client, hook, mock handler and `web/mock/fixtures/twins.json` (recorded from the real engine, 90 assets). **Not built or linted: Node is not installed on the machine that wrote it.**
-- [ ] **P9-A5** Demo beat on `WTR-004` (the unpatchable PLC): to rehearse once the frontend runs.
+- [x] **P9-A4** Dashboard `TwinCard`, client, hook, mock handler and `web/mock/fixtures/twins.json` (recorded from the real engine, 90 assets). Type-checked, linted, covered by the web test suite; not clicked in a real browser.
+- [-] **P9-A5** Demo rehearsal on `WTR-004`: skipped by decision (no demo material wanted).
 
 ## Part B — Recorded lab attack replay
 Design as built:
@@ -35,11 +35,11 @@ Steps:
 - [x] **P9-B1** `scripts/lab/*`, `config/lab_events.yaml`, `data/lab/*`; recording is byte-identical across runs.
 - [x] **P9-B2** `cityrisk.config.load_lab`, `engine/lab.py` (`tests/test_lab.py`, 8 tests). Done as a plain engine function, not a `TelemetrySource` class: no such class exists in code yet (P5-1).
 - [x] **P9-B3** `GET /api/lab` (`api/routers/lab.py`); API test in `tests/test_api_twin.py`.
-- [ ] **P9-B4** `LabAttack` dashboard panel ("Lab attack (recorded)", `SYNTHETIC` badge, never "live"), `LabOut` type, client, hook, mock handler and fixture. Not written yet.
+- [x] **P9-B4** `LabAttack` panel (recorded, never "live"), `LabOut` type, client, hook, mock handler and fixture. Type-checked, linted, covered by the web test suite.
 
 ## Part C — Wiring and docs
 - [x] **P9-C1** `D-901` and `D-902` in `docs/phases/defects.md`; P9 handoff block and status row in `docs/PHASE_STATUS.md` (commit sha and full-suite counts are TODO lines for the parent).
-- [ ] **P9-C2** One-slide script for the judges: "Suggestion 1: recorded attack replayed through our LR update. Suggestion 2: failover twin as a what-if. All numbers are labelled ASSUMPTION or SYNTHETIC."
+- [-] **P9-C2** Judge script: skipped by decision (no demo material wanted).
 
 ## Known issues and risks
 - The twin is a model of failover, not a real clone; the lab attack is a recording against a simulator. Say so on stage; never "live" or "validated".

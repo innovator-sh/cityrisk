@@ -40,8 +40,23 @@ def record_in_process() -> list[dict[str, object]]:
 
 def read_victim_log(path: Path) -> list[dict[str, object]]:
     """The victim's own log (``plc_sim.serve`` prints one event dict per line)."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [ast.literal_eval(x) for x in lines if x.strip()]
+    events: list[dict[str, object]] = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            e = ast.literal_eval(line)
+        except (ValueError, SyntaxError, MemoryError, RecursionError):
+            raise ValueError(f"{path}:{n}: not an event line") from None
+        if not (
+            isinstance(e, dict)
+            and set(e) == {"tick", "event"}
+            and isinstance(e["tick"], int)
+            and isinstance(e["event"], str)
+        ):
+            raise ValueError(f"{path}:{n}: expected {{'tick': int, 'event': str}}")
+        events.append(e)
+    return events
 
 
 def write(events: list[dict[str, object]], source: str, out: Path = OUT) -> str:
