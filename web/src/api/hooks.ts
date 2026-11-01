@@ -58,6 +58,11 @@ export const useExplain = (id: string | null) =>
   useQuery({ queryKey: ['explain', id], queryFn: () => api.explain(id as string), enabled: !!id })
 
 /** What-if requests are POSTs but read-only on the server; nothing is persisted. */
+export const useLab = () => {
+  const sc = useScenario()
+  return useQuery({ queryKey: ['lab', sc], queryFn: api.lab })
+}
+export const useTwin = () => useMutation({ mutationFn: (assetId: string) => api.twin(assetId) })
 export const useWhatIf = () =>
   useMutation({ mutationFn: (body: WhatIfRequest) => api.whatif(body) })
 

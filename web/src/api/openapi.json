@@ -1335,6 +1335,106 @@
         "title": "HoursLost",
         "type": "object"
       },
+      "LabOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "assumptions_overridden": {
+            "description": "session override keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LabPointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sha256": {
+            "description": "checksum of the recording, as in data/lab/manifest.json",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source": {
+            "description": "how the recording was made; always a recording, never live",
+            "title": "Source",
+            "type": "string"
+          },
+          "tick_seconds": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario",
+          "asset_id",
+          "source",
+          "sha256",
+          "tick_seconds",
+          "points",
+          "trials",
+          "seed",
+          "assumptions_overridden"
+        ],
+        "title": "LabOut",
+        "type": "object"
+      },
+      "LabPointOut": {
+        "additionalProperties": false,
+        "properties": {
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the recorded event that set this tick's LR, if any",
+            "title": "Event"
+          },
+          "lr": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "t_s": {
+            "$ref": "#/components/schemas/Number"
+          }
+        },
+        "required": [
+          "t_s",
+          "event",
+          "lr",
+          "p",
+          "city_risk"
+        ],
+        "title": "LabPointOut",
+        "type": "object"
+      },
       "ModelCardOut": {
         "additionalProperties": false,
         "properties": {
@@ -2041,6 +2141,128 @@
           "warnings"
         ],
         "title": "TraceOut",
+        "type": "object"
+      },
+      "TwinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "assumption_overrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumption Overrides"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "title": "TwinIn",
+        "type": "object"
+      },
+      "TwinOut": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "applies": {
+            "description": "False when the asset already restores within the twin time",
+            "title": "Applies",
+            "type": "boolean"
+          },
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "assumptions_overridden": {
+            "description": "session and request override keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions Overridden",
+            "type": "array"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta_pct": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "delta_se": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "effort_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "restore_hours_after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "restore_hours_before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario",
+          "asset_id",
+          "applies",
+          "restore_hours_before",
+          "restore_hours_after",
+          "effort_hours",
+          "before",
+          "after",
+          "delta",
+          "delta_se",
+          "delta_pct",
+          "trials",
+          "seed",
+          "assumptions_overridden"
+        ],
+        "title": "TwinOut",
         "type": "object"
       },
       "UncertaintyOut": {
@@ -2891,6 +3113,57 @@
         ]
       }
     },
+    "/api/lab": {
+      "get": {
+        "operationId": "lab_api_lab_get",
+        "parameters": [
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lab",
+        "tags": [
+          "lab"
+        ]
+      }
+    },
     "/api/model-card": {
       "get": {
         "operationId": "model_card_api_model_card_get",
@@ -3065,6 +3338,47 @@
         "summary": "Scenario",
         "tags": [
           "scenario"
+        ]
+      }
+    },
+    "/api/twin": {
+      "post": {
+        "operationId": "twin_api_twin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Twin",
+        "tags": [
+          "twin"
         ]
       }
     },

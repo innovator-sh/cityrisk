@@ -308,6 +308,55 @@ export interface WhatIfOut {
   refusals: Refusal[]
 }
 
+// ---- /api/twin (P9; no generated wire type yet, like the P5 routes, defects.md D-604) -----------
+
+/** `POST /api/twin`: city risk when one asset has a failover twin (config/twin.json). */
+export interface TwinOut {
+  scenario: string
+  asset_id: string
+  /** False when the asset already restores within the twin's failover time. */
+  applies: boolean
+  restore_hours_before: Num
+  restore_hours_after: Num
+  effort_hours: Num
+  before: Num
+  after: Num
+  delta: Num
+  delta_se: Num
+  /** Percent points, as the engine's `delta_pct` (negative means risk removed). */
+  delta_pct: Num
+  trials: number
+  seed: number
+  assumptions_overridden: string[]
+}
+
+// ---- /api/lab (P9; no generated wire type yet, like the P5 routes, defects.md D-604) -----------
+
+export interface LabPoint {
+  /** Lab clock seconds since the first tick (SYNTHETIC: a recording, not a live clock). */
+  t_s: Num
+  /** The recorded victim-side event that set this tick's likelihood ratio, if any. */
+  event: string | null
+  lr: Num
+  /** The asset's updated entry probability at this tick. */
+  p: Num
+  city_risk: Num
+}
+
+/** `GET /api/lab`: a recorded lab attack replayed through the likelihood-ratio update. */
+export interface LabOut {
+  scenario: string
+  asset_id: string
+  /** How the recording was made. Always a recording, never live. */
+  source: string
+  sha256: string
+  tick_seconds: Num
+  points: LabPoint[]
+  trials: number
+  seed: number
+  assumptions_overridden: string[]
+}
+
 // ---- /api/assumptions, /api/model-card ---------------------------------------------------------
 
 /** One entry of `GET /api/actions` (config/actions.json). */

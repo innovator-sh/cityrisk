@@ -6,6 +6,7 @@ import { Sidebar } from './layout/Sidebar'
 import { Topbar } from './layout/Topbar'
 import { Finding } from './panels/Finding'
 import { FixFirst } from './panels/FixFirst'
+import { LabAttack } from './panels/LabAttack'
 import { PlanChart } from './panels/PlanChart'
 import { ThreatTimeline } from './panels/ThreatTimeline'
 import { TryFix } from './panels/TryFix'
@@ -79,6 +80,14 @@ function Overview() {
         </h2>
         <div className="mt-2">
           <ThreatTimeline />
+        </div>
+      </section>
+      <section id="lab" className="mb-16">
+        <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
+          Recorded lab attack
+        </h2>
+        <div className="mt-2">
+          <LabAttack />
         </div>
       </section>
       <UnderTheHood />

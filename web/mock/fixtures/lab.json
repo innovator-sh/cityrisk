@@ -1,0 +1,638 @@
+{
+ "asset_id": "WTR-004",
+ "assumptions_overridden": [],
+ "points": [
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 17874513.456791997
+   },
+   "event": "connect",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.85
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 0.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": "login_failed",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 10.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": "login_failed",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 20.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": "login_failed",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 30.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": "login_failed",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 40.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 50.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18101381.527992
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.5
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.8947368421052632
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 60.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18526224.664392
+   },
+   "event": "default_cred_ok",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 8.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9784172661870504
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 70.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18526224.664392
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 8.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9784172661870504
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 80.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18526224.664392
+   },
+   "event": "register_read",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 8.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9784172661870504
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 90.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18526224.664392
+   },
+   "event": "register_read",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 8.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9784172661870504
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 100.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18526224.664392
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 8.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9784172661870504
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 110.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18192118.875992
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 2.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9189189189189189
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 120.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": "register_write",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 130.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": "register_write",
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 140.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 150.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 160.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 170.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 18544372.133991998
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 15.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.9883720930232558
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 180.0
+   }
+  },
+  {
+   "city_risk": {
+    "badge": {
+     "detail": "engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+     "kind": "GRAPH"
+    },
+    "value": 17874513.456791997
+   },
+   "event": null,
+   "lr": {
+    "badge": {
+     "detail": "config/lab_events.yaml: events (rolling max over lr_window_ticks)",
+     "kind": "ASSUMPTION"
+    },
+    "value": 1.0
+   },
+   "p": {
+    "badge": {
+     "detail": "engine; assumptions: lr_clip, lr_window_ticks",
+     "kind": "GRAPH"
+    },
+    "value": 0.85
+   },
+   "t_s": {
+    "badge": {
+     "detail": "lab clock; recorded attack, replayed",
+     "kind": "SYNTHETIC"
+    },
+    "value": 190.0
+   }
+  }
+ ],
+ "scenario": "baseline",
+ "seed": 42,
+ "sha256": "be3c864b363c3fc4211bad7b7ef16eb680ce1dfa417a99e680bec2a430cac309",
+ "source": "scripts/lab: scripted attacker vs FakePLC, in-process, lab clock",
+ "tick_seconds": {
+  "badge": {
+   "detail": "config/lab_events.yaml: tick_seconds",
+   "kind": "ASSUMPTION"
+  },
+  "value": 10.0
+ },
+ "trials": 5000
+}

@@ -13,6 +13,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P6 Dashboard | `phase-6-dashboard` | IN PROGRESS: mock mode and the real P4 API done 2026-10-31; P5 and P7 routes pending |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | not started |
 | P8 Ship | `phase-8-ship` | not started |
+| P9 Judge follow-ups (failover twin, lab replay) | `p9-judge-followups` | PARTIAL: Python side built and tested; frontend written but untested (no Node); see the P9 block |
 
 ## Blocked
 
@@ -353,3 +354,24 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Deviations: D-513 (no-fix refusal), D-514 (only the served scenario's default plan is precomputed).
 - Defects: opened D-501…D-514; D-501 OPEN (blocks P5-1/P5-2); D-509, D-514 carry P8 follow-ups.
 - Open for next: P5-1 replay adapters and P5-2 LR timeline on `engine.lr` and the stub drop, then `/timeline`, `/replay/*`, live `threat_level` in `/city`, `test_hai_attack_raises_p`, `test_lr_update_monotone`, `test_sse_stream`.
+
+
+## P9 — Judge follow-ups: failover twin and lab replay — PARTIAL 2026-11-01
+- Commits: the `P9-*` commits on `p9-judge-followups` (see `git log main..p9-judge-followups`)
+- Acceptance:
+  - Python: `ruff check .` clean; `mypy engine api` clean; `tests/test_failover_twin.py` 7 passed; `tests/test_lab.py` 8 passed; `tests/test_api_twin.py` run by the parent.
+  - Full suite (`CITYRISK_SKIP_PERF=1`, before the last badge-prefix fix): 620 passed, 3 failed, 2 skipped. The 3 failures were `test_every_number_has_badge` (fixed: the twin and lab badge details were not an allowed ASSUMPTION form; re-run green) and `test_health` / `test_startup_offline_under_20s` (startup 23-96 s against a 20 s limit on this Windows machine, not caused by P9). After the fix, the P9 tests, `test_config_loads.py`, `test_architecture.py` and the badge, route-count and OpenAPI-sync smoke tests: 47 passed.
+  - Frontend **not run**: Node and npm are not installed on the machine that built this, so `npm run lint`, `npm run build`, `npm test`, `npm run gen:api` and the e2e suite have not been run on the dashboard changes. Run them before merging.
+  - `test_plan_runtime` (limit 20 s) fails on this Windows machine at about 85 s, **on `main` and on this branch alike** (pre-existing; measured with the branch's tracked changes stashed). Use `CITYRISK_SKIP_PERF=1`; the 20 s figure needs a faster machine.
+- Produced:
+  - Failover twin (what-if only, not a planner action): `config/twin.json` (`failover_restore_hours` 2, `effort_hours` 6, both ASSUMPTIONs), `engine/twin.py` (`apply_twin`, `run_twin_whatif`), `engine/whatif.py::compare_states` (extracted from `run_whatif`, same numbers), `cityrisk.config.load_twin`, `POST /api/twin`, `api/routers/twin.py`, asset-drawer `TwinCard` in `web/src/sheet/AssetSheet.tsx`, mock handler and `web/mock/fixtures/twins.json` (recorded from the real engine, all 90 assets).
+  - Lab replay (recorded, never live): `scripts/lab/` (`plc_sim.py`, `attacker.py`, `record.py`, `README.md`), `config/lab_events.yaml`, `data/lab/lab_attack.json` + `manifest.json`, `engine/lab.py` (`load_recording`, `lab_timeline`), `cityrisk.config.load_lab`, `GET /api/lab`, `api/routers/lab.py`. The `LabAttack` dashboard panel is **TODO (parent)**: it did not exist when this block was written.
+  - `config/actions.json`, the planner, `/api/plan` and `/api/actions` are unchanged; precomputed results are unchanged.
+- Deviations from research.md: D-901 (a "digital twin" is built as a what-if failover action; §9.6 lists it as not built), D-902 (lab attack is a recording; event LRs are hand-set ASSUMPTIONs, no MODEL badge).
+- Shared files touched: `tests/test_api_smoke.py` (documented-route count 16 to 18, `/api/twin` and `/api/lab` covered, both added to the badge walker), `web/src/api/openapi.json` (regenerated with `python -m api.openapi_export`), `web/src/api/types.ts`, `web/src/api/client.ts`, `web/src/api/hooks.ts`, `web/mock/handlers.ts`, `api/main.py`, `api/schemas.py`, `cityrisk/config.py`, `docs/phases/defects.md`. Dependencies added: none.
+- Defects: opened D-901, D-902 (both RESOLVED; see `defects.md`).
+- Open for next:
+  - Regenerate `web/src/api/types.gen.ts` with `npm run gen:api` once Node is available (it already lagged `openapi.json` for `/plan`, `/uncertainty`, D-604), then replace the hand-typed `TwinOut` (and `LabOut`, once written).
+  - When P5-1/P5-2 land, fold the lab timeline into `/timeline` or keep `/api/lab` as is.
+  - Demo wording: the twin and the lab numbers are ASSUMPTIONs on the synthetic city; say "recorded", "modelled replica", never "live" or "validated".
+  - The lab recording regenerates byte-identically with `python -m scripts.lab.record`; re-record only when `scripts/lab/attacker.py` changes.

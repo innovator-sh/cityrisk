@@ -22,6 +22,8 @@ import type {
   ReplayStartRequest,
   Timeline,
   Uncertainty,
+  LabOut,
+  TwinOut,
   WhatIfRequest,
 } from './types'
 
@@ -129,6 +131,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ ...body, ...sc() }),
     }).then(adaptWhatIf),
+  lab: () => request<LabOut>(`/lab${qs(sc())}`),
+  twin: (assetId: string) =>
+    request<TwinOut>('/twin', {
+      method: 'POST',
+      body: JSON.stringify({ asset_id: assetId, ...sc() }),
+    }),
   actions: () => request<W['ActionSpecOut'][]>('/actions').then(adaptActions),
   assumptions: () => request<W['AssumptionsOut']>('/assumptions').then(adaptAssumptions),
   putAssumptions: (values: Record<string, number>) =>
