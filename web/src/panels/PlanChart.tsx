@@ -19,7 +19,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
   if (!row) return null
   return (
     <div className="rounded-r2 border border-line2 bg-surface2 px-3 py-2 text-[13px] shadow-lg">
-      <div className="mb-1 text-ink3">After {fmtHours(row.hours)} of work</div>
+      <div className="mb-1 text-ink2">After {fmtHours(row.hours)} of work</div>
       <div className="text-accent">
         CityRisk plan <Num n={row.oursNum} format={fmtPhe} unit="PHE" />
       </div>
@@ -38,20 +38,12 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 export function PlanChart() {
   const tokens = useTokens()
   const plan = usePlan(40)
-  if (plan.isLoading) return <p className="text-ink3">Loading the plan…</p>
-  if (!plan.data) return <p className="text-ink3">The plan is not available yet.</p>
+  if (plan.isLoading) return <p className="text-ink2">Loading the plan…</p>
+  if (!plan.data) return <p className="text-ink2">The plan is not available yet.</p>
   const rows = planRows(plan.data)
-  const oursLast = plan.data.ours[plan.data.ours.length - 1]
-  const baseLast = plan.data.baseline[plan.data.baseline.length - 1]
   return (
     <div>
-      <p className="max-w-[64ch] text-[15px] text-ink2">
-        With <Num n={plan.data.budget_hours} format={fmtHours} /> of work, the CityRisk plan removes{' '}
-        {oursLast ? <Num n={oursLast.cumulative_removed} format={fmtPhe} unit="PHE" /> : 'nothing'}{' '}
-        of expected losses. Patching in CVSS order removes{' '}
-        {baseLast ? <Num n={baseLast.cumulative_removed} format={fmtPhe} unit="PHE" /> : 'nothing'}.
-      </p>
-      <div className="mt-4" style={{ height: 320 }}>
+      <div style={{ height: 320 }}>
         <ResponsiveContainer
           width="100%"
           height="100%"
@@ -62,8 +54,7 @@ export function PlanChart() {
             <XAxis
               dataKey="hours"
               type="number"
-              domain={[0, 40]}
-              ticks={[0, 10, 20, 30, 40]}
+              domain={[0, plan.data.budget_hours.value]}
               tickFormatter={(v: number) => `${v} h`}
               stroke={tokens.ink3}
               tickLine={false}
@@ -114,8 +105,9 @@ export function PlanChart() {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-2 text-[13px] text-ink3">
-        Devices that cannot be patched in place are skipped in both plans.
+      <p className="mt-2 text-[13px] text-ink2">
+        Devices that cannot be patched in place are skipped in both plans; the CityRisk plan
+        compensates with segmentation or monitoring instead.
       </p>
     </div>
   )

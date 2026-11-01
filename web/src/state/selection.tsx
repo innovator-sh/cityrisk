@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
-export type SheetTab = 'overview' | 'vulns' | 'paths' | 'cascade' | 'why' | 'fixes' | 'explain'
+export type SheetTab =
+  'overview' | 'vulns' | 'paths' | 'cascade' | 'why' | 'fixes' | 'compliance' | 'explain'
 
 interface Ctx {
   assetId: string | null

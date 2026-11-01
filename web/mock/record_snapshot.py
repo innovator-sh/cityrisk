@@ -8,8 +8,8 @@ The FastAPI app is started in-process (no network, no port) and every P4 route i
 as the browser will call it; each response is written verbatim, so the mock serves the same wire
 shapes, badges and values as `make run` (`web/src/api/types.gen.ts` describes them). The baseline
 scenario gets the full set; the other scenarios get `city.json` and `assets.json` so the scenario
-switch changes the ranking. Routes that do not exist yet (plan, timeline, replay, uncertainty,
-explain: P5 and P7) are hand-written in the shapes of `web/src/api/types.ts`, and their badge
+switch changes the ranking; `/uncertainty`, `/plan`, `/timeline` and one `/replay` run (P5) are recorded for every scenario. Routes
+that do not exist yet are hand-written in the shapes of `web/src/api/types.ts`, and their badge
 details say "mock". This is a dev-time tool; it is not part of the Python test suite.
 """
 
@@ -29,9 +29,6 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from api.main import create_app  # noqa: E402
 
-PLAN_BUDGET_HOURS = 40.0
-PLAN_CANDIDATES = 40
-MOCK_NOTE = "mock planner: greedy on recorded API what-ifs, not the P5 planner"
 
 
 def write(path: Path, data: Any) -> None:
@@ -50,6 +47,14 @@ class Api:
         r.raise_for_status()
         return r.json()
 
+    def plan(self, scenario: str, budget_hours: float | None = None) -> Any:
+        body: dict[str, Any] = {"scenario": scenario}
+        if budget_hours is not None:
+            body["budget_hours"] = budget_hours
+        r = self.c.post("/api/plan", json=body)
+        r.raise_for_status()
+        return r.json()
+
     def whatif(self, actions: list[dict[str, str]], scenario: str | None = None) -> Any:
         body: dict[str, Any] = {"actions": actions}
         if scenario:
@@ -57,6 +62,11 @@ class Api:
         r = self.c.post("/api/whatif", json=body)
         r.raise_for_status()
         return r.json()
+
+
+REPLAY_SPEED = 1000  # ticks per second: a full replay takes about 10 s
+REPLAY_STRIDE = 5  # keep every 5th tick in the fixture
+REPLAY_TIMEOUT_S = 90
 
 
 def mock_num(value: float, detail: str, kind: str = "GRAPH") -> dict[str, Any]:
@@ -79,120 +89,39 @@ def record_whatifs(api: Api, details: dict[str, Any]) -> dict[str, Any]:
 # ---- hand-written pieces (routes that do not exist yet) ------------------------------------------
 
 
-def plan_payload(
-    api: Api, whatifs: dict[str, Any], details: dict[str, Any], actions: dict[str, Any], city: Any
-) -> dict[str, Any]:
-    def effort(action_id: str) -> float:
-        return float(actions[action_id]["effort_hours"]["value"])
+def record_replay(api: Api, out: Path) -> None:
+    """Run one real replay in-process and record the idle timeline, the start reply and the series.
 
-    def asset_of(target: str) -> str:
-        return target.split("->")[0] if "->" in target else target.split(":")[0]
-
-    risk0 = city["city_risk"]["value"]
-
-    def curve_and_steps(order: list[dict[str, str]]) -> tuple[list[Any], list[Any]]:
-        chosen: list[dict[str, str]] = []
-        hours = 0.0
-        prev = risk0
-        steps: list[Any] = []
-        curve = [{"hours": mock_num(0.0, MOCK_NOTE), "city_risk": mock_num(risk0, MOCK_NOTE)}]
-        for act in order:
-            cost = effort(act["id"])
-            if hours + cost > PLAN_BUDGET_HOURS:
-                continue
-            chosen.append(act)
-            hours += cost
-            after = api.whatif(chosen)["after"]["value"]
-            steps.append(
-                {
-                    "action": act,
-                    "asset_id": asset_of(act["target"]),
-                    "effort_hours": actions[act["id"]]["effort_hours"],
-                    "delta": mock_num(after - prev, MOCK_NOTE),
-                    "cumulative_hours": mock_num(hours, MOCK_NOTE),
-                    "cumulative_removed": mock_num(risk0 - after, MOCK_NOTE),
-                    "compensating_for": None,
-                }
-            )
-            curve.append({"hours": mock_num(hours, MOCK_NOTE), "city_risk": mock_num(after, MOCK_NOTE)})
-            prev = after
-        return steps, curve
-
-    useful = [
-        k
-        for k, w in whatifs.items()
-        if w["delta"]["value"] < 0 and not w["refusals"]
-    ]
-    useful.sort(key=lambda k: whatifs[k]["delta"]["value"] / effort(k.split("|")[0]))
-    ours_order = [
-        {"id": k.split("|", 1)[0], "target": k.split("|", 1)[1]} for k in useful[:PLAN_CANDIDATES]
-    ]
-    # CVSS-first baseline: patch_cve by descending CVSS; the OT rule refuses unpatchable assets.
-    by_cvss = sorted(
-        (
-            (v["cvss_base"]["value"], aid, v["cve_id"])
-            for aid, d in details.items()
-            for v in d["vulns"]
-            if d["asset"]["patchable"]
-        ),
-        reverse=True,
-    )
-    base_order = [{"id": "patch_cve", "target": f"{aid}:{cve}"} for _, aid, cve in by_cvss]
-    ours, ours_curve = curve_and_steps(ours_order)
-    base, base_curve = curve_and_steps(base_order)
-    refusals = [r for k, w in whatifs.items() if k.startswith("patch_cve|") for r in w["refusals"]]
-    return {
-        "budget_hours": mock_num(PLAN_BUDGET_HOURS, "planner budget (mock)", "ASSUMPTION"),
-        "ours": ours,
-        "baseline": base,
-        "ours_curve": ours_curve,
-        "baseline_curve": base_curve,
-        "ot_refusals": refusals,
-    }
+    The replay is whatever the API serves on this machine: the real HAI file if `make replay-data`
+    was run, otherwise the labelled synthetic fallback (D-524). The series is thinned (every
+    REPLAY_STRIDE-th tick) so the fixture stays small while the burst is kept.
+    """
+    write(out / "timeline_idle.json", api.get("/timeline"))
+    r = api.c.post("/api/replay/start", json={"source": "hai", "speed": REPLAY_SPEED})
+    r.raise_for_status()
+    started = r.json()
+    deadline = time.time() + REPLAY_TIMEOUT_S
+    tl = api.get("/timeline")
+    while time.time() < deadline:
+        tl = api.get("/timeline")
+        if tl["replays"] and tl["replays"][0]["done"]:
+            break
+        time.sleep(0.5)
+    tl["points"] = tl["points"][::REPLAY_STRIDE]
+    write(out / "replay_start.json", started)
+    write(out / "timeline.json", tl)
+    api.c.post("/api/replay/stop", json={"replay_id": started["replay_id"]})
+    print(f"replay recorded: {len(tl['points'])} points, source {started['source']}")
 
 
-def timeline_payload(details: dict[str, Any], city: Any) -> dict[str, Any]:
-    """Hand-written replay series scaled to the real city risk; KEV markers come from the API."""
-    detail = "mock series scaled to the API city risk, not engine output"
-    base = city["city_risk"]["value"]
-    shape = [1.0, 1.0, 1.0, 1.0, 1.0, 1.002, 1.035, 1.097, 1.16, 1.211, 1.242, 1.25, 1.245, 1.238,
-             1.234, 1.23]
-    points = []
-    for k, m in enumerate(shape):
-        level = "high" if m >= 1.3 else "elevated" if m >= 1.1 else "baseline"
-        points.append(
-            {
-                "ts": f"2026-10-31T14:{k * 2:02d}:00Z",
-                "asset_id": "WTR-009",
-                "score": mock_num(0.2 + 0.05 * k, "mock replay score", "MODEL"),
-                "lr": mock_num(1 + 0.4 * k, detail),
-                "p_before": mock_num(0.003, detail),
-                "p_after": mock_num(0.003 * (1 + 0.4 * k), detail),
-                "city_risk": mock_num(base * m, detail),
-                "threat_level": level,
-            }
-        )
-    kev = [
-        {"cve_id": v["cve_id"], "asset_id": aid, "date_added": v["kev_date_added"]}
-        for aid, d in details.items()
-        for v in d["vulns"]
-        if v["in_kev"] and v["kev_date_added"]
-    ]
-    return {"points": points, "kev_markers": sorted(kev, key=lambda k: (k["date_added"], k["cve_id"]))}
-
-
-def uncertainty_payload(city: Any) -> dict[str, Any]:
-    detail = "mock band: +/-12 % around the API value"
-    c = city["city_risk"]["value"]
-    return {
-        "computed_at": "2026-10-31T14:00:00Z",
-        "city_risk": {
-            "p10": mock_num(c * 0.88, detail),
-            "p50": mock_num(c, detail),
-            "p90": mock_num(c * 1.14, detail),
-        },
-        "assets": [],
-    }
+def record_p7(api: Api, out: Path, ids: list[str]) -> None:
+    """The explainer, compliance and incident-draft routes (P7) for every asset, and the replay
+    sources with their target assets."""
+    write(out / "replay_sources.json", api.get("/replay/sources"))
+    for aid in ids:
+        write(out / "explain" / f"{aid}.json", api.get(f"/explain/{aid}"))
+        write(out / "compliance" / f"{aid}.json", api.get(f"/compliance/{aid}"))
+        write(out / "incident" / f"{aid}.json", api.get(f"/report/incident-draft/{aid}"))
 
 
 def main() -> int:
@@ -212,6 +141,8 @@ def main() -> int:
         write(out / "assumptions.json", api.get("/assumptions"))
         write(out / "model_card.json", api.get("/model-card"))
         for scenario in health["scenarios"]:
+            write(out / scenario / "uncertainty.json", api.get("/uncertainty", scenario=scenario))
+            write(out / scenario / "plan.json", api.plan(scenario))
             city = api.get("/city", scenario=scenario)
             write(out / scenario / "city.json", city)
             write(out / scenario / "assets.json", api.get("/assets", scenario=scenario))
@@ -221,16 +152,15 @@ def main() -> int:
         write(out / "graph_dependency.json", api.get("/graph", kind="dependency"))
         ids = [a["asset_id"] for a in api.get("/assets", scenario="baseline")]
         details = {i: api.get(f"/assets/{i}") for i in ids} if not args.quick else {}
-        write(out / "uncertainty.json", uncertainty_payload(city))
         if not args.quick:
-            write(out / "timeline.json", timeline_payload(details, city))
+            record_replay(api, out)
             for aid, d in details.items():
                 write(out / "assets" / f"{aid}.json", d)
                 write(out / "cascade" / f"{aid}.json", api.get(f"/cascade/{aid}"))
+            record_p7(api, out, ids)
             whatifs = record_whatifs(api, details)
             write(out / "whatifs.json", whatifs)
             print(f"what-ifs recorded: {len(whatifs)}")
-            write(out / "plan.json", plan_payload(api, whatifs, details, actions, city))
     print(f"done in {time.time() - t0:.0f} s -> {out}")
     return 0
 

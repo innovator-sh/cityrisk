@@ -3,9 +3,25 @@ Copyright 2026 CityRisk contributors
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Third-party data is not redistributed in this repository:
-- HAI Security Dataset (CC BY-SA 4.0), DOI 10.1145/3474718.3474719
-- MSU/ORNL Power System Attack Datasets (licence unverified)
+Data derived from the HAI Security Dataset is redistributed in this repository:
+- data/city/replay/hai_test4.parquet, hai_test5.parquet: per-window anomaly scores computed from
+  HAI 21.03 (test4, test5) by this project's hai_if model, with the dataset's attack labels.
+  Source: HAI Security Dataset, Shin, Lee, Yun, Min, "Two ICS Security Datasets and Anomaly
+  Detection Contest on the HIL-Based Augmented ICS Testbed", 2021, DOI 10.1145/3474718.3474719,
+  https://github.com/icsdataset/hai. Licensed CC BY-SA 4.0; these derived files are offered under
+  CC BY-SA 4.0 as well (https://creativecommons.org/licenses/by-sa/4.0/). See
+  data/city/replay/README.md.
+
+Data derived from the MSU/ORNL Power System Attack Datasets is redistributed in this repository:
+- data/city/replay/msu_data4.parquet, msu_data5.parquet, msu_data10.parquet: per-row attack
+  scores computed from three held-out files by this project's msu_rf model, with the dataset's
+  event markers. Source: Power System Attack Datasets, Mississippi State University and Oak Ridge
+  National Laboratory (2014), by U. Adhikari, S. Pan and T. Morris; see S. Pan, T. Morris,
+  U. Adhikari, IEEE Transactions on Industrial Informatics 11(3):650-662, 2015,
+  DOI 10.1109/TII.2015.2420951, and IEEE Transactions on Smart Grid 6(6):3104-3113, 2015,
+  DOI 10.1109/TSG.2015.2409775. No licence is published for this dataset; the derived files are
+  included for non-commercial research and demonstration with attribution, will be removed on the
+  authors' request, and written permission has been requested. See data/city/replay/README.md.
 
 Threat-intelligence feeds cached under data/feeds/ (fetched once at development time):
 - CISA Known Exploited Vulnerabilities Catalog, https://www.cisa.gov/known-exploited-vulnerabilities-catalog

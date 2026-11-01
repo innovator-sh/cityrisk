@@ -67,6 +67,7 @@ class Results:
     timings_ms: dict[str, float]
     overridden: tuple[str, ...] = ()  # session assumption overrides behind these numbers
     _paths: dict[str, list[AttackPath]] = field(default_factory=dict)  # top DEFAULT_PATHS_K
+    _explain: dict[str, Any] = field(default_factory=dict)  # facts and brief per asset (P7)
 
     def index(self, asset_id: str) -> int:
         try:

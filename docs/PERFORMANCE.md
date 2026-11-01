@@ -53,3 +53,15 @@ optimisation is verified by a test:
 | G re-runs only the trials where the asset was compromised (city exact G ≈ 1,170 s → 56 s) | Under common random numbers, making an asset uncompromisable cannot change any other trial | `test_gateway_value_from_row_subsets_equals_full_rerun` |
 | `backup_upgrade` re-cascades only sets that can reach the changed group | A group none of whose providers are ever all down cannot be lost, whatever its tolerance | `test_tolerance_fast_path_equals_full_recompute` |
 | Monte Carlo memoised on its exact inputs | Same inputs, same uniforms, same output | `tests/test_determinism.py`, oracle tests |
+
+## Phase 5 additions (measured 2026-11-01, same Apple M3, real ML drop)
+
+| What | Measured | Target / note |
+|---|---|---|
+| API startup, demo, all four scenarios + default plan + timeline | 8.1 s | budget 40 s (P5 acceptance, D-304); 25-28 s on a loaded Windows laptop |
+| Planner, 40 h, cap 200 | 5.6 s (baseline), 8.0 s (vendor_compromise) | < 20 s; exact, each step equals a full what-if |
+| Uncertainty, 40 x 1,000 | 3.1 s, then cached | on demand; `make precompute` (P8) |
+| Replay step (LR update + Monte Carlo) | 1.2-1.4 ms | a HAI file at 1000x replays in seconds |
+| `/whatif` p95 | 0.012 s idle; 0.035 s with 4 replays running | < 1 s |
+
+Wording: the planner's 99.9 % and CVSS-first's 41.4 % are on our synthetic city with the configured control strengths. The replay shows the pump's P rising about 4x during real HAI attacks; city risk does not move with the current replay targets (D-519).

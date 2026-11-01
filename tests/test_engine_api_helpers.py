@@ -234,3 +234,30 @@ def test_candidate_action_instances_are_hashable(demo: CityState) -> None:
         candidate_actions(demo, "PWR-002")
     )
     assert isinstance(candidate_actions(demo, "PWR-002")[0].action, ActionInstance)
+
+
+# ---- D-517: the Why chain (reach, impact by sector) ---------------------------------------------
+
+
+def test_reach_is_p_over_p_local(demo: CityState) -> None:
+    from engine.attack_mc import run
+    from engine.risk import reach
+
+    mc = run(demo)
+    r = reach(mc.P, demo.p_local)
+    has_p = demo.p_local > 0
+    np.testing.assert_allclose(r[has_p] * demo.p_local[has_p], mc.P[has_p])
+    assert np.all(r[~has_p] == 0.0) and np.all((r >= 0) & (r <= 1 + 1e-12))
+
+
+def test_impact_by_sector_sums_to_single_impact(demo: CityState) -> None:
+    from engine.risk import impact_by_sector, single_impacts
+
+    single = single_impacts(demo)
+    for aid in ("PWR-003", "PWR-018", "WTR-002", "HLT-002"):
+        i = demo.index[aid]
+        parts = impact_by_sector(demo, i)
+        assert sum(parts.values()) == pytest.approx(single[i], rel=1e-12)
+        assert all(v > 0 for v in parts.values())
+        assert set(parts) <= {a.sector for a in demo.assets}
+    assert len(impact_by_sector(demo, demo.index["PWR-018"])) >= 2  # a provider: loss spreads

@@ -1,3 +1,16 @@
-# CityRisk local stack. Filled in P8 (api + web services, offline, no outbound network).
-# Until then this file intentionally defines no services.
-services: {}
+# CityRisk demo stack (P8-2, D-801): one container serves the dashboard at / and the API at /api.
+#
+#   docker compose up --build     -> http://localhost:8000
+#
+# It needs no outbound network at runtime (feeds are cached, the LLM explainer is off), so it is
+# the offline path for a demo laptop. tests/test_offline_boot.py checks it with --network none.
+services:
+  cityrisk:
+    build: .
+    image: cityrisk:demo
+    ports:
+      - "8000:8000"
+    environment:
+      CITYRISK_PROFILE: demo
+    network_mode: bridge
+    restart: unless-stopped

@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
 
-export type Route = 'overview' | 'activity'
+/** The screens. A hash is enough (no router dependency); `#/` is the city. */
+export type Route = 'start' | 'city' | 'priorities' | 'live' | 'model' | 'activity'
 
-const read = (): Route => (window.location.hash.startsWith('#/activity') ? 'activity' : 'overview')
+const ROUTES: Route[] = ['start', 'priorities', 'live', 'model', 'activity']
 
-/** Two screens, so a hash is enough (no router dependency). Section anchors use `#section-id`. */
+const read = (): Route => {
+  const h = window.location.hash
+  return ROUTES.find((r) => h.startsWith(`#/${r}`)) ?? 'city'
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(read)
   useEffect(() => {

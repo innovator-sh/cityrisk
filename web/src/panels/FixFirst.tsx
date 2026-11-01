@@ -6,7 +6,7 @@ import { ProvenanceMark } from '../components/ProvenanceMark'
 import { fmtCvss, fmtPct, fmtUrgency, SECTOR_LABEL } from '../format'
 import { useSelection } from '../state/selection'
 
-const SHOWN = 5
+const SHOWN = 8
 
 function Row({ a, decoy = false }: { a: AssetSummary; decoy?: boolean }) {
   const { open } = useSelection()
@@ -16,7 +16,7 @@ function Row({ a, decoy = false }: { a: AssetSummary; decoy?: boolean }) {
       onClick={() => open(a.asset_id)}
       data-asset={a.asset_id}
     >
-      <td className="w-11 py-3.5 pl-3 text-ink3">{a.rank}</td>
+      <td className="w-11 py-3.5 pl-3 text-ink2">{a.rank}</td>
       <td className="py-3.5 pr-3">
         <button
           type="button"
@@ -28,7 +28,7 @@ function Row({ a, decoy = false }: { a: AssetSummary; decoy?: boolean }) {
         >
           {a.name}
         </button>
-        <div className="text-[13px] text-ink3">
+        <div className="text-[13px] text-ink2">
           {decoy
             ? 'Highest CVSS score in the city, but little effect on risk'
             : SECTOR_LABEL[a.sector]}
@@ -51,7 +51,7 @@ function Row({ a, decoy = false }: { a: AssetSummary; decoy?: boolean }) {
         {a.cvss_max ? (
           <Num n={a.cvss_max} format={fmtCvss} />
         ) : (
-          <span className="text-ink3">No known flaw</span>
+          <span className="text-ink2">No known flaw</span>
         )}
       </td>
       <td className="py-3.5 pr-3 text-right">
@@ -81,16 +81,10 @@ export function FixFirst() {
   }, [rows])
 
   return (
-    <section id="fix" className="mb-16">
-      <h2 className="max-w-[30ch] text-[22px] font-semibold leading-tight tracking-tight">
-        Fix these first
-      </h2>
-      <p className="mt-2 max-w-[64ch] text-[15px] text-ink2">
-        Assets are ranked by how much city risk goes away if each one is secured, not by CVSS score.
-      </p>
-      <table className="mt-6 w-full border-collapse text-[14px]">
+    <section id="fix">
+      <table className="w-full border-collapse text-[14px]">
         <thead>
-          <tr className="border-b border-line2 text-left text-[13px] font-normal text-ink3">
+          <tr className="border-b border-line2 text-left text-[13px] font-normal text-ink2">
             <th className="w-11 pb-2 pl-3 font-normal">#</th>
             <th className="pb-2 font-normal">Asset</th>
             <th className="pb-2 pr-3 text-right font-normal">City risk removed</th>
@@ -101,7 +95,7 @@ export function FixFirst() {
         <tbody>
           {assets.isLoading ? (
             <tr>
-              <td colSpan={5} className="py-6 text-center text-ink3">
+              <td colSpan={5} className="py-6 text-center text-ink2">
                 Loading the ranking…
               </td>
             </tr>
@@ -114,7 +108,7 @@ export function FixFirst() {
               <tr>
                 <td
                   colSpan={5}
-                  className="border-b border-line py-2.5 text-center text-[13px] text-ink3"
+                  className="border-b border-line py-2.5 text-center text-[13px] text-ink2"
                 >
                   {decoy.rank - SHOWN - 1} more assets
                 </td>

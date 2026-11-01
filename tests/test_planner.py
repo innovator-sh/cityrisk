@@ -243,3 +243,17 @@ def test_duplicate_vuln_rows_do_not_crash_the_baseline(demo: CityState) -> None:
     res = plan(st, budget_hours=12, cap=10)
     pairs = [s.action.target for s in res.baseline]
     assert len(pairs) == len(set(pairs)) and "ITS-001:CVE-2015-9280" in pairs
+
+
+def test_plan_steps_report_cumulative_removed(result: PlanResult) -> None:
+    """D-515 (P5-4: "cumulative risk removed and cumulative hours"): removed = start - after,
+    never decreasing; asset_id names the asset each step touches."""
+    for steps in (result.ours, result.baseline):
+        removed = [s.cumulative_removed for s in steps]
+        assert removed == [result.before - s.city_risk_after for s in steps]
+        assert all(b >= a for a, b in zip(removed, removed[1:], strict=False))
+        assert all(s.badges["cumulative_removed"].kind == "GRAPH" for s in steps)
+    assert all(s.asset_id for s in result.ours + result.baseline)
+    assert {s.asset_id for s in result.baseline} <= {
+        s.action.target.split(":")[0] for s in result.baseline
+    }

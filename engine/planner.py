@@ -55,10 +55,12 @@ class PlanCandidate:
 @dataclass
 class PlanStep:
     action: ActionInstance
+    asset_id: str  # the asset the step touches (D-505, D-510)
     effort_hours: float
     delta: float  # city risk change from this step (negative = removed)
     city_risk_after: float
     cumulative_hours: float
+    cumulative_removed: float  # plan start minus city_risk_after (P5-4; D-515)
     compensating_for: tuple[str, ...]
     badges: dict[str, Badge] = field(default_factory=dict)
 
@@ -217,27 +219,39 @@ class _Evaluator:
 
 
 def _step(
-    ev: _Evaluator, before: float, cand: PlanCandidate, hours: float, delta_badge: Badge
+    ev: _Evaluator,
+    start: float,
+    before: float,
+    cand: PlanCandidate,
+    hours: float,
+    delta_badge: Badge,
 ) -> PlanStep:
     after = ev.city_risk
     return PlanStep(
         cand.action,
+        cand.touched,
         cand.effort_hours,
         after - before,
         after,
         hours,
+        start - after,
         cand.compensating_for,
         {
             "effort_hours": assumption_badge(f"config/actions.json: {cand.action.id}.effort_hours"),
             "delta": delta_badge,
             "city_risk_after": graph_badge(RISK_KEYS),
             "cumulative_hours": assumption_badge("config/actions.json: sum of effort_hours"),
+            "cumulative_removed": Badge(
+                "GRAPH",
+                "city risk at plan start - city risk after this step; common random numbers",
+            ),
         },
     )
 
 
 def _greedy(state: CityState, pool: list[PlanCandidate], budget: float) -> list[PlanStep]:
     ev = _Evaluator(state)
+    start = ev.city_risk
     remaining = list(pool)
     steps: list[PlanStep] = []
     hours = 0.0
@@ -260,7 +274,7 @@ def _greedy(state: CityState, pool: list[PlanCandidate], budget: float) -> list[
         before = ev.city_risk
         ev.commit(update)
         hours += cand.effort_hours
-        steps.append(_step(ev, before, cand, hours, badge))
+        steps.append(_step(ev, start, before, cand, hours, badge))
 
 
 def _baseline(state: CityState, refused: list[Refusal], budget: float) -> list[PlanStep]:
@@ -277,6 +291,7 @@ def _baseline(state: CityState, refused: list[Refusal], budget: float) -> list[P
             seen.add((v.asset_id, v.cve_id))
             vulns.append(v)
     ev = _Evaluator(state)
+    start = ev.city_risk
     steps: list[PlanStep] = []
     hours = 0.0
     badge = Badge("GRAPH", "CVSS-first step: city risk after - before, common random numbers")
@@ -289,7 +304,8 @@ def _baseline(state: CityState, refused: list[Refusal], budget: float) -> list[P
         if update is not None:
             ev.commit(update)
         hours += effort
-        steps.append(_step(ev, before, PlanCandidate(act, effort, v.asset_id, ()), hours, badge))
+        cand = PlanCandidate(act, effort, v.asset_id, ())
+        steps.append(_step(ev, start, before, cand, hours, badge))
     return steps
 
 

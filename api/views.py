@@ -64,7 +64,11 @@ def band_out(values: Any, b: Badge | EngineBadge) -> Band:
 
 
 def city_payload(
-    res: Results, profile: str, overrides: Mapping[str, Any], band: Band | None = None
+    res: Results,
+    profile: str,
+    overrides: Mapping[str, Any],
+    band: Band | None = None,
+    threat_level: str = "baseline",
 ) -> CityOut:
     st = res.state
     counts = Counter(a.sector for a in st.assets)
@@ -94,7 +98,7 @@ def city_payload(
             )
             for r, i in enumerate(order)
         ],
-        threat_level="baseline",  # static until P5's timeline
+        threat_level=threat_level,  # live from the anomaly timeline (P5-2)
         assumptions_overridden=sorted(overrides),
     )
 

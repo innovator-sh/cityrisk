@@ -161,6 +161,11 @@ export interface WhyOut {
   p_local: Num
   p_source: PSource | null
   warnings: string[]
+  /** How the local chance becomes the final chance: P = p_local x reach (D-517). */
+  entry_weight: Num
+  reach: Num
+  /** Where the loss lands if only this asset falls, by sector (empty when no service stops). */
+  impact_by_sector: { sector: Sector; impact: Num }[]
 }
 
 export interface Technique {
@@ -414,6 +419,10 @@ export interface TimelinePoint {
   p_after: Num
   city_risk: Num
   threat_level: ThreatLevel
+  /** True on ticks the replay labels as an attack. */
+  attack: boolean
+  /** `hai`, `msu` or `synthetic`: the badge on the numbers says which. */
+  source: string
 }
 
 export interface KevMarker {
@@ -425,26 +434,52 @@ export interface KevMarker {
 export interface Timeline {
   points: TimelinePoint[]
   kev_markers: KevMarker[]
+  /** Live city risk, its no-evidence baseline and level (P5-2). */
+  city_risk: Num
+  baseline: Num
+  threat_level: ThreatLevel
+  replays: ReplayStatus[]
+}
+
+export interface ReplayStatus {
+  replay_id: string
+  source: string
+  file: string
+  asset_id: string
+  count: number
+  done: boolean
+  stopped: boolean
+  error: string | null
 }
 
 export interface ReplayStartRequest {
   source: ReplaySource
-  file: string
+  /** Omit to play the first replay file the API has for the source (P5-1). */
+  file?: string
   speed: number
 }
 
 export interface ReplayStarted {
   replay_id: string
+  source: string
+  file: string
+  /** The asset whose probability the replay moves. */
+  asset_id: string
+  /** Why the requested source was replaced (no replay files here), or null. */
+  fallback: string | null
 }
 
 export interface PlanStep {
   action: ActionRef
-  asset_id: string | null
+  rank: number
   effort_hours: Num
+  /** Change in city risk from this step alone (negative removes risk). */
   delta: Num
   cumulative_hours: Num
-  cumulative_removed: Num
-  compensating_for: string | null
+  /** City risk once this step and every earlier one are applied. */
+  city_risk_after: Num
+  /** Set on a step that replaces a refused action (the OT rule). */
+  compensating_for: string[]
 }
 
 export interface PlanPoint {
@@ -452,13 +487,23 @@ export interface PlanPoint {
   city_risk: Num
 }
 
+/** A refused action with the alternatives the planner offers instead. */
+export interface OtRefusal {
+  action: ActionRef
+  reason: string
+  alternatives: (ActionRef & { compensating_for: string })[]
+}
+
 export interface Plan {
   budget_hours: Num
+  /** City risk before any step. */
+  before: Num
+  candidates_considered: Num
   ours: PlanStep[]
   baseline: PlanStep[]
   ours_curve: PlanPoint[]
   baseline_curve: PlanPoint[]
-  ot_refusals: Refusal[]
+  ot_refusals: OtRefusal[]
 }
 
 export interface UncertaintyBand {
@@ -469,6 +514,8 @@ export interface UncertaintyBand {
 
 export interface Uncertainty {
   computed_at: string
+  /** True when the bands were read from the cache instead of computed for this request. */
+  cached: boolean
   city_risk: UncertaintyBand
   assets: { asset_id: string; P: UncertaintyBand; impact: UncertaintyBand }[]
 }

@@ -22,9 +22,15 @@ import type {
   Num,
   PathOut,
   PathsOut,
+  OtRefusal,
   Plan,
+  PlanPoint,
+  ReplayStarted,
+  PlanStep,
   Timeline,
+  TimelinePoint,
   TopDriver,
+  Uncertainty,
   VulnOut,
   WhatIfOut,
 } from './types'
@@ -173,6 +179,12 @@ export const adaptAsset = (d: W['AssetDetailOut']): AssetDetail => ({
     p_local: num(d.trace.p_local),
     p_source: (d.trace.p_source ?? null) as AssetDetail['why']['p_source'],
     warnings: d.trace.warnings,
+    entry_weight: num(d.entry_weight),
+    reach: num(d.reach),
+    impact_by_sector: d.impact_by_sector.map((s) => ({
+      sector: s.sector as AssetDetail['sector'],
+      impact: num(s.impact),
+    })),
   },
   paths: d.paths.map(adaptPath),
   controls: d.controls.map(adaptControl),
@@ -282,18 +294,88 @@ export const adaptModelCard = (m: W['ModelCardOut']): ModelCard => ({
   })),
 })
 
-// ---- routes without a wire type yet (P5, P7): fill the lists the UI iterates over ---------------
+// ---- routes without a wire type yet (replay and timeline: P5, explain: P7) ---------------------
 
-export const adaptPlan = (p: Plan): Plan => ({
-  ...p,
-  ours: p.ours ?? [],
-  baseline: p.baseline ?? [],
-  ours_curve: p.ours_curve ?? [],
-  baseline_curve: p.baseline_curve ?? [],
-  ot_refusals: p.ot_refusals ?? [],
+const adaptStep = (s: W['PlanStepOut']): PlanStep => ({
+  action: s.action as PlanStep['action'],
+  rank: s.rank,
+  effort_hours: num(s.effort_hours),
+  delta: num(s.delta),
+  cumulative_hours: num(s.cumulative_hours),
+  city_risk_after: num(s.city_risk_after),
+  compensating_for: s.compensating_for,
 })
 
-export const adaptTimeline = (t: Timeline): Timeline => ({
-  points: t.points ?? [],
-  kev_markers: t.kev_markers ?? [],
+const adaptCurve = (c: W['CurvePoint'][]): PlanPoint[] =>
+  c.map((p) => ({ hours: num(p.hours), city_risk: num(p.city_risk) }))
+
+export const adaptPlan = (p: W['PlanOut']): Plan => ({
+  budget_hours: num(p.budget_hours),
+  before: num(p.before),
+  candidates_considered: num(p.candidates_considered),
+  ours: p.ours.map(adaptStep),
+  baseline: p.baseline.map(adaptStep),
+  ours_curve: adaptCurve(p.ours_curve),
+  baseline_curve: adaptCurve(p.baseline_curve),
+  ot_refusals: p.ot_refusals.map((r) => ({
+    action: r.action as OtRefusal['action'],
+    reason: r.reason,
+    alternatives: r.alternatives as OtRefusal['alternatives'],
+  })),
+})
+
+const adaptBand = (b: W['Band']) => ({ p10: num(b.p10), p50: num(b.p50), p90: num(b.p90) })
+
+export const adaptUncertainty = (u: W['UncertaintyOut']): Uncertainty => ({
+  computed_at: u.computed_at,
+  cached: u.cached,
+  city_risk: adaptBand(u.city_risk),
+  assets: u.assets.map((a) => ({
+    asset_id: a.asset_id,
+    P: adaptBand(a.P),
+    impact: adaptBand(a.impact),
+  })),
+})
+
+export const adaptTimelinePoint = (p: W['TimelinePointOut']): TimelinePoint => ({
+  ts: p.ts,
+  asset_id: p.asset_id,
+  score: num(p.score),
+  lr: num(p.lr),
+  p_before: num(p.p_before),
+  p_after: num(p.p_after),
+  city_risk: num(p.city_risk),
+  threat_level: p.threat_level,
+  attack: p.attack,
+  source: p.source,
+})
+
+export const adaptTimeline = (t: W['TimelineOut']): Timeline => ({
+  points: t.points.map(adaptTimelinePoint),
+  kev_markers: t.kev_markers.map((k) => ({
+    cve_id: k.cve_id,
+    asset_id: k.asset_id,
+    date_added: k.date_added,
+  })),
+  city_risk: num(t.city_risk),
+  baseline: num(t.baseline),
+  threat_level: t.threat_level,
+  replays: t.replays.map((r) => ({
+    replay_id: r.replay_id,
+    source: r.source,
+    file: r.file,
+    asset_id: r.asset_id,
+    count: r.count,
+    done: r.done,
+    stopped: r.stopped,
+    error: r.error ?? null,
+  })),
+})
+
+export const adaptReplayStarted = (r: W['ReplayStartOut']): ReplayStarted => ({
+  replay_id: r.replay_id,
+  source: r.source,
+  file: r.file,
+  asset_id: r.asset_id,
+  fallback: r.fallback ?? null,
 })

@@ -55,8 +55,8 @@
     ]
   },
   "replay_targets": {
-    "hai": "WTR-009",
-    "msu": "PWR-015"
+    "hai": "WTR-002",
+    "msu": "PWR-003"
   },
   "roles": {
     "decoy_mail_server": "ITS-001",

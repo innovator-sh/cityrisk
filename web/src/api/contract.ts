@@ -25,6 +25,7 @@ const EXEMPT_KEYS: ReadonlySet<string> = new Set([
   'trials',
   'version',
   'schema_version',
+  'stripped', // /explain grounding: sentences the validator removed (D-701)
 ])
 
 /** Objects whose values are counts keyed by name, not city numbers. */
@@ -167,14 +168,3 @@ export function validateSchema(
   const schema = doc.components.schemas[name]
   return schema ? walk(value, schema, path) : [`${path}: schema ${name} is not in the document`]
 }
-
-// ---- routes without a wire type yet (P5, P7): hand-kept key lists ----------------------------------
-
-export const PLAN_KEYS = [
-  'budget_hours',
-  'ours',
-  'baseline',
-  'ours_curve',
-  'baseline_curve',
-  'ot_refusals',
-] as const

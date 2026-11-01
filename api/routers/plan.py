@@ -52,10 +52,12 @@ def post_plan(body: PlanIn, request: Request) -> PlanOut:
             PlanStepOut(
                 rank=r + 1,
                 action=ActionOut(id=s.action.id, target=s.action.target),
+                asset_id=s.asset_id,
                 effort_hours=num(s.effort_hours, b(s.badges["effort_hours"])),
                 delta=num(s.delta, b(s.badges["delta"])),
                 city_risk_after=num(s.city_risk_after, b(s.badges["city_risk_after"])),
                 cumulative_hours=num(s.cumulative_hours, b(s.badges["cumulative_hours"])),
+                cumulative_removed=num(s.cumulative_removed, b(s.badges["cumulative_removed"])),
                 compensating_for=list(s.compensating_for),
             )
             for r, s in enumerate(items)

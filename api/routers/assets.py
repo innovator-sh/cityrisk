@@ -8,7 +8,15 @@ import numpy as np
 from fastapi import APIRouter, Query
 
 from api.deps import ENGINE_LOCK, Results, ResultsDep
-from api.schemas import AssetDetailOut, AssetOut, ControlOut, ControlTarget, RefOut, num
+from api.schemas import (
+    AssetDetailOut,
+    AssetOut,
+    ControlOut,
+    ControlTarget,
+    RefOut,
+    SectorImpact,
+    num,
+)
 from api.views import (
     asset_out,
     cvss_max,
@@ -22,9 +30,16 @@ from api.views import (
 from cityrisk.config import load_actions, load_controls
 from cityrisk.models import Sector
 from engine.provenance import Badge as EngineBadge
+from engine.risk import impact_by_sector, reach
 from engine.whatif import candidate_actions
 
 router = APIRouter(tags=["assets"])
+REACH_BADGE = EngineBadge(
+    "GRAPH", "P / p_local (errata E1: P = p_local x Reach); entry_weight, seg_base, mfa_factor"
+)
+SECTOR_BADGE = EngineBadge(
+    "GRAPH", "Impact({a}) by sector of the assets that lose service; cascade_step_hours"
+)
 
 SortKey = Literal["gateway_value", "p", "impact"]
 
@@ -92,6 +107,14 @@ def asset_detail(asset_id: str, res: ResultsDep) -> AssetDetailOut:
         confidence=res.confidence[i],
         top_driver=top_driver(trace),
         cvss_max=cvss_max(st.vulns[asset_id]),
+        reach=num(reach(res.risk.P, st.p_local)[i], res.b(REACH_BADGE)),
+        entry_weight=num(
+            st.entry_w[i], res.b(EngineBadge("ASSUMPTION", f"entry_weight.{a.exposure_class}"))
+        ),
+        impact_by_sector=[
+            SectorImpact(sector=sec, impact=num(v, res.b(SECTOR_BADGE)))
+            for sec, v in impact_by_sector(st, i).items()
+        ],
         trace=trace_out(trace, res),
         paths=[path_out(res, p, r + 1) for r, p in enumerate(res.paths(asset_id))],
         controls=controls_for(res, asset_id),

@@ -9,7 +9,7 @@ read from the environment.
 | ``CITYRISK_SCENARIO`` | ``baseline`` | scenario served when a request names none |
 | ``CITYRISK_DATA_DIR`` | ``data/city`` | parent of the per-scenario city directories |
 | ``CITYRISK_CORS_ORIGINS`` | ``http://localhost:5173`` | comma-separated allow-list; no ``*`` |
-| ``CITYRISK_RATE_LIMIT`` | ``60/minute`` | per client IP across all routes; ``off`` disables it |
+| ``CITYRISK_RATE_LIMIT`` | ``300/minute`` | per client IP across all routes; ``off`` disables it |
 | ``CITYRISK_SESSION_CAP`` | ``256`` | sessions with assumption overrides kept in memory (LRU) |
 | ``CITYRISK_RESULT_CACHE`` | ``16`` | (scenario, overrides) results kept in memory (LRU) |
 | ``CITYRISK_MAX_PATHS_K`` | ``10`` | largest ``k`` accepted by ``/paths/{id}`` |
@@ -17,6 +17,11 @@ read from the environment.
 | ``CITYRISK_COOKIE_SECURE`` | ``0`` | ``1`` sets ``Secure`` on the session cookie (HTTPS deploys) |
 | ``CITYRISK_COOKIE_SAMESITE`` | ``lax`` | ``lax``, ``strict`` or ``none`` (``none`` needs Secure) |
 | ``CITYRISK_CACHE_DIR`` | ``<data dir>/cache`` | uncertainty cache files (P5; D-012) |
+| ``CITYRISK_REPLAY_DIR`` | ``<data dir>/replay`` | replay parquet (``make replay-data``) |
+| ``CITYRISK_TIMELINE_CAPACITY`` | ``2000`` | timeline points kept for ``GET /timeline`` |
+| ``CITYRISK_MAX_REPLAYS`` | ``4`` | replays running at once |
+| ``CITYRISK_WARM_ALL`` | ``0`` | ``1`` warms every scenario's default plan in the background |
+| ``CITYRISK_WEB_DIR`` | unset | dashboard build served at ``/`` (one-container deploy, D-801) |
 
 Sessions, cached results and the rate limiter live in one process: run a single worker.
 """
@@ -35,13 +40,16 @@ DEFAULTS = {
     "CITYRISK_SCENARIO": "baseline",
     "CITYRISK_DATA_DIR": str(ROOT / "data" / "city"),
     "CITYRISK_CORS_ORIGINS": "http://localhost:5173",
-    "CITYRISK_RATE_LIMIT": "60/minute",
+    "CITYRISK_RATE_LIMIT": "300/minute",  # D-516: 60/min throttled one dashboard
     "CITYRISK_SESSION_CAP": "256",
     "CITYRISK_RESULT_CACHE": "16",
     "CITYRISK_MAX_PATHS_K": "10",
     "CITYRISK_MAX_BODY_BYTES": "65536",
     "CITYRISK_COOKIE_SECURE": "0",
     "CITYRISK_COOKIE_SAMESITE": "lax",
+    "CITYRISK_TIMELINE_CAPACITY": "2000",
+    "CITYRISK_MAX_REPLAYS": "4",
+    "CITYRISK_WARM_ALL": "0",
 }
 SameSite = Literal["lax", "strict", "none"]
 
@@ -75,6 +83,11 @@ class Settings:
     cookie_secure: bool
     cookie_samesite: SameSite
     cache_dir: Path
+    replay_dir: Path
+    timeline_capacity: int
+    max_replays: int
+    web_dir: Path | None = None
+    warm_all: bool = False
 
     @classmethod
     def from_env(
@@ -105,6 +118,14 @@ class Settings:
             raise ValueError("CITYRISK_COOKIE_SAMESITE=none needs CITYRISK_COOKIE_SECURE=1")
         data = Path(data_dir) if data_dir is not None else Path(_env("CITYRISK_DATA_DIR"))
         cache_env = os.environ.get("CITYRISK_CACHE_DIR")
+        replay_env = os.environ.get("CITYRISK_REPLAY_DIR")
+        warm_raw = _env("CITYRISK_WARM_ALL").strip()
+        if warm_raw not in ("0", "1"):
+            raise ValueError(f"CITYRISK_WARM_ALL must be 0 or 1, got {warm_raw!r}")
+        web_env = os.environ.get("CITYRISK_WEB_DIR", "").strip()
+        web_dir = Path(web_env) if web_env else None
+        if web_dir is not None and not (web_dir / "index.html").is_file():
+            raise ValueError(f"CITYRISK_WEB_DIR has no index.html: {web_dir}")
         return cls(
             profile=profile or _env("CITYRISK_PROFILE"),
             scenario=scenario or _env("CITYRISK_SCENARIO"),
@@ -118,4 +139,9 @@ class Settings:
             cookie_secure=secure_raw == "1",
             cookie_samesite=cast(SameSite, samesite),
             cache_dir=Path(cache_env) if cache_env else data / "cache",
+            replay_dir=Path(replay_env) if replay_env else data / "replay",
+            timeline_capacity=_positive_int("CITYRISK_TIMELINE_CAPACITY"),
+            max_replays=_positive_int("CITYRISK_MAX_REPLAYS"),
+            web_dir=web_dir,
+            warm_all=warm_raw == "1",
         )

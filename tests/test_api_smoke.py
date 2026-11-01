@@ -47,6 +47,7 @@ ALLOWED_BARE = {
     "version",
     "schema_version",
     "trials",
+    "stripped",  # /explain grounding: sentences the validator removed (D-701)
 }
 
 GET_ROUTES: list[tuple[str, type[BaseModel] | None]] = [
@@ -70,7 +71,18 @@ GET_ROUTES: list[tuple[str, type[BaseModel] | None]] = [
     ("/api/assumptions", schemas.AssumptionsOut),
     ("/api/model-card", schemas.ModelCardOut),
     ("/api/uncertainty", schemas.UncertaintyOut),
+    ("/api/timeline", schemas.TimelineOut),
+    ("/api/replay/sources", schemas.ReplaySourcesOut),
+    ("/api/explain/WTR-004", schemas.ExplainOut),
+    ("/api/explain/ITS-001", schemas.ExplainOut),
+    ("/api/compliance/PWR-003", schemas.ComplianceOut),
+    ("/api/compliance/WTR-004", schemas.ComplianceOut),
+    ("/api/report/incident-draft/PWR-003", schemas.IncidentDraftOut),
+    ("/api/report/incident-draft/WTR-004", schemas.IncidentDraftOut),
 ]
+# P5 acceptance: startup including the planner precompute < 40 s (D-304: 8 s on an M3,
+# 25-28 s on a loaded Windows laptop).
+STARTUP_BUDGET_MS = 40_000
 SEGMENT = {"id": "segment", "target": "PWR-002->WTR-002"}
 PLC_PATCH = {"id": "patch_cve", "target": "WTR-004:CVE-2023-6448"}
 
@@ -199,8 +211,7 @@ ASSUMPTION_PREFIXES = (
     "mc_trials override",
     "validation bound of ",
     "API bound: ",
-    "twin.",  # config/twin.json (P9, D-901)
-    "lab_events.",  # config/lab_events.yaml (P9, D-902)
+    "config/controls.json: ",
 )
 
 
@@ -249,17 +260,26 @@ def test_every_api_route_is_exercised(client: TestClient) -> None:
         ("post", "/api/plan"),
         ("post", "/api/twin"),
         ("get", "/api/lab"),
+        # exercised with points by tests/test_api_replay.py (stub replay, badge walker included)
+        ("post", "/api/replay/start"),
+        ("get", "/api/replay/stream"),
+        ("post", "/api/replay/stop"),
     }
     templates = {
         "/api/assets/{asset_id}": "/api/assets/PWR-001",
         "/api/paths/{asset_id}": "/api/paths/WTR-009",
         "/api/cascade/{asset_id}": "/api/cascade/PWR-003",
         "/api/scenario/{name}": "/api/scenario/vendor_compromise",
+        "/api/explain/{asset_id}": "/api/explain/WTR-004",
+        "/api/compliance/{asset_id}": "/api/compliance/WTR-004",
+        "/api/report/incident-draft/{asset_id}": "/api/report/incident-draft/WTR-004",
     }
     # From the OpenAPI document: FastAPI 0.162 hides included routes from app.routes (D-409).
     paths = client.get("/api/openapi.json").json()["paths"]
     documented = {(m, p) for p, ops in paths.items() for m in ops}
-    assert len(documented) == 18  # P4 13 + P6 /actions + P5 /uncertainty, /plan + P9 /twin, /lab
+    # P4 13, P6 /actions, P5 /uncertainty /plan /timeline /replay*4, P7 /explain /compliance
+    # /report/incident-draft, P9 /twin /lab
+    assert len(documented) == 26
     missing = {(m, p) for m, p in documented if (m, templates.get(p, p)) not in covered}
     assert not missing
 
@@ -331,14 +351,15 @@ def test_health(client: TestClient) -> None:
     gated: set[str] = set()
     if METRICS.exists():
         gated = {
-            name for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
+            name
+            for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
             if entry.get("gate_passed")
         }
     assert set(h["models_loaded"]) == gated, (
         "models_loaded must be exactly the gate-passing models in models/metrics.json"
     )
     assert set(h["scenarios"]) == {"baseline", "vendor_compromise", "iot_botnet", "insider_sldc"}
-    assert 0 < h["startup_ms"] < 20000
+    assert 0 < h["startup_ms"] < STARTUP_BUDGET_MS  # P5 acceptance, D-304
 
 
 def test_city_matches_the_engine(client: TestClient) -> None:
@@ -709,7 +730,8 @@ def test_model_card_reflects_the_drop_state(client: TestClient) -> None:
     assert "Not for operational use" in m["markdown"]
     if METRICS.exists():
         gated = {
-            name for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
+            name
+            for name, entry in json.loads(METRICS.read_text(encoding="utf-8")).items()
             if entry.get("gate_passed")
         }
         assert m["status"] == "loaded"
@@ -717,6 +739,20 @@ def test_model_card_reflects_the_drop_state(client: TestClient) -> None:
         assert all(entry["gate_passed"] for entry in m["metrics"])
     else:
         assert m["status"] == "stub" and m["metrics"] == []
+
+
+@pytest.mark.skipif(not METRICS.exists(), reason="no ML drop in the tree")
+def test_model_card_badges_match_metrics(client: TestClient) -> None:
+    """P3 drop (2026-10-31): every metric from models/metrics.json, MODEL-badged with its gate."""
+    m = client.get("/api/model-card").json()
+    metrics = json.loads((ROOT / "models" / "metrics.json").read_text())
+    assert m["status"] == "loaded" and "Not for operational use" in m["markdown"]
+    assert {row["model"] for row in m["metrics"]} == set(metrics)
+    for row in m["metrics"]:
+        ref = metrics[row["model"]]
+        assert row["value"]["value"] == ref["value"] and row["gate_passed"] == ref["gate_passed"]
+        assert row["value"]["badge"]["kind"] == "MODEL"
+        assert row["value"]["badge"]["detail"].startswith(f"{row['model']}: {ref['metric']}")
 
 
 def test_model_card_with_metrics(
@@ -759,13 +795,13 @@ def test_openapi_in_sync() -> None:
 # ---- startup -----------------------------------------------------------------------------------
 
 
-def test_startup_offline_under_20s() -> None:
+def test_startup_offline_within_budget() -> None:
     """Runs inside the network guard, so any network call during startup fails the test."""
     t = time.perf_counter()
     with TestClient(create_app(rate_limit="off")) as c:
         elapsed = time.perf_counter() - t
-        assert c.get("/api/health").json()["startup_ms"] < 20000
-    assert elapsed < 20.0
+        assert c.get("/api/health").json()["startup_ms"] < STARTUP_BUDGET_MS
+    assert elapsed < STARTUP_BUDGET_MS / 1000
 
 
 RAW_BAD = [
@@ -1002,6 +1038,10 @@ def test_plan_route_matches_the_engine(client: TestClient) -> None:
         s.city_risk_after for s in ref.ours
     ]
     assert j["budget_hours"]["value"] == 40 and j["before"]["value"] == ref.before
+    assert [s["cumulative_removed"]["value"] for s in j["ours"]] == [
+        s.cumulative_removed for s in ref.ours
+    ]  # D-515
+    assert [s["asset_id"] for s in j["ours"]] == [s.asset_id for s in ref.ours]
     assert j["ours_curve"][0]["hours"]["value"] == 0.0
     assert j["ours_curve"][-1]["city_risk"]["value"] < j["baseline_curve"][-1]["city_risk"]["value"]
     unpatchable = {a.asset_id for a in st.assets if not a.patchable or a.patch_window_days > 30}
@@ -1138,3 +1178,15 @@ def test_whatif_refuses_a_patch_without_a_fix(client: TestClient) -> None:
     ctl = {c["action_id"]: c for c in client.get("/api/assets/PWR-005").json()["controls"]}
     refused = [t for t in ctl["patch_cve"]["targets"] if t["target"].endswith("CVE-2025-12768")]
     assert refused and refused[0]["refused"].startswith("No fix available")
+
+
+def test_why_chain_on_asset_detail(client: TestClient) -> None:
+    """D-517 (P6's D-610): P = p_local x reach, and impact by sector sums to the impact."""
+    for aid in ("PWR-003", "PWR-001", "WTR-004"):
+        d = client.get(f"/api/assets/{aid}").json()
+        p, pl, r = d["P"]["value"], d["trace"]["p_local"]["value"], d["reach"]["value"]
+        assert p == pytest.approx(pl * r, rel=1e-9, abs=1e-12)
+        parts = [x["impact"]["value"] for x in d["impact_by_sector"]]
+        assert sum(parts) == pytest.approx(d["impact"]["value"], rel=1e-9, abs=1e-9)
+        assert d["entry_weight"]["badge"]["kind"] == "ASSUMPTION"
+        assert d["entry_weight"]["badge"]["detail"].startswith("entry_weight.")

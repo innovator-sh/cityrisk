@@ -83,7 +83,7 @@ def percolate(
     if n_edges == 0:
         return compromised
     edge_ok = u_edge < f
-    to_dst = sparse.csr_matrix(
+    to_dst: sparse.csr_matrix = sparse.csr_matrix(  # annotated: D-615
         (np.ones(n_edges), (np.arange(n_edges), edge_dst)), shape=(n_edges, n_nodes)
     )
     frontier = compromised.copy()

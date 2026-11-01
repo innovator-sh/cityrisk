@@ -42,8 +42,13 @@ describe('threatRows', () => {
     p_after: n(0),
     city_risk: n(v),
     threat_level: level,
+    attack: false,
+    source: 'synthetic',
   })
-  const timeline = { points: [tl('baseline', 1), tl('elevated', 2)], kev_markers: [] } as Timeline
+  const timeline = {
+    points: [tl('baseline', 1), tl('elevated', 2)],
+    kev_markers: [],
+  } as unknown as Timeline
 
   it('marks where the threat level changes and appends live replay points', () => {
     const rows = threatRows(timeline, [tl('elevated', 3)])

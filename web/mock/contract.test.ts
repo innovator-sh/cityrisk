@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import openapi from '../src/api/openapi.json'
-import {
-  badBadges,
-  bareNumbers,
-  isNum,
-  missingKeys,
-  PLAN_KEYS,
-  validateSchema,
-  type OpenApiDoc,
-} from '../src/api/contract'
+import { badBadges, bareNumbers, isNum, validateSchema, type OpenApiDoc } from '../src/api/contract'
 
 const doc = openapi as unknown as OpenApiDoc
 
@@ -65,6 +57,16 @@ describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
     }
   })
 
+  it('has the explainer, compliance and incident draft for each baseline asset (P7)', () => {
+    const rows = one('baseline/assets.json') as { asset_id: string }[]
+    for (const r of rows) {
+      check('ExplainOut', one(`explain/${r.asset_id}.json`), `explain/${r.asset_id}`)
+      check('ComplianceOut', one(`compliance/${r.asset_id}.json`), `compliance/${r.asset_id}`)
+      check('IncidentDraftOut', one(`incident/${r.asset_id}.json`), `incident/${r.asset_id}`)
+    }
+    check('ReplaySourcesOut', one('replay_sources.json'), 'replay sources')
+  })
+
   it('has both graphs and a what-if for every candidate fix', () => {
     check('GraphOut', one('graph_network.json'), 'network graph')
     check('GraphOut', one('graph_dependency.json'), 'dependency graph')
@@ -98,8 +100,35 @@ describe('mock fixtures satisfy the Phase 4 contract (D-601, D-604)', () => {
     expect(top.G_share.value).toBeLessThan(0.1)
   })
 
-  it('the hand-written P5 plan has the keys the dashboard reads', () => {
-    expect(missingKeys(one('plan.json'), PLAN_KEYS)).toEqual([])
+  it('every scenario has a plan and an uncertainty band that match their schemas (P5)', () => {
+    for (const s of SCENARIOS) {
+      check('PlanOut', one(`${s}/plan.json`), `${s}/plan`)
+      check('UncertaintyOut', one(`${s}/uncertainty.json`), `${s}/uncertainty`)
+      const c = one(`${s}/city.json`) as { band: unknown }
+      expect(c.band, `${s} city band`).not.toBeNull()
+    }
+  })
+
+  it('the recorded timeline, idle state and replay start match their schemas (P5)', () => {
+    check('TimelineOut', one('timeline.json'), 'timeline')
+    check('TimelineOut', one('timeline_idle.json'), 'timeline idle')
+    check('ReplayStartOut', one('replay_start.json'), 'replay start')
+    const idle = one('timeline_idle.json') as { points: unknown[] }
+    expect(idle.points).toHaveLength(0)
+    const tl = one('timeline.json') as {
+      points: { lr: { value: number }; attack: boolean; city_risk: { value: number } }[]
+    }
+    expect(tl.points.length).toBeGreaterThan(50)
+    expect(tl.points.some((p) => p.lr.value > 1)).toBe(true)
+  })
+
+  it('shows the planner result: impact order beats CVSS order inside the budget', () => {
+    const p = one('baseline/plan.json') as {
+      ours_curve: { city_risk: { value: number } }[]
+      baseline_curve: { city_risk: { value: number } }[]
+    }
+    const last = (c: { city_risk: { value: number } }[]) => c[c.length - 1].city_risk.value
+    expect(last(p.ours_curve)).toBeLessThan(last(p.baseline_curve))
   })
 })
 

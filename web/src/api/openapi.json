@@ -178,8 +178,20 @@
             ],
             "description": "highest CVSS base among the asset's CVEs"
           },
+          "entry_weight": {
+            "$ref": "#/components/schemas/Number",
+            "description": "chance of a direct entry attempt (exposure class)"
+          },
           "impact": {
             "$ref": "#/components/schemas/Number"
+          },
+          "impact_by_sector": {
+            "description": "Impact({a}) by the sector of each asset that loses service (sums to impact)",
+            "items": {
+              "$ref": "#/components/schemas/SectorImpact"
+            },
+            "title": "Impact By Sector",
+            "type": "array"
           },
           "paths": {
             "items": {
@@ -187,6 +199,10 @@
             },
             "title": "Paths",
             "type": "array"
+          },
+          "reach": {
+            "$ref": "#/components/schemas/Number",
+            "description": "P / p_local: chance an attacker gets to try it (E1)"
           },
           "top_driver": {
             "anyOf": [
@@ -239,6 +255,9 @@
           "confidence",
           "top_driver",
           "cvss_max",
+          "reach",
+          "entry_weight",
+          "impact_by_sector",
           "trace",
           "paths",
           "controls"
@@ -846,6 +865,60 @@
         "title": "CityOut",
         "type": "object"
       },
+      "ComplianceGroup": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "an action id from config/actions.json, or a controls.json topic",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "action",
+              "topic"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/TaggedRefOut"
+            },
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "refs"
+        ],
+        "title": "ComplianceGroup",
+        "type": "object"
+      },
+      "ComplianceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ComplianceGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "groups"
+        ],
+        "title": "ComplianceOut",
+        "type": "object"
+      },
       "ContributionOut": {
         "additionalProperties": false,
         "properties": {
@@ -1120,6 +1193,51 @@
         "title": "Elements",
         "type": "object"
       },
+      "ExplainOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "grounding": {
+            "$ref": "#/components/schemas/Grounding"
+          },
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Badge"
+            },
+            "description": "provenance of the facts the text is built from; every number in the text is one of these facts, formatted as the dashboard formats it (D-705)",
+            "title": "Sources",
+            "type": "object"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "summary",
+          "why",
+          "fix",
+          "grounding",
+          "sources"
+        ],
+        "title": "ExplainOut",
+        "type": "object"
+      },
       "FeedOut": {
         "additionalProperties": false,
         "properties": {
@@ -1169,6 +1287,26 @@
           "elements"
         ],
         "title": "GraphOut",
+        "type": "object"
+      },
+      "Grounding": {
+        "additionalProperties": false,
+        "properties": {
+          "stripped": {
+            "description": "sentences the validator removed; run metadata (D-701)",
+            "title": "Stripped",
+            "type": "integer"
+          },
+          "template_used": {
+            "title": "Template Used",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stripped",
+          "template_used"
+        ],
+        "title": "Grounding",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1333,6 +1471,114 @@
           "hours"
         ],
         "title": "HoursLost",
+        "type": "object"
+      },
+      "IncidentClock": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "not tracked: always null"
+          },
+          "reporting_window_hours": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "sabotage_window_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "power assets: CEA 2026 sabotage"
+          }
+        },
+        "required": [
+          "reporting_window_hours",
+          "sabotage_window_hours",
+          "elapsed"
+        ],
+        "title": "IncidentClock",
+        "type": "object"
+      },
+      "IncidentDraftOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/IncidentClock"
+          },
+          "fields": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "topics.incident_draft.fields, in order",
+            "title": "Fields",
+            "type": "object"
+          },
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/TaggedRefOut"
+            },
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "fields",
+          "clock",
+          "refs",
+          "footer"
+        ],
+        "title": "IncidentDraftOut",
+        "type": "object"
+      },
+      "KevMarkerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "date_added": {
+            "title": "Date Added",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "asset_id",
+          "date_added"
+        ],
+        "title": "KevMarkerOut",
         "type": "object"
       },
       "LabOut": {
@@ -1831,6 +2077,11 @@
           "action": {
             "$ref": "#/components/schemas/ActionOut"
           },
+          "asset_id": {
+            "description": "the asset the step protects or patches",
+            "title": "Asset Id",
+            "type": "string"
+          },
           "city_risk_after": {
             "$ref": "#/components/schemas/Number"
           },
@@ -1843,6 +2094,10 @@
           },
           "cumulative_hours": {
             "$ref": "#/components/schemas/Number"
+          },
+          "cumulative_removed": {
+            "$ref": "#/components/schemas/Number",
+            "description": "city risk at plan start minus after this step"
           },
           "delta": {
             "$ref": "#/components/schemas/Number"
@@ -1858,10 +2113,12 @@
         "required": [
           "rank",
           "action",
+          "asset_id",
           "effort_hours",
           "delta",
           "city_risk_after",
           "cumulative_hours",
+          "cumulative_removed",
           "compensating_for"
         ],
         "title": "PlanStepOut",
@@ -1948,6 +2205,231 @@
         "title": "RefusalOut",
         "type": "object"
       },
+      "ReplaySourcesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "hai": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hai",
+            "type": "array"
+          },
+          "msu": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Msu",
+            "type": "array"
+          },
+          "synthetic": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Synthetic",
+            "type": "array"
+          },
+          "targets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "asset each source's telemetry maps to",
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "hai",
+          "msu",
+          "synthetic",
+          "targets"
+        ],
+        "title": "ReplaySourcesOut",
+        "type": "object"
+      },
+      "ReplayStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "default: first available",
+            "title": "File"
+          },
+          "source": {
+            "enum": [
+              "hai",
+              "msu",
+              "synthetic"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "default": 50,
+            "description": "x real time (D-523)",
+            "ge": 1,
+            "le": 1000,
+            "title": "Speed"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "ReplayStartIn",
+        "type": "object"
+      },
+      "ReplayStartOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "why the synthetic stream replaced the request",
+            "title": "Fallback"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "the source actually played (synthetic when it stood in)",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replay_id",
+          "source",
+          "file",
+          "asset_id",
+          "fallback"
+        ],
+        "title": "ReplayStartOut",
+        "type": "object"
+      },
+      "ReplayStatusOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "count": {
+            "description": "points produced so far",
+            "title": "Count",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "replay_id",
+          "source",
+          "file",
+          "asset_id",
+          "count",
+          "done",
+          "stopped",
+          "error"
+        ],
+        "title": "ReplayStatusOut",
+        "type": "object"
+      },
+      "ReplayStopIn": {
+        "additionalProperties": false,
+        "properties": {
+          "replay_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Replay Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replay_id"
+        ],
+        "title": "ReplayStopIn",
+        "type": "object"
+      },
+      "ReplayStopOut": {
+        "additionalProperties": false,
+        "properties": {
+          "replay_id": {
+            "title": "Replay Id",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "replay_id",
+          "stopped"
+        ],
+        "title": "ReplayStopOut",
+        "type": "object"
+      },
       "SectorCount": {
         "additionalProperties": false,
         "properties": {
@@ -1965,6 +2447,93 @@
           "count"
         ],
         "title": "SectorCount",
+        "type": "object"
+      },
+      "SectorImpact": {
+        "additionalProperties": false,
+        "properties": {
+          "impact": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "impact"
+        ],
+        "title": "SectorImpact",
+        "type": "object"
+      },
+      "TaggedRefOut": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "const": "UNVERIFIED",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "set when controls.json has verified false",
+            "title": "Tag"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "note",
+          "url",
+          "verified",
+          "tag"
+        ],
+        "title": "TaggedRefOut",
         "type": "object"
       },
       "TechniqueOut": {
@@ -1996,6 +2565,117 @@
           "url"
         ],
         "title": "TechniqueOut",
+        "type": "object"
+      },
+      "TimelineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "kev_markers": {
+            "items": {
+              "$ref": "#/components/schemas/KevMarkerOut"
+            },
+            "title": "Kev Markers",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TimelinePointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "replays": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayStatusOut"
+            },
+            "title": "Replays",
+            "type": "array"
+          },
+          "threat_level": {
+            "enum": [
+              "baseline",
+              "elevated",
+              "high"
+            ],
+            "title": "Threat Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "kev_markers",
+          "threat_level",
+          "city_risk",
+          "baseline",
+          "replays"
+        ],
+        "title": "TimelineOut",
+        "type": "object"
+      },
+      "TimelinePointOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "attack": {
+            "description": "the dataset labels this row as an attack",
+            "title": "Attack",
+            "type": "boolean"
+          },
+          "city_risk": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "lr": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_after": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "p_before": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "threat_level": {
+            "enum": [
+              "baseline",
+              "elevated",
+              "high"
+            ],
+            "title": "Threat Level",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "asset_id",
+          "score",
+          "lr",
+          "p_before",
+          "p_after",
+          "city_risk",
+          "threat_level",
+          "attack",
+          "source"
+        ],
+        "title": "TimelinePointOut",
         "type": "object"
       },
       "TopDriver": {
@@ -3026,6 +3706,126 @@
         ]
       }
     },
+    "/api/compliance/{asset_id}": {
+      "get": {
+        "operationId": "get_compliance_api_compliance__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Compliance",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
+    "/api/explain/{asset_id}": {
+      "get": {
+        "operationId": "get_explain_api_explain__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Explain",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
     "/api/graph": {
       "get": {
         "operationId": "graph_api_graph_get",
@@ -3299,6 +4099,210 @@
         ]
       }
     },
+    "/api/replay/sources": {
+      "get": {
+        "operationId": "replay_sources_api_replay_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaySourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Replay Sources",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/start": {
+      "post": {
+        "operationId": "replay_start_api_replay_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Start",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/stop": {
+      "post": {
+        "operationId": "replay_stop_api_replay_stop_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayStopIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStopOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Stop",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/replay/stream": {
+      "get": {
+        "description": "``text/event-stream``: one ``TimelinePoint`` per message, then ``event: end``.",
+        "operationId": "replay_stream_api_replay_stream_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "replay_id",
+            "required": true,
+            "schema": {
+              "title": "Replay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Stream",
+        "tags": [
+          "replay"
+        ]
+      }
+    },
+    "/api/report/incident-draft/{asset_id}": {
+      "get": {
+        "operationId": "get_incident_draft_api_report_incident_draft__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario to read (a directory under data/city/); default: the served one",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scenario to read (a directory under data/city/); default: the served one",
+              "title": "Scenario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Incident Draft",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
     "/api/scenario/{name}": {
       "get": {
         "operationId": "scenario_api_scenario__name__get",
@@ -3338,6 +4342,56 @@
         "summary": "Scenario",
         "tags": [
           "scenario"
+        ]
+      }
+    },
+    "/api/timeline": {
+      "get": {
+        "description": "All buffered points, or only those recorded after the point whose ``ts`` is ``since_ts``.\n\nAsync: it runs on the event loop with replay start/stop, so the run list never changes\nunder it; the point buffer is copied in one step (D-522).",
+        "operationId": "get_timeline_api_timeline_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since_ts",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since Ts"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Timeline",
+        "tags": [
+          "timeline"
         ]
       }
     },
