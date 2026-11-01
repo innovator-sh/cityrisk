@@ -25,6 +25,7 @@ const EXEMPT_KEYS: ReadonlySet<string> = new Set([
   'trials',
   'version',
   'schema_version',
+  'stripped', // /explain grounding: sentences the validator removed (D-701)
 ])
 
 /** Objects whose values are counts keyed by name, not city numbers. */
