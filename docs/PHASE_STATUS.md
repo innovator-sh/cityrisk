@@ -13,6 +13,7 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P6 Dashboard | `phase-6-dashboard` | DONE 2026-11-01 for every route, including P7 explain and compliance; light theme; rework (P6-R) merged 2026-11-01 (PR #3) |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
 | P8 Ship | `phase-8-ship` | DONE 2026-11-01: merged to `main` (PR #4); live at https://dvd1906-cityrisk.hf.space (Gradio Space, D-802); tag `v1.0-demo`. Owner item left: `docs/demo.mp4` (P8-8) |
+| P9 Judge follow-ups (failover twin, lab replay) | `p9-judge-followups` | DONE 2026-11-01 (PR pending CI): failover twin and recorded lab replay built and tested; see the P9 block |
 
 ## Blocked
 
@@ -397,3 +398,28 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Cut-list (master plan §6): **Render deploy** replaced by a Hugging Face Gradio Space (D-801, D-802). **Map tiles** cut: the map is our own SVG, fully offline (P6-R). **LLM** kept but off by default: the template explainer is grounded by construction (D-708). Uncertainty bands, the CVE model and the MSU classifier are all kept.
 - Never-cut, all present: fixture tests (§16 oracle untouched), badges on every number, G ranking, what-if delta, CVSS-first vs CityRisk plan chart, HAI replay changing P (and, since D-519, the city threat level: Elevated on HAI, High on MSU), limitations slide (`docs/LIMITATIONS.md`).
 - Open `blocks-demo` defects: only D-035 (organiser questions unanswered). It cannot be closed from the code; the demo assumes no venue internet, the LLM off and a 4-minute slot, and `docs/LIMITATIONS.md` lists it.
+
+---
+
+## P9 — Judge follow-ups: failover twin and lab replay — DONE 2026-11-01 (PR pending CI)
+- Commits: the `P9-*` commits on `p9-judge-followups` (see `git log main..p9-judge-followups`)
+- Acceptance:
+  - Python: `ruff check .` clean; `mypy engine api` clean; `tests/test_failover_twin.py` 7 passed; `tests/test_lab.py` 10 passed; `tests/test_api_twin.py` 5 passed (twin route, lab route, fixture coverage).
+  - Full suite before the review fixes (`CITYRISK_SKIP_PERF=1`): 620 passed, 3 failed, 2 skipped. The failures: `test_every_number_has_badge` (mine: twin and lab ASSUMPTION badge details were not an allowed form; fixed to `config/twin.json: <key>` and `config/lab_events.yaml: <key>`, and the prefixes added to the smoke walker) and `test_health` / `test_startup_offline_under_20s` (startup 23-96 s against a 20 s limit on this Windows machine; not caused by P9). Re-run on the badge-fixed code (smoke, twin, lab, architecture, config): 168 passed, 2 failed (only the two startup-time checks).
+  - Frontend (Node 20.18.1, portable, `npm ci`): `tsc -b` exit 0, `eslint .` exit 0, `prettier --check` clean, `vitest run` 48 passed (7 files, includes the 'provenance mark beside every number' test with the new panel). `npm run build`, `gen:api` and the Playwright e2e suite were not run. The TwinCard and LabAttack panel were type-checked and rendered inside `App.test.tsx`, but not clicked in a real browser.
+  - `test_plan_runtime` (limit 20 s) fails on this Windows machine at about 85 s, **on `main` and on this branch alike** (pre-existing; measured with the branch's tracked changes stashed). Use `CITYRISK_SKIP_PERF=1`; the 20 s figure needs a faster machine.
+- Produced:
+  - Failover twin (what-if only, not a planner action): `config/twin.json` (`failover_restore_hours` 2, `effort_hours` 6, both ASSUMPTIONs), `engine/twin.py` (`apply_twin`, `run_twin_whatif`), `engine/whatif.py::compare_states` (extracted from `run_whatif`, same numbers), `cityrisk.config.load_twin`, `POST /api/twin`, `api/routers/twin.py`, asset-drawer `TwinCard` in `web/src/sheet/AssetSheet.tsx`, mock handler and `web/mock/fixtures/twins.json` (recorded from the real engine, all 90 assets).
+  - Lab replay (recorded, never live): `scripts/lab/` (`plc_sim.py`, `attacker.py`, `record.py`, `README.md`), `config/lab_events.yaml`, `data/lab/lab_attack.json` + `manifest.json`, `engine/lab.py` (`load_recording`, `lab_timeline`), `cityrisk.config.load_lab`, `GET /api/lab`, `api/routers/lab.py`. Dashboard: `web/src/panels/LabAttack.tsx` (section `#lab` in `App.tsx`), `useLab`, `api.lab`, mock `web/mock/fixtures/lab.json` (recorded from the real route).
+  - `config/actions.json`, the planner, `/api/plan` and `/api/actions` are unchanged; precomputed results are unchanged.
+- Deviations from research.md: D-901 (a "digital twin" is built as a what-if failover action; §9.6 lists it as not built), D-902 (lab attack is a recording; event LRs are hand-set ASSUMPTIONs, no MODEL badge).
+- Shared files touched: `tests/test_api_smoke.py` (documented-route count 16 to 18, `/api/twin` and `/api/lab` covered, both added to the badge walker), `web/src/api/openapi.json` (regenerated with `python -m api.openapi_export`), `web/src/api/types.ts`, `web/src/api/client.ts`, `web/src/api/hooks.ts`, `web/mock/handlers.ts`, `api/main.py`, `api/schemas.py`, `cityrisk/config.py`, `docs/phases/defects.md`. Dependencies added: none.
+- Defects: opened D-901, D-902 (both RESOLVED; see `defects.md`).
+- Review on the owner's side (macOS, Node 24, 2026-11-01): `make lint` clean; `make test` 755 passed, 0 failed (the three Windows failures do not reproduce); web `tsc`, ESLint, Prettier clean, `npm test` 63 passed; Playwright 14/14 against the real API after one test fix (the Live chart count now excludes the lab card's own line); `types.gen.ts` regenerated (CI's generated-types check would have failed); the new panels use `text-ink2`, not `text-ink3` (owner's rule, P6-R4); `plan.md` moved to `docs/phases/plan_p9.md`; bundle rebuilt; AI co-author trailers removed from the commit messages before the PR.
+- Open for next:
+  - Regenerate `web/src/api/types.gen.ts` with `npm run gen:api` once Node is available (it already lagged `openapi.json` for `/plan`, `/uncertainty`, D-604), then replace the hand-typed `TwinOut` and `LabOut`.
+  - When P5-1/P5-2 land, fold the lab timeline into `/timeline` or keep `/api/lab` as is.
+  - Demo wording: the twin and the lab numbers are ASSUMPTIONs on the synthetic city; say "recorded", "modelled replica", never "live" or "validated".
+  - The lab recording regenerates byte-identically with `python -m scripts.lab.record`; re-record only when `scripts/lab/attacker.py` changes.
+  - Review fixes (reviewer agent): `/api/lab` cache now keyed on override values and the recording sha256; a bad LR gives 422; `read_victim_log` validates events; the toy PLC survives malformed requests.
+  - The real two-VM VirtualBox recording was not made (decision: the in-process recording is enough); the recipe is in `scripts/lab/README.md`.

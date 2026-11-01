@@ -1,0 +1,12 @@
+# Lab replay (defects D-902). Every number is an ASSUMPTION: a likelihood ratio per victim-side
+# event, chosen by hand, inside lr_clip. NOT learned, and never trained on labels from our own
+# generator or lab (CLAUDE.md). The lab victim stands for the city asset named below.
+asset_id: WTR-004
+tick_seconds: 10    # lab clock: seconds per tick of the recording
+events:
+  connect: 1.0          # a TCP session alone is not evidence
+  login_failed: 1.5     # one failed login is weak evidence
+  rejected: 1.2         # command refused before login
+  default_cred_ok: 8.0  # vendor default accepted: strong evidence of an intruder
+  register_read: 2.0
+  register_write: 15.0  # unauthorised write to a process register

@@ -289,6 +289,37 @@ def load_actions() -> list[Action]:
     return list(ActionsFile.model_validate(raw).actions)
 
 
+class Twin(_Cfg):
+    """config/twin.json: the failover-twin what-if action (both numbers are ASSUMPTIONS)."""
+
+    id: Annotated[str, Field(pattern=r"^[a-z_]+$")]
+    effort_hours: PosFloat
+    failover_restore_hours: PosFloat
+    description: str
+
+
+class TwinFile(_Cfg):
+    comment: str = Field(alias="_comment")
+    twin: Twin
+
+
+def load_twin() -> Twin:
+    raw = json.loads((config_dir() / "twin.json").read_text(encoding="utf-8"))
+    return TwinFile.model_validate(raw).twin
+
+
+class LabConfig(_Cfg):
+    """config/lab_events.yaml: hand-set event likelihood ratios for the lab replay (ASSUMPTIONs)."""
+
+    asset_id: str
+    tick_seconds: PosFloat
+    events: dict[str, PosFloat]
+
+
+def load_lab() -> LabConfig:
+    return LabConfig.model_validate(_yaml(config_dir() / "lab_events.yaml"))
+
+
 def load_controls() -> Controls:
     raw = json.loads((config_dir() / "controls.json").read_text(encoding="utf-8"))
     return Controls.model_validate(raw)

@@ -1,0 +1,5762 @@
+{
+ "HLT-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 23.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 19.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 14.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 20.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 20.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-011": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-011",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 16.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "HLT-012": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "HLT-012",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17414003.367192
+  },
+  "applies": true,
+  "asset_id": "ICC-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -460510.0895999968
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -2.5763503477349823
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 12845.858214758473
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ICC-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17861241.486192
+  },
+  "applies": true,
+  "asset_id": "ICC-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -13271.970599997789
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.07425080762103024
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 349.9862249077128
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 5.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17840178.870791998
+  },
+  "applies": true,
+  "asset_id": "ICC-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -34334.585999999195
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.19208682844988245
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 824.8280999266492
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17868705.695791997
+  },
+  "applies": true,
+  "asset_id": "ICC-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -5807.76099999994
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.03249185503168532
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 151.23600840548355
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ICC-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17772596.778192
+  },
+  "applies": true,
+  "asset_id": "ICC-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -101916.67859999835
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.5701787567329383
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 2731.7041444755855
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17658558.384792
+  },
+  "applies": true,
+  "asset_id": "ICC-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -215955.0719999969
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -1.2081731484441487
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 4823.644546450439
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ICC-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17799125.784792
+  },
+  "applies": true,
+  "asset_id": "ICC-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -75387.67199999839
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.42176069397487526
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 1829.2369050243394
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 5.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-011": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17656860.624792
+  },
+  "applies": true,
+  "asset_id": "ICC-011",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -217652.83199999854
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -1.2176713650199766
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 5541.844942201526
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-012": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17820978.843792
+  },
+  "applies": true,
+  "asset_id": "ICC-012",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -53534.61299999803
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.29950249067985585
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 1334.9530154112979
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-013": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17869779.977172
+  },
+  "applies": true,
+  "asset_id": "ICC-013",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -4733.479619998485
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.026481725678523835
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 127.77333947792897
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ICC-014": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17870606.933792
+  },
+  "applies": true,
+  "asset_id": "ICC-014",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -3906.522999998182
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.021855269008811944
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 117.53074273138749
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874499.084392
+  },
+  "applies": true,
+  "asset_id": "ITS-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -14.372399996966124
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -8.040722356839798e-05
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 1.8602407270997348
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 4.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ITS-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ITS-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ITS-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ITS-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "ITS-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "ITS-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 4.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 4.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 11981495.929032002
+  },
+  "applies": true,
+  "asset_id": "PWR-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -5893017.527759995
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -32.968827610358
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 570520.3364083917
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 24.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 21.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 9.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 17.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 15.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 16.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 14.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-011": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-011",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-012": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-012",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-013": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-013",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-014": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-014",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-015": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-015",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-016": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-016",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 9.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-017": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-017",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 18.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-018": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-018",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-019": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-019",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "PWR-020": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "PWR-020",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 13618461.759991998
+  },
+  "applies": true,
+  "asset_id": "TEL-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -4256051.696799999
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -23.810727531622828
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 122056.26474609022
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 9.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 8.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 7.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TEL-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TEL-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 22.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 21.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 10.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 6.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 13.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 14.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-011": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-011",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 11.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "TRN-012": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "TRN-012",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 9.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-001": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-001",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 32.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-002": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-002",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 23.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-003": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-003",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 20.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-004": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 14068464.493991999
+  },
+  "applies": true,
+  "asset_id": "WTR-004",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -3806048.962799998
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -21.293161192892594
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 170772.8151731649
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 24.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-005": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17821433.912391998
+  },
+  "applies": true,
+  "asset_id": "WTR-005",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -53079.54439999908
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.2969565830606136
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 14744.159776498023
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 13.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-006": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-006",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 14.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-007": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-007",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 42.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-008": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-008",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 12.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-009": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874304.296791997
+  },
+  "applies": true,
+  "asset_id": "WTR-009",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": -209.160000000149
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": -0.001170157724884377
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 209.16
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 13.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-010": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-010",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 17.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-011": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-011",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 15.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-012": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-012",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 13.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-013": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-013",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 22.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-014": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-014",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 32.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-015": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-015",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 46.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ },
+ "WTR-016": {
+  "after": {
+   "badge": {
+    "detail": "city risk after actions (common random numbers); cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "applies": true,
+  "asset_id": "WTR-016",
+  "assumptions_overridden": [],
+  "before": {
+   "badge": {
+    "detail": "city risk; cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor",
+    "kind": "GRAPH"
+   },
+   "value": 17874513.456791997
+  },
+  "delta": {
+   "badge": {
+    "detail": "after - before, common random numbers",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_pct": {
+   "badge": {
+    "detail": "100 x delta / before",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "delta_se": {
+   "badge": {
+    "detail": "paired standard error over trials",
+    "kind": "GRAPH"
+   },
+   "value": 0.0
+  },
+  "effort_hours": {
+   "badge": {
+    "detail": "config/twin.json: effort_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 6.0
+  },
+  "restore_hours_after": {
+   "badge": {
+    "detail": "config/twin.json: failover_restore_hours",
+    "kind": "ASSUMPTION"
+   },
+   "value": 2.0
+  },
+  "restore_hours_before": {
+   "badge": {
+    "detail": "asset restore_time_hours",
+    "kind": "SYNTHETIC"
+   },
+   "value": 24.0
+  },
+  "scenario": "baseline",
+  "seed": 42,
+  "trials": 5000
+ }
+}

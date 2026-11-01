@@ -22,6 +22,7 @@ import { Num } from '../components/Num'
 import { ProvenanceMark } from '../components/ProvenanceMark'
 import { fmtPct, fmtPhe, fmtProbFine, fmtUrgency, SECTOR_LABEL } from '../format'
 import { useTokens } from '../graph/tokens'
+import { LabAttack } from '../panels/LabAttack'
 import { useActivity } from '../state/activity'
 import { useSelection } from '../state/selection'
 import { clearHashParams, useHashParams } from '../useHashParams'
@@ -596,6 +597,14 @@ export function LivePage() {
           <AtStake id={target} />
         </div>
       </div>
+
+      <Card
+        id="lab"
+        title="Recorded lab attack"
+        subtitle="A scripted attack on a toy controller, recorded once and replayed here. Not live."
+      >
+        <LabAttack />
+      </Card>
     </>
   )
 }

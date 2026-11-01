@@ -8,7 +8,7 @@
  */
 import { delay, http, HttpResponse } from 'msw'
 import type { components } from '../src/api/types.gen'
-import type { Num, ReplayStartRequest } from '../src/api/types'
+import type { LabOut, Num, ReplayStartRequest, TwinOut } from '../src/api/types'
 
 type W = components['schemas']
 
@@ -125,6 +125,21 @@ export const handlers = [
     const id = String(params.id)
     if (!files[`./fixtures/cascade/${id}.json`]) return notFound(`unknown asset ${id}`)
     return HttpResponse.json(await fixture(`cascade/${id}.json`))
+  }),
+
+  http.get('/api/lab', async () => {
+    await delay(150)
+    // Mock limit: recorded on the baseline city; other scenarios reuse it.
+    return HttpResponse.json(await fixture<LabOut>('lab.json'))
+  }),
+
+  http.post('/api/twin', async ({ request }) => {
+    const body = (await request.json()) as { asset_id: string }
+    await delay(150)
+    // Mock limit: recorded from the real engine on the baseline city; other scenarios reuse it.
+    const table = await fixture<Record<string, TwinOut>>('twins.json')
+    const found = table[body.asset_id]
+    return found ? HttpResponse.json(found) : notFound(`unknown asset ${body.asset_id}`)
   }),
 
   http.post('/api/whatif', async ({ request }) => {

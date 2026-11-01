@@ -132,7 +132,7 @@ test('live detection streams readings with their provenance', async ({ page }) =
     const first = await banner.textContent()
     await expect(banner).not.toHaveText(first ?? '', { timeout: 8000 })
   }
-  await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
+  await expect(page.locator('path.recharts-line-curve:not(#lab *)')).toHaveCount(2) // the lab card draws its own
   expect(await bareNumbers(page)).toEqual([])
   // Leave no replay running: a second one on the same asset is refused with a 409.
   await page.getByRole('button', { name: 'Stop' }).click()

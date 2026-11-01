@@ -179,6 +179,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab */
+        get: operations["lab_api_lab_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/model-card": {
         parameters: {
             query?: never;
@@ -352,6 +369,23 @@ export interface paths {
         get: operations["get_timeline_api_timeline_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/twin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Twin */
+        post: operations["twin_api_twin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -917,6 +951,50 @@ export interface components {
             /** Date Added */
             date_added: string;
         };
+        /** LabOut */
+        LabOut: {
+            /** Asset Id */
+            asset_id: string;
+            /**
+             * Assumptions Overridden
+             * @description session override keys
+             */
+            assumptions_overridden: string[];
+            /** Points */
+            points: components["schemas"]["LabPointOut"][];
+            /** Scenario */
+            scenario: string;
+            /** Seed */
+            seed: number;
+            /**
+             * Sha256
+             * @description checksum of the recording, as in data/lab/manifest.json
+             */
+            sha256: string;
+            /**
+             * Source
+             * @description how the recording was made; always a recording, never live
+             */
+            source: string;
+            tick_seconds: components["schemas"]["Number"];
+            /** Trials */
+            trials: number;
+        };
+        /** LabPointOut */
+        LabPointOut: {
+            city_risk: components["schemas"]["Number"];
+            /**
+             * Event
+             * @description the recorded event that set this tick's LR, if any
+             */
+            event: string | null;
+            lr: components["schemas"]["Number"];
+            /** @description P(a) = p_local x Reach, as on the asset sheet */
+            p: components["schemas"]["Number"];
+            /** @description device's own exploit chance after the LR update */
+            p_entry: components["schemas"]["Number"];
+            t_s: components["schemas"]["Number"];
+        };
         /** ModelCardOut */
         ModelCardOut: {
             /** Markdown */
@@ -1303,6 +1381,46 @@ export interface components {
             /** Warnings */
             warnings: string[];
             weakness_floor: components["schemas"]["Number"];
+        };
+        /** TwinIn */
+        TwinIn: {
+            /** Asset Id */
+            asset_id: string;
+            /** Assumption Overrides */
+            assumption_overrides?: {
+                [key: string]: number;
+            } | null;
+            /** Scenario */
+            scenario?: string | null;
+        };
+        /** TwinOut */
+        TwinOut: {
+            after: components["schemas"]["Number"];
+            /**
+             * Applies
+             * @description False when the asset already restores within the twin time
+             */
+            applies: boolean;
+            /** Asset Id */
+            asset_id: string;
+            /**
+             * Assumptions Overridden
+             * @description session and request override keys
+             */
+            assumptions_overridden: string[];
+            before: components["schemas"]["Number"];
+            delta: components["schemas"]["Number"];
+            delta_pct: components["schemas"]["Number"];
+            delta_se: components["schemas"]["Number"];
+            effort_hours: components["schemas"]["Number"];
+            restore_hours_after: components["schemas"]["Number"];
+            restore_hours_before: components["schemas"]["Number"];
+            /** Scenario */
+            scenario: string;
+            /** Seed */
+            seed: number;
+            /** Trials */
+            trials: number;
         };
         /** UncertaintyOut */
         UncertaintyOut: {
@@ -1761,6 +1879,38 @@ export interface operations {
             };
         };
     };
+    lab_api_lab_get: {
+        parameters: {
+            query?: {
+                /** @description Scenario to read (a directory under data/city/); default: the served one */
+                scenario?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     model_card_api_model_card_get: {
         parameters: {
             query?: never;
@@ -2050,6 +2200,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    twin_api_twin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinOut"];
                 };
             };
             /** @description Validation Error */

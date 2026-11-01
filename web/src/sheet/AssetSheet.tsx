@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, describeError } from '../api/client'
-import { useAsset, useAssets, useCascade, useExplain, useWhatIf } from '../api/hooks'
+import { useAsset, useAssets, useCascade, useExplain, useTwin, useWhatIf } from '../api/hooks'
 import type { ActionRef, AssetDetail, Num as ApiNum, WhatIfOut } from '../api/types'
 import { Icon } from '../components/Icon'
 import { Num } from '../components/Num'
@@ -312,6 +312,89 @@ function Why({ a }: { a: AssetDetail }) {
   )
 }
 
+/**
+ * Failover twin (P9, defects.md D-901): an isolated standby that takes over when this asset is
+ * compromised. A what-if outside the planner; its restore time and effort are assumptions
+ * (config/twin.json), and the card says so. Numbers come from POST /api/twin and are never
+ * derived here.
+ */
+function TwinCard({ a }: { a: AssetDetail }) {
+  const twin = useTwin()
+  const { log } = useActivity()
+  const r = twin.data
+  const current = r && r.asset_id === a.asset_id ? r : null
+
+  function run() {
+    twin.mutate(a.asset_id, {
+      onSuccess: (res) =>
+        log({
+          kind: 'whatif',
+          title: `Failover twin: ${a.name}`,
+          effect: res.delta_pct,
+          effectFormat: 'pct',
+          source: 'GRAPH',
+          assetId: a.asset_id,
+          status: 'Applied',
+        }),
+    })
+  }
+
+  return (
+    <div className="mb-4 rounded-r2 border border-line p-3 text-[13.5px]" data-testid="twin-card">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="font-medium">Failover twin</div>
+          <p className="mt-0.5 text-ink2">
+            An isolated standby takes over if this asset is compromised. A modelled replica, not a
+            real clone.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={run}
+          disabled={twin.isPending}
+          className="shrink-0 rounded-r2 border border-line2 px-3 py-1.5 text-ink hover:bg-hover disabled:opacity-40"
+        >
+          {twin.isPending ? 'Running…' : 'Run twin'}
+        </button>
+      </div>
+      {twin.isError ? (
+        <p role="alert" className="mt-2 text-risk">
+          {describeError(twin.error, 'The twin could not be calculated')}
+        </p>
+      ) : null}
+      {current ? (
+        <div className="mt-3" aria-live="polite">
+          {current.applies ? (
+            <>
+              <div>
+                Down for <Num n={current.restore_hours_before} format={fmtHours} /> →{' '}
+                <Num n={current.restore_hours_after} format={fmtHours} /> after a compromise.
+              </div>
+              <div className="mt-1">
+                City risk <Num n={current.before} format={fmtPhe} unit="PHE" /> →{' '}
+                <Num n={current.after} format={fmtPhe} unit="PHE" />{' '}
+                <span className="font-medium text-good">
+                  <Num n={current.delta_pct} format={(v) => fmtPct(v, 1, true)} />
+                </span>
+              </div>
+              <div className="mt-1 text-ink2">
+                About <Num n={current.effort_hours} format={fmtHours} /> of work to set up.
+              </div>
+            </>
+          ) : (
+            <p className="text-ink2">
+              This asset already restores within the twin's failover time (
+              <Num n={current.restore_hours_after} format={fmtHours} />
+              ), so a twin adds nothing here.
+            </p>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 /** How many candidate fixes "Compare" runs. Each is one /whatif call (about 0.1 s). */
 const COMPARE_MAX = 12
 
@@ -390,6 +473,7 @@ function Fixes({ a }: { a: AssetDetail }) {
   const res = whatif.data
   return (
     <div>
+      <TwinCard a={a} />
       {allowed.length > 0 ? (
         <div className="mb-3 flex items-center justify-between gap-3 text-[13.5px] text-ink2">
           <span>

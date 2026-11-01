@@ -1,0 +1,45 @@
+{
+ "events": [
+  {
+   "event": "connect",
+   "tick": 0
+  },
+  {
+   "event": "login_failed",
+   "tick": 1
+  },
+  {
+   "event": "login_failed",
+   "tick": 2
+  },
+  {
+   "event": "login_failed",
+   "tick": 3
+  },
+  {
+   "event": "login_failed",
+   "tick": 4
+  },
+  {
+   "event": "default_cred_ok",
+   "tick": 7
+  },
+  {
+   "event": "register_read",
+   "tick": 9
+  },
+  {
+   "event": "register_read",
+   "tick": 10
+  },
+  {
+   "event": "register_write",
+   "tick": 13
+  },
+  {
+   "event": "register_write",
+   "tick": 14
+  }
+ ],
+ "source": "scripts/lab: scripted attacker vs FakePLC, in-process, lab clock"
+}
