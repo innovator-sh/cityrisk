@@ -40,6 +40,8 @@ interface Props {
   focus?: string[] | null
   onSelect: (id: string | null) => void
   renderTip?: (id: string) => ReactNode
+  /** Pixels on the left kept clear for overlay panels. */
+  insetLeft?: number
   children?: ReactNode
 }
 
@@ -50,9 +52,32 @@ interface Box {
   h: number
 }
 /** Whole-city view: extra sea on the west keeps the legend off the land. */
-const FULL: Box = { x: -250, y: -12, w: W + 250, h: H + 24 }
-const ASPECT = FULL.h / FULL.w
+/** The coast with a strip of sea (and the internet origin offshore): what "whole city" frames. */
+const LAND_BOX = { x0: 52, x1: 915, y0: -6, y1: H + 6 }
 const MIN_W = W / 4
+
+/**
+ * The whole-city view for a container of this size: the land box fills the space right of
+ * `inset` pixels (where overlay panels sit), centred across and anchored to the top (spare height
+ * falls to the harbour in the south), and the view box takes the container's
+ * aspect so nothing is letterboxed.
+ */
+function fitBox(size: { w: number; h: number } | null, inset: number): Box {
+  const lw = LAND_BOX.x1 - LAND_BOX.x0
+  const lh = LAND_BOX.y1 - LAND_BOX.y0
+  if (!size || size.w < 80 || size.h < 80) return { x: LAND_BOX.x0, y: LAND_BOX.y0, w: lw, h: lh }
+  const pad = 14
+  const availW = Math.max(80, size.w - inset - 2 * pad)
+  const availH = Math.max(80, size.h - 2 * pad)
+  const s = Math.min(availW / lw, availH / lh)
+  const extraX = (availW - lw * s) / 2
+  return {
+    x: LAND_BOX.x0 - (inset + pad + extraX) / s,
+    y: LAND_BOX.y0 - pad / s, // anchored north: the city runs on past the top edge
+    w: size.w / s,
+    h: size.h / s,
+  }
+}
 
 /** Bend a segment slightly so attack hops read as arcs, not as the straight network links. */
 function arc(a: [number, number], b: [number, number], bend = 0.16) {
@@ -171,26 +196,49 @@ export function CityMap({
   focus,
   onSelect,
   renderTip,
+  insetLeft = 0,
   children,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const [vb, setVb] = useState<Box>(FULL)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const full = useMemo(() => fitBox(size, insetLeft), [size, insetLeft])
+  const fullRef = useRef(full)
+  fullRef.current = full
+  const [vb, setVb] = useState<Box>(full)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const read = () => {
+      const r = el.getBoundingClientRect()
+      setSize((s) =>
+        s && Math.abs(s.w - r.width) < 1 && Math.abs(s.h - r.height) < 1
+          ? s
+          : { w: r.width, h: r.height },
+      )
+    }
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const anim = useRef(0)
   const vbRef = useRef(vb)
   vbRef.current = vb
   const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean } | null>(null)
   const byId = useMemo(() => new Map(assets.map((a) => [a.id, a])), [assets])
-  const k = vb.w / FULL.w // markers and text keep their on-screen size while zooming
+  const k = vb.w / full.w // markers and text keep their on-screen size while zooming
 
   const clamp = useCallback((b: Box): Box => {
-    const w = Math.min(FULL.w, Math.max(MIN_W, b.w))
-    const h = w * ASPECT
+    const F = fullRef.current
+    const w = Math.min(F.w, Math.max(MIN_W, b.w))
+    const h = w * (F.h / F.w)
     return {
       w,
       h,
-      x: Math.min(FULL.x + FULL.w - w, Math.max(FULL.x, b.x)),
-      y: Math.min(FULL.y + FULL.h - h, Math.max(FULL.y, b.y)),
+      x: Math.min(F.x + F.w - w, Math.max(F.x, b.x)),
+      y: Math.min(F.y + F.h - h, Math.max(F.y, b.y)),
     }
   }, [])
 
@@ -221,7 +269,9 @@ export function CityMap({
   useEffect(() => {
     const pts = (focus ?? []).map((id) => byId.get(id)).filter((a): a is MapAsset => !!a)
     if (pts.length === 0) {
-      animateTo(FULL)
+      cancelAnimationFrame(anim.current) // a frame set before the size was known
+      if (size) setVb(full)
+      else animateTo(full)
       return
     }
     const xs = pts.map((p) => p.x).concat(path?.hops.length ? [INTERNET[0]] : [])
@@ -230,11 +280,12 @@ export function CityMap({
     const x1 = Math.max(...xs) + 260 // labels run to the right of their markers
     const y0 = Math.min(...ys) - 110
     const y1 = Math.max(...ys) + 110
-    const w = Math.max(x1 - x0, (y1 - y0) / ASPECT, MIN_W * 1.6)
-    const h = w * ASPECT
+    const aspect = full.h / full.w
+    const w = Math.max(x1 - x0, (y1 - y0) / aspect, MIN_W * 1.6)
+    const h = w * aspect
     animateTo(clamp({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-frame only when the story changes
-  }, [focusKey, byId])
+  }, [focusKey, byId, full])
 
   useEffect(() => {
     const el = svgRef.current
@@ -248,17 +299,25 @@ export function CityMap({
       const px = cur.x + (e.clientX - r.left) * scale - (r.width * scale - cur.w) / 2
       const py = cur.y + (e.clientY - r.top) * scale - (r.height * scale - cur.h) / 2
       const f = Math.exp(e.deltaY * 0.0015)
-      const w = Math.min(FULL.w, Math.max(MIN_W, cur.w * f))
+      const F = fullRef.current
+      const w = Math.min(F.w, Math.max(MIN_W, cur.w * f))
       const ratio = w / cur.w
-      setVb(clamp({ x: px - (px - cur.x) * ratio, y: py - (py - cur.y) * ratio, w, h: w * ASPECT }))
+      setVb(
+        clamp({
+          x: px - (px - cur.x) * ratio,
+          y: py - (py - cur.y) * ratio,
+          w,
+          h: w * (F.h / F.w),
+        }),
+      )
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
   }, [clamp])
 
   const zoomBy = (f: number) => {
-    const w = Math.min(FULL.w, Math.max(MIN_W, vb.w * f))
-    const h = w * ASPECT
+    const w = Math.min(full.w, Math.max(MIN_W, vb.w * f))
+    const h = w * (full.h / full.w)
     animateTo(clamp({ x: vb.x + (vb.w - w) / 2, y: vb.y + (vb.h - h) / 2, w, h }))
   }
 
@@ -279,7 +338,11 @@ export function CityMap({
   const tipAsset = hover ? byId.get(hover.id) : undefined
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-sea" data-testid="city-map">
+    <div
+      ref={wrapRef}
+      className="relative h-full w-full overflow-hidden bg-sea"
+      data-testid="city-map"
+    >
       <svg
         ref={svgRef}
         viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
@@ -360,8 +423,8 @@ export function CityMap({
             fontSize={13 * k}
             letterSpacing={2.6 * k}
             fill="var(--ink3)"
-            opacity={0.55}
-            style={{ textTransform: 'uppercase', fontWeight: 500 }}
+            opacity={0.85}
+            style={{ textTransform: 'uppercase', fontWeight: 600 }}
           >
             {l.text}
           </text>
@@ -374,7 +437,7 @@ export function CityMap({
             textAnchor="middle"
             fontSize={15 * k}
             fill="var(--ink3)"
-            opacity={0.6}
+            opacity={0.85}
             fontStyle="italic"
             transform={
               l.text === 'Creek'
@@ -635,7 +698,7 @@ export function CityMap({
           aria-label="Show the whole city"
           title="Whole city"
           className="h-8 w-8 border-t border-line text-[11px] text-ink2 hover:bg-hover hover:text-ink"
-          onClick={() => animateTo(FULL)}
+          onClick={() => animateTo(full)}
         >
           ⤢
         </button>

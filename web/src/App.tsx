@@ -8,6 +8,7 @@ import { Topbar } from './layout/Topbar'
 import { LivePage } from './pages/LivePage'
 import { ModelPage } from './pages/ModelPage'
 import { PrioritiesPage } from './pages/PrioritiesPage'
+import { StartPage } from './pages/StartPage'
 import { AssetSheet } from './sheet/AssetSheet'
 import { ActivityProvider, useActivity } from './state/activity'
 import { SelectionProvider } from './state/selection'
@@ -62,6 +63,7 @@ function Page({ route }: { route: Route }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[1180px] px-10 pb-20 pt-10">
+        {route === 'start' ? <StartPage /> : null}
         {route === 'priorities' ? <PrioritiesPage /> : null}
         {route === 'live' ? <LivePage /> : null}
         {route === 'model' ? <ModelPage /> : null}
@@ -77,7 +79,7 @@ function Shell() {
   return (
     <div className="flex h-screen flex-col overflow-hidden">
       <Topbar />
-      <div className="grid min-h-0 flex-1 grid-cols-[238px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[238px_minmax(0,1fr)] max-[1360px]:grid-cols-[64px_minmax(0,1fr)]">
         <Nav route={route} />
         <main className="min-h-0 min-w-0">
           <PanelBoundary name={route}>

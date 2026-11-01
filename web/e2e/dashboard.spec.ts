@@ -87,12 +87,13 @@ test.describe('priorities', () => {
     await expect(page.locator('tr[data-asset]').last()).toContainText('Corporate Mail Server 1')
     await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
     await expect(page.getByTestId('plan-outcome')).toContainText('CityRisk plan')
+    await expect(page.getByTestId('work-plan').locator('li')).toHaveCount(6)
     expect(await bareNumbers(page)).toEqual([])
   })
 
   test('applying the narrative segment fix gives a negative delta', async ({ page }) => {
-    await page.getByLabel('Action').selectOption('segment')
-    await page.getByLabel('Link').selectOption('PWR-002->WTR-002')
+    await page.getByLabel('Action', { exact: true }).selectOption('segment')
+    await page.getByLabel('Link', { exact: true }).selectOption('PWR-002->WTR-002')
     await page.getByRole('button', { name: 'Apply' }).click()
     const result = page.getByTestId('whatif-result')
     await expect(result).toBeVisible()
@@ -122,19 +123,34 @@ test.describe('priorities', () => {
 test('live detection streams readings with their provenance', async ({ page }) => {
   await page.goto('/#/live')
   await page.getByRole('button', { name: 'Start the replay' }).click()
-  const tiles = page.getByTestId('live-tiles')
+  const banner = page.getByTestId('live-banner')
   // MODEL against the real API; the mock's recorded series is the synthetic stream (SYNTHETIC).
-  await expect(tiles.locator(REAL ? '[data-badge="MODEL"]' : '[data-badge]').first()).toBeVisible({
+  await expect(banner.locator(REAL ? '[data-badge="MODEL"]' : '[data-badge]').first()).toBeVisible({
     timeout: 5000,
   })
   if (!REAL) {
-    const first = await tiles.textContent()
-    await expect(tiles).not.toHaveText(first ?? '', { timeout: 8000 })
+    const first = await banner.textContent()
+    await expect(banner).not.toHaveText(first ?? '', { timeout: 8000 })
   }
+  await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
   expect(await bareNumbers(page)).toEqual([])
   // Leave no replay running: a second one on the same asset is refused with a 409.
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('button', { name: /Start the replay|Replay again/ })).toBeVisible()
+})
+
+test('a role shortcut on the Start screen launches the attack simulation', async ({ page }) => {
+  await page.goto('/#/start')
+  await page.getByRole('radio', { name: /City CISO/ }).click()
+  await expect(page.getByRole('link', { name: /City CISO/ })).toBeVisible()
+  await page
+    .getByTestId('role-shortcuts')
+    .getByRole('button', { name: /Run an attack on the riskiest asset/ })
+    .click()
+  await expect(page.getByTestId('sim-story').getByText(/Valid Accounts/)).toBeVisible({
+    timeout: 8000,
+  })
+  await expect(page).toHaveURL(/#\/$/)
 })
 
 test('the model screen shows the marks, the model gates and the settings', async ({ page }) => {

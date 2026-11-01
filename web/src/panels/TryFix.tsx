@@ -120,7 +120,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
     <section id="try">
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
-          <label className="text-[13px] text-ink3" htmlFor="tf-action">
+          <label className="text-[13px] text-ink2" htmlFor="tf-action">
             Action
           </label>
           <select
@@ -139,10 +139,10 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
               </option>
             ))}
           </select>
-          {action ? <p className="text-[13px] text-ink3">{action.description}</p> : null}
+          {action ? <p className="text-[13px] text-ink2">{action.description}</p> : null}
           {action?.target === 'vuln' ? (
             <>
-              <label className="text-[13px] text-ink3" htmlFor="tf-asset">
+              <label className="text-[13px] text-ink2" htmlFor="tf-asset">
                 Asset
               </label>
               <select
@@ -165,7 +165,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
               </select>
             </>
           ) : null}
-          <label className="text-[13px] text-ink3" htmlFor="tf-target">
+          <label className="text-[13px] text-ink2" htmlFor="tf-target">
             {action?.target === 'edge'
               ? 'Link'
               : action?.target === 'dependency'
@@ -216,7 +216,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
                   <button
                     type="button"
                     aria-label={`Remove ${label(x)}`}
-                    className="text-ink3 hover:text-ink"
+                    className="text-ink2 hover:text-ink"
                     onClick={() => run(list.filter((y) => !same(x, y)))}
                   >
                     Remove
@@ -235,9 +235,9 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
             </div>
           ) : result ? (
             <div data-testid="whatif-result">
-              <div className="text-[13px] text-ink3">City risk after your fixes</div>
+              <div className="text-[13px] text-ink2">City risk after your fixes</div>
               <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                <span className="text-ink3">
+                <span className="text-ink2">
                   <Num n={result.before} format={fmtPhe} unit="PHE" />
                 </span>
                 <span aria-hidden>→</span>
@@ -253,7 +253,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
                 </span>
               </div>
               {result.changed_assets.length ? (
-                <p className="mt-3 text-[13px] text-ink3">
+                <p className="mt-3 text-[13px] text-ink2">
                   {result.changed_assets.length} assets became more or less likely to be
                   compromised.
                 </p>
@@ -266,7 +266,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
                   <p className="text-warn">{r.reason}</p>
                   {r.alternatives.length ? (
                     <div className="mt-2">
-                      <div className="text-ink3">Try instead:</div>
+                      <div className="text-ink2">Try instead:</div>
                       <div className="mt-1 flex flex-wrap gap-2">
                         {r.alternatives.map((alt) => (
                           <button
@@ -289,7 +289,7 @@ export function TryFix({ onApplied }: { onApplied?: () => void }) {
               {describeError(whatif.error, 'The what-if could not be calculated')}
             </p>
           ) : (
-            <p className="text-ink3">Apply a fix to see the effect on city risk.</p>
+            <p className="text-ink2">Apply a fix to see the effect on city risk.</p>
           )}
         </div>
       </div>

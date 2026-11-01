@@ -34,7 +34,7 @@ const TABS: { id: SheetTab; label: string }[] = [
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
-      <dt className="text-[13.5px] text-ink3">{label}</dt>
+      <dt className="text-[13.5px] text-ink2">{label}</dt>
       <dd className="text-right">{children}</dd>
     </div>
   )
@@ -44,7 +44,7 @@ const pctFmt = (v: number) => fmtPct(v, 1)
 
 function Brief({ id }: { id: string }) {
   const ex = useExplain(id)
-  if (ex.isLoading) return <p className="text-ink3">Writing the brief…</p>
+  if (ex.isLoading) return <p className="text-ink2">Writing the brief…</p>
   if (!ex.data) return null
   const g = ex.data.grounding
   return (
@@ -64,7 +64,7 @@ function Brief({ id }: { id: string }) {
         </p>
         <p className="mt-1">{ex.data.fix}</p>
       </div>
-      <p className="mt-2 text-[12px] text-ink3">
+      <p className="mt-2 text-[12px] text-ink2">
         {g.template_used ? 'Written from the engine’s results' : 'Written by the language model'};
         every number is checked against the engine
         {g.stripped ? ` (${g.stripped} sentence removed)` : ''}.
@@ -107,7 +107,7 @@ function Vulns({ a }: { a: AssetDetail }) {
   return (
     <table className="w-full border-collapse text-[13.5px]">
       <thead>
-        <tr className="border-b border-line2 text-left text-ink3">
+        <tr className="border-b border-line2 text-left text-ink2">
           <th className="pb-2 font-normal">Flaw</th>
           <th className="pb-2 text-right font-normal">CVSS</th>
           <th className="pb-2 text-right font-normal">Exploit chance</th>
@@ -119,7 +119,7 @@ function Vulns({ a }: { a: AssetDetail }) {
           <tr key={v.cve_id} className="border-b border-line align-top">
             <td className="py-2.5 pr-2">
               {v.cve_id}
-              <div className="text-ink3">
+              <div className="text-ink2">
                 Fix: {v.fix_type === 'none' ? 'none known' : v.fix_type}
               </div>
             </td>
@@ -130,7 +130,7 @@ function Vulns({ a }: { a: AssetDetail }) {
               {v.epss ? (
                 <Num n={v.epss} format={fmtProb} />
               ) : (
-                <span className="text-ink3">None</span>
+                <span className="text-ink2">None</span>
               )}
             </td>
             <td className="py-2.5 pl-3">
@@ -152,7 +152,7 @@ function Paths({ a }: { a: AssetDetail }) {
     <div className="space-y-6">
       {a.paths.map((p, i) => (
         <div key={i}>
-          <div className="mb-3 text-[13.5px] text-ink3">
+          <div className="mb-3 text-[13.5px] text-ink2">
             Path {i + 1}, likelihood <Num n={p.prob} format={fmtProb} />
           </div>
           <ol className="relative ml-3 border-l border-line2 pl-6">
@@ -162,7 +162,7 @@ function Paths({ a }: { a: AssetDetail }) {
                   {j + 1}
                 </span>
                 <div className="font-medium">{h.name ?? h.asset_id}</div>
-                <div className="text-[13px] text-ink3">
+                <div className="text-[13px] text-ink2">
                   {j > 0 ? (
                     <>
                       Link success <Num n={h.f_in} format={fmtProb} />,{' '}
@@ -187,8 +187,8 @@ function Cascade({ id }: { id: string }) {
     () => new Map((assets.data ?? []).map((x) => [x.asset_id, x.name])),
     [assets.data],
   )
-  if (cascade.isLoading) return <p className="text-ink3">Loading the cascade…</p>
-  if (!cascade.data) return <p className="text-ink3">No cascade is available.</p>
+  if (cascade.isLoading) return <p className="text-ink2">Loading the cascade…</p>
+  if (!cascade.data) return <p className="text-ink2">No cascade is available.</p>
   const steps = cascade.data.steps
   const step = steps[Math.min(k, steps.length - 1)]
   const worst = [...cascade.data.hours_lost]
@@ -201,7 +201,7 @@ function Cascade({ id }: { id: string }) {
         <Num n={cascade.data.impact} format={fmtPhe} unit="PHE" />.
       </p>
       <div className="mt-4 flex items-center gap-3 text-[13.5px]">
-        <label htmlFor="sheet-hours" className="text-ink3">
+        <label htmlFor="sheet-hours" className="text-ink2">
           Hours after
         </label>
         <input
@@ -218,7 +218,7 @@ function Cascade({ id }: { id: string }) {
       <p className="mt-2 text-[14px] text-ink2" aria-live="polite">
         {step.down.length} assets are down at this point.
       </p>
-      <h4 className="mb-2 mt-5 text-[13px] text-ink3">Down for longest</h4>
+      <h4 className="mb-2 mt-5 text-[13px] text-ink2">Down for longest</h4>
       <ul>
         {worst.map((h) => (
           <li
@@ -282,14 +282,14 @@ function Why({ a }: { a: AssetDetail }) {
               <Num n={r.n} format={fmtProb} />
             </div>
             <Bar value={r.n.value} max={1} />
-            {r.note ? <div className="mt-1 text-[12.5px] text-ink3">{r.note}</div> : null}
+            {r.note ? <div className="mt-1 text-[12.5px] text-ink2">{r.note}</div> : null}
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[12.5px] text-ink3">
+      <p className="mt-3 text-[12.5px] text-ink2">
         Assets are ranked by the city risk removed if secured, not by their own chance.
       </p>
-      <h4 className="mb-2 mt-6 text-[13px] text-ink3">Where the loss lands if this asset falls</h4>
+      <h4 className="mb-2 mt-6 text-[13px] text-ink2">Where the loss lands if this asset falls</h4>
       {sectors.length === 0 ? (
         <p className="text-[14px] text-ink2">
           No other service stops if only this asset falls. Its risk comes from what it lets an
@@ -391,7 +391,7 @@ function Fixes({ a }: { a: AssetDetail }) {
   return (
     <div>
       {allowed.length > 0 ? (
-        <div className="mb-3 flex items-center justify-between gap-3 text-[13.5px] text-ink3">
+        <div className="mb-3 flex items-center justify-between gap-3 text-[13.5px] text-ink2">
           <span>
             {allowed.length} fixes apply here.
             {allowed.length > COMPARE_MAX ? ` Compare checks the first ${COMPARE_MAX}.` : ''}
@@ -425,12 +425,12 @@ function Fixes({ a }: { a: AssetDetail }) {
                 >
                   <span>
                     <span className="block font-medium">{ACTION_LABEL[c.action.id]}</span>
-                    <span className="text-[13px] text-ink3">
+                    <span className="text-[13px] text-ink2">
                       {targetLabel(c.action.target)}, <Num n={c.effort} format={fmtHours} /> of work
                     </span>
                   </span>
                   {done ? (
-                    <span className={done.delta_pct.value < 0 ? 'text-good' : 'text-ink3'}>
+                    <span className={done.delta_pct.value < 0 ? 'text-good' : 'text-ink2'}>
                       <Num n={done.delta_pct} format={(v) => fmtPct(v, 1)} />
                     </span>
                   ) : null}
@@ -444,7 +444,7 @@ function Fixes({ a }: { a: AssetDetail }) {
       )}
       {blocked.length ? (
         <div className="mt-5 rounded-r2 bg-surface2 p-3 text-[13.5px]">
-          <p className="text-ink3">Not allowed for this asset</p>
+          <p className="text-ink2">Not allowed for this asset</p>
           <ul className="mt-1">
             {blocked.map((c) => (
               <li key={keyOf(c.action)} className="flex items-start justify-between gap-3 py-1.5">
@@ -482,7 +482,7 @@ function Fixes({ a }: { a: AssetDetail }) {
           {res.refusals.map((r) => (
             <div key={keyOf(r.action)} className="mt-3">
               <p className="text-warn">{r.reason}</p>
-              {r.alternatives.length ? <p className="mt-1 text-ink3">Try instead:</p> : null}
+              {r.alternatives.length ? <p className="mt-1 text-ink2">Try instead:</p> : null}
               <div className="mt-1 flex flex-wrap gap-2">
                 {r.alternatives.map((alt) => (
                   <button
@@ -535,7 +535,7 @@ export function AssetSheet() {
                 {a?.name ?? 'Loading…'}
               </h2>
               {a ? (
-                <p className="mt-0.5 text-[13.5px] text-ink3">
+                <p className="mt-0.5 text-[13.5px] text-ink2">
                   {SECTOR_LABEL[a.sector]} · {ZONE_LABEL[a.zone]}
                 </p>
               ) : null}
@@ -562,7 +562,7 @@ export function AssetSheet() {
                 role="tab"
                 aria-selected={tab === t.id || (t.id === 'overview' && tab === 'explain')}
                 onClick={() => setTab(t.id)}
-                className={`relative h-10 shrink-0 text-[14px] ${tab === t.id || (t.id === 'overview' && tab === 'explain') ? 'font-medium text-ink' : 'text-ink3 hover:text-ink'}`}
+                className={`relative h-10 shrink-0 text-[14px] ${tab === t.id || (t.id === 'overview' && tab === 'explain') ? 'font-medium text-ink' : 'text-ink2 hover:text-ink'}`}
               >
                 {t.label}
                 {tab === t.id || (t.id === 'overview' && tab === 'explain') ? (
@@ -573,7 +573,7 @@ export function AssetSheet() {
           </div>
         </header>
         <div className="flex-1 overflow-y-auto p-6">
-          {asset.isLoading ? <p className="text-ink3">Loading…</p> : null}
+          {asset.isLoading ? <p className="text-ink2">Loading…</p> : null}
           {asset.isError ? (
             <p role="alert" className="text-risk">
               This asset could not be loaded. Check that the API is running.

@@ -44,7 +44,7 @@ export function Glyph({
 }
 
 const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink3">{children}</p>
+  <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink2">{children}</p>
 )
 
 // ---- idle: launch a simulation, see where the risk is -------------------------------------------
@@ -124,7 +124,7 @@ function TopRisks({ assets, onPick }: { assets: AssetSummary[]; onPick: (id: str
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13.5px] font-medium">{a.name}</span>
-                <span className="block text-[12px] text-ink3">{SECTOR_LABEL[a.sector]}</span>
+                <span className="block text-[12px] text-ink2">{SECTOR_LABEL[a.sector]}</span>
               </span>
               <span className="text-[13.5px] font-medium">
                 <Num n={a.G_share} format={(v) => fmtPct(v, 1)} />
@@ -158,7 +158,7 @@ function AssetCard({
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[17px] font-semibold leading-snug">{asset.name}</h2>
-          <p className="text-[13px] text-ink3">
+          <p className="text-[13px] text-ink2">
             {SECTOR_LABEL[asset.sector]} · {ZONE_STEP[asset.zone]}
           </p>
         </div>
@@ -166,26 +166,26 @@ function AssetCard({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="rounded-r1 p-1 text-ink3 hover:bg-hover hover:text-ink"
+          className="rounded-r1 p-1 text-ink2 hover:bg-hover hover:text-ink"
         >
           <Icon name="x" />
         </button>
       </div>
       <dl className="mt-4 grid grid-cols-3 gap-3 border-y border-line py-3">
         <div>
-          <dt className="text-[12px] text-ink3">Chance of compromise</dt>
+          <dt className="text-[12px] text-ink2">Chance of compromise</dt>
           <dd className="mt-0.5 text-[16px] font-semibold">
             <Num n={asset.P} format={fmtProb} />
           </dd>
         </div>
         <div>
-          <dt className="text-[12px] text-ink3">Risk removed if secured</dt>
+          <dt className="text-[12px] text-ink2">Risk removed if secured</dt>
           <dd className="mt-0.5 text-[16px] font-semibold">
             <Num n={asset.G_share} format={(v) => fmtPct(v, 1)} />
           </dd>
         </div>
         <div>
-          <dt className="text-[12px] text-ink3">Fix within</dt>
+          <dt className="text-[12px] text-ink2">Fix within</dt>
           <dd className="mt-0.5 text-[16px] font-semibold">{fmtUrgency(asset.urgency)}</dd>
         </div>
       </dl>
@@ -232,12 +232,12 @@ function StepHead({
             ? 'bg-crit text-white'
             : state === 'done'
               ? 'bg-surface2 text-ink2 ring-1 ring-line2'
-              : 'bg-transparent text-ink3 ring-1 ring-line2'
+              : 'bg-transparent text-ink2 ring-1 ring-line2'
         }`}
       >
         {n}
       </span>
-      <h3 className={`text-[15px] font-semibold ${state === 'todo' ? 'text-ink3' : ''}`}>
+      <h3 className={`text-[15px] font-semibold ${state === 'todo' ? 'text-ink2' : ''}`}>
         {title}
       </h3>
     </div>
@@ -330,7 +330,7 @@ function Defend({
       ) : null}
       {links.length ? (
         <div>
-          <p className="text-[12.5px] text-ink3">Or harden a link on the way in</p>
+          <p className="text-[12.5px] text-ink2">Or harden a link on the way in</p>
           <ul className="mt-1.5 space-y-1.5">
             {links.map((l) => (
               <li key={`${l.src}-${l.dst}`} className="flex items-center gap-2 text-[13px]">
@@ -483,14 +483,14 @@ function Story({
                   >
                     <div className="flex items-baseline gap-2">
                       <span
-                        className={`text-[12px] font-semibold ${shown ? 'text-crit' : 'text-ink3'}`}
+                        className={`text-[12px] font-semibold ${shown ? 'text-crit' : 'text-ink2'}`}
                       >
                         {i + 1}
                       </span>
                       <span className="text-[13.5px] font-medium">
                         {h.name ?? a?.name ?? h.asset_id}
                       </span>
-                      <span className="text-[12px] text-ink3">{a ? ZONE_STEP[a.zone] : ''}</span>
+                      <span className="text-[12px] text-ink2">{a ? ZONE_STEP[a.zone] : ''}</span>
                     </div>
                     {shown ? (
                       <p className="mt-0.5 pl-4 text-[12.5px] leading-snug text-ink2">
@@ -501,7 +501,7 @@ function Story({
                 )
               })}
               {sim.path && !breakin ? (
-                <li className="pl-4 text-[12.5px] text-ink3">
+                <li className="pl-4 text-[12.5px] text-ink2">
                   Chance this exact route succeeds: <Num n={sim.path.prob} format={fmtProbFine} />
                 </li>
               ) : null}
@@ -519,13 +519,13 @@ function Story({
             <div className="mt-3 pl-9">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-r2 border border-line2 bg-surface2 p-3">
-                  <p className="text-[12px] text-ink3">Assets out of service</p>
+                  <p className="text-[12px] text-ink2">Assets out of service</p>
                   <p className="mt-0.5 text-[24px] font-semibold leading-none text-warn">
                     <Num n={countNum(down.length, detail)} format={fmtCount} />
                   </p>
                 </div>
                 <div className="rounded-r2 border border-line2 bg-surface2 p-3">
-                  <p className="text-[12px] text-ink3">Hospitals affected</p>
+                  <p className="text-[12px] text-ink2">Hospitals affected</p>
                   <p
                     className={`mt-0.5 text-[24px] font-semibold leading-none ${health ? 'text-crit' : ''}`}
                   >
@@ -552,7 +552,7 @@ function Story({
                   </span>
                 </p>
               ) : step ? (
-                <p className="mt-3 text-[12.5px] text-ink3">
+                <p className="mt-3 text-[12.5px] text-ink2">
                   <Num n={step.t} format={fmtClock} /> after the break-in
                 </p>
               ) : null}

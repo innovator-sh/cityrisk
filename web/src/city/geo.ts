@@ -168,7 +168,7 @@ export const WATERS: MapLabel[] = [
   lbl('Creek', 19.09, 72.9665),
 ]
 /** Where an attack from outside starts: offshore, so the first hop visibly crosses the coast. */
-export const INTERNET = project(19.045, 72.745)
+export const INTERNET = project(19.1, 72.7535)
 
 // ---- path helpers --------------------------------------------------------------------------------
 

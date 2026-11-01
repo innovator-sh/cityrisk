@@ -19,7 +19,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
   if (!row) return null
   return (
     <div className="rounded-r2 border border-line2 bg-surface2 px-3 py-2 text-[13px] shadow-lg">
-      <div className="mb-1 text-ink3">After {fmtHours(row.hours)} of work</div>
+      <div className="mb-1 text-ink2">After {fmtHours(row.hours)} of work</div>
       <div className="text-accent">
         CityRisk plan <Num n={row.oursNum} format={fmtPhe} unit="PHE" />
       </div>
@@ -38,8 +38,8 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 export function PlanChart() {
   const tokens = useTokens()
   const plan = usePlan(40)
-  if (plan.isLoading) return <p className="text-ink3">Loading the plan…</p>
-  if (!plan.data) return <p className="text-ink3">The plan is not available yet.</p>
+  if (plan.isLoading) return <p className="text-ink2">Loading the plan…</p>
+  if (!plan.data) return <p className="text-ink2">The plan is not available yet.</p>
   const rows = planRows(plan.data)
   return (
     <div>
@@ -105,7 +105,7 @@ export function PlanChart() {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-2 text-[13px] text-ink3">
+      <p className="mt-2 text-[13px] text-ink2">
         Devices that cannot be patched in place are skipped in both plans; the CityRisk plan
         compensates with segmentation or monitoring instead.
       </p>

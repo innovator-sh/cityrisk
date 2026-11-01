@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon'
 import { useActivity } from '../state/activity'
 import { useSelection } from '../state/selection'
 import { useSources } from '../useSources'
+import { useRole } from '../state/role'
+import { ROLES } from '../roles'
 
 const SCENARIO_LABEL: Record<string, string> = {
   baseline: 'Baseline',
@@ -32,14 +34,14 @@ function AssetSearch() {
   }, [q, assets.data])
   return (
     <div className="relative">
-      <label className="flex h-9 w-80 items-center gap-2 rounded-r2 border border-line bg-surface px-3 text-ink3 focus-within:border-accent">
+      <label className="flex h-9 w-80 items-center gap-2 rounded-r2 border border-line bg-surface px-3 text-ink2 focus-within:border-accent">
         <Icon name="search" />
         <span className="sr-only">Search assets</span>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search assets"
-          className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink3"
+          className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink2"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && hits[0]) {
               open(hits[0].asset_id)
@@ -61,7 +63,7 @@ function AssetSearch() {
                 }}
               >
                 <span>{h.name}</span>
-                <span className="text-ink3">{h.asset_id}</span>
+                <span className="text-ink2">{h.asset_id}</span>
               </button>
             </li>
           ))}
@@ -71,7 +73,23 @@ function AssetSearch() {
   )
 }
 
-/** Header: brand, search, scenario, sources switch, theme, MOCK flag. */
+/** Who is using it: links to the Start screen, where the role and its shortcuts live. */
+function RoleChip() {
+  const role = useRole()
+  const r = ROLES.find((x) => x.id === role)
+  return (
+    <a
+      href="#/start"
+      className="inline-flex h-9 items-center gap-2 rounded-r2 border border-line2 px-3 text-[13.5px] font-medium text-ink hover:bg-hover"
+      title="Your role and shortcuts"
+    >
+      <Icon name="home" />
+      {r ? r.title : 'Choose your role'}
+    </a>
+  )
+}
+
+/** Header: brand, search, role, sources switch, theme, scenario, MOCK flag. */
 export function Topbar() {
   const health = useHealth()
   const [sources, toggleSources] = useSources()
@@ -84,17 +102,18 @@ export function Topbar() {
 
   return (
     <header className="relative z-50 flex h-[60px] flex-none items-center gap-4 border-b border-line bg-bg px-6">
-      <a href="#/" className="flex w-[214px] flex-none items-center gap-2.5">
+      <a href="#/" className="flex w-[214px] flex-none items-center gap-2.5 max-[1360px]:w-auto">
         <span className="flex h-8 w-8 items-center justify-center rounded-r2 bg-accent-bg text-white">
           <Icon name="bars" className="h-[18px] w-[18px]" />
         </span>
-        <span className="leading-tight">
+        <span className="leading-tight max-[1360px]:hidden">
           <span className="block text-[15px] font-semibold tracking-tight text-ink">CityRisk</span>
-          <span className="block text-[11.5px] text-ink3">Synthetic Mumbai digital twin</span>
+          <span className="block text-[11.5px] text-ink2">Synthetic Mumbai digital twin</span>
         </span>
       </a>
       <AssetSearch />
       <div className="ml-auto flex items-center gap-2">
+        <RoleChip />
         {API_MODE === 'mock' ? (
           <span
             data-testid="mock-flag"

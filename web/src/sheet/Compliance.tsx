@@ -43,7 +43,7 @@ function RefItem({ r }: { r: Ref }) {
         ) : null}
       </p>
       {r.title || r.note ? (
-        <p className="text-[12.5px] text-ink3">{[r.title, r.note].filter(Boolean).join(' · ')}</p>
+        <p className="text-[12.5px] text-ink2">{[r.title, r.note].filter(Boolean).join(' · ')}</p>
       ) : null}
     </li>
   )
@@ -103,7 +103,7 @@ export function Compliance({ id }: { id: string }) {
             {copied ? 'Copied' : 'Copy draft'}
           </button>
         </div>
-        {draft.isLoading ? <p className="mt-3 text-ink3">Preparing the draft…</p> : null}
+        {draft.isLoading ? <p className="mt-3 text-ink2">Preparing the draft…</p> : null}
         {d ? (
           <>
             <dl className="mt-3">
@@ -112,26 +112,26 @@ export function Compliance({ id }: { id: string }) {
                   key={k}
                   className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-line py-2 text-[13.5px]"
                 >
-                  <dt className="text-ink3">{FIELD_LABEL[k] ?? k}</dt>
-                  <dd>{v ?? <span className="text-ink3">Not observed yet</span>}</dd>
+                  <dt className="text-ink2">{FIELD_LABEL[k] ?? k}</dt>
+                  <dd>{v ?? <span className="text-ink2">Not observed yet</span>}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[12px] text-ink3">{d.footer}</p>
+            <p className="mt-2 text-[12px] text-ink2">{d.footer}</p>
           </>
         ) : null}
       </section>
 
       <section>
         <h3 className="text-[15px] font-semibold">Guidance that applies</h3>
-        <p className="text-[13px] text-ink3">
+        <p className="text-[13px] text-ink2">
           From the curated controls list; nothing is generated.
         </p>
-        {refs.isLoading ? <p className="mt-3 text-ink3">Loading…</p> : null}
+        {refs.isLoading ? <p className="mt-3 text-ink2">Loading…</p> : null}
         <div className="mt-2 space-y-3">
           {refs.data?.groups.map((g) => (
             <div key={`${g.kind}-${g.key}`}>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink3">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink2">
                 {g.kind === 'action'
                   ? (ACTION_LABEL[g.key] ?? g.key)
                   : (TOPIC_LABEL[g.key] ?? g.key)}

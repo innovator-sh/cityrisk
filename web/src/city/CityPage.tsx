@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAssets, useCity } from '../api/hooks'
 import type { AssetSummary, Sector } from '../api/types'
 import { Num } from '../components/Num'
@@ -9,6 +9,7 @@ import { Glyph, SimPanel, type Defence } from './SimPanel'
 import { countNum, fmtClock, stepsDown } from './story'
 import { useAttackSim, type AttackSim } from './useAttackSim'
 import { useCityData } from './useCityData'
+import { clearHashParams, useHashParams } from '../useHashParams'
 
 const LAYERS: { id: Layer; label: string }[] = [
   { id: 'risk', label: 'Risk' },
@@ -16,23 +17,17 @@ const LAYERS: { id: Layer; label: string }[] = [
   { id: 'network', label: 'Network' },
 ]
 const LEVEL = { baseline: 'Normal', elevated: 'Elevated', high: 'High' } as const
+const COLUMN = 260 // map overlay column (layers and legend), px
 
-function Headline({
-  layer,
-  onLayer,
-  sim,
-}: {
-  layer: Layer
-  onLayer: (l: Layer) => void
-  sim: AttackSim
-}) {
+function Headline({ sim, onReplay }: { sim: AttackSim; onReplay: () => void }) {
   const city = useCity()
   const c = city.data
-  if (sim.cascade && (sim.phase === 'outage' || sim.phase === 'done')) return <TimeBar sim={sim} />
+  if (sim.cascade && (sim.phase === 'outage' || sim.phase === 'done'))
+    return <TimeBar sim={sim} onReplay={onReplay} />
   return (
     <div className="flex h-[68px] items-center gap-6 border-b border-line bg-bg px-5">
       <div title="PHE: person-hours of essential service expected to be lost over 24 hours, across thousands of simulated attacks">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink2">
           City risk
         </p>
         <p className="flex items-baseline gap-2">
@@ -40,7 +35,7 @@ function Headline({
             {c ? <Num n={c.city_risk} format={fmtPhe} unit="PHE" /> : '…'}
           </span>
           {c?.band ? (
-            <span className="text-[12.5px] text-ink3">
+            <span className="text-[12.5px] text-ink2">
               likely <Num n={c.band.p10} format={fmtPhe} /> to{' '}
               <Num n={c.band.p90} format={fmtPhe} />
             </span>
@@ -49,7 +44,7 @@ function Headline({
       </div>
       <span className="h-9 w-px bg-line" aria-hidden />
       <div>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink2">
           Threat level
         </p>
         <p className="flex items-center gap-2 text-[20px] font-semibold leading-tight">
@@ -66,8 +61,18 @@ function Headline({
           />
         </p>
       </div>
+    </div>
+  )
+}
+
+function Layers({ layer, onLayer }: { layer: Layer; onLayer: (l: Layer) => void }) {
+  return (
+    <div className="pointer-events-auto rounded-r2 border border-line2 bg-surface/95 p-3 shadow-lg backdrop-blur">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink2">
+        Show on the map
+      </p>
       <div
-        className="ml-auto flex rounded-r2 border border-line2 bg-surface p-1"
+        className="mt-2 grid grid-cols-3 gap-1 rounded-r2 bg-surface2 p-1"
         role="tablist"
         aria-label="Map layer"
       >
@@ -78,7 +83,7 @@ function Headline({
             role="tab"
             aria-selected={layer === l.id}
             onClick={() => onLayer(l.id)}
-            className={`h-8 rounded-r1 px-3 text-[13px] font-medium ${layer === l.id ? 'bg-accent-bg text-white' : 'text-ink2 hover:bg-hover hover:text-ink'}`}
+            className={`h-8 rounded-r1 text-[13px] font-medium ${layer === l.id ? 'bg-accent-bg text-white' : 'text-ink hover:bg-hover'}`}
           >
             {l.label}
           </button>
@@ -91,10 +96,10 @@ function Headline({
 function Legend({ layer, sim, sectors }: { layer: Layer; sim: AttackSim; sectors: Sector[] }) {
   const simOn = sim.phase !== 'idle'
   return (
-    <div className="pointer-events-auto w-[236px] rounded-r2 border border-line2 bg-surface/90 p-3 text-[12.5px] shadow-lg backdrop-blur">
+    <div className="pointer-events-auto rounded-r2 border border-line2 bg-surface/95 p-3 text-[13px] text-ink shadow-lg backdrop-blur">
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
         {sectors.map((s) => (
-          <li key={s} className="flex items-center gap-1.5 text-ink2">
+          <li key={s} className="flex items-center gap-1.5 text-ink">
             <span className="flex h-5 w-5 items-center justify-center rounded-full border border-line2 bg-surface2">
               <Glyph sector={s} className="h-3 w-3" />
             </span>
@@ -102,7 +107,7 @@ function Legend({ layer, sim, sectors }: { layer: Layer; sim: AttackSim; sectors
           </li>
         ))}
       </ul>
-      <div className="mt-2.5 space-y-1.5 border-t border-line pt-2.5 text-ink2">
+      <div className="mt-2.5 space-y-1.5 border-t border-line pt-2.5 text-ink">
         {simOn ? (
           <>
             <p className="flex items-center gap-2">
@@ -146,7 +151,7 @@ function Legend({ layer, sim, sectors }: { layer: Layer; sim: AttackSim; sectors
   )
 }
 
-function TimeBar({ sim }: { sim: AttackSim }) {
+function TimeBar({ sim, onReplay }: { sim: AttackSim; onReplay: () => void }) {
   const c = sim.cascade
   const counts = useMemo(() => stepsDown(c), [c])
   if (!c || (sim.phase !== 'outage' && sim.phase !== 'done')) return null
@@ -178,8 +183,8 @@ function TimeBar({ sim }: { sim: AttackSim }) {
           </svg>
         )}
       </button>
-      <div className="w-[118px] flex-none">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
+      <div className="min-w-[118px] flex-none">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink2">
           After break-in
         </p>
         <p className="text-[17px] font-semibold leading-tight">
@@ -206,14 +211,14 @@ function TimeBar({ sim }: { sim: AttackSim }) {
           aria-label="Time after the break-in"
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
-        <div className="mt-1 flex justify-between text-[11px] text-ink3">
+        <div className="mt-1 flex justify-between text-[11px] text-ink2">
           <span>0 h</span>
           <span>12 h</span>
           <span>24 h</span>
         </div>
       </div>
-      <div className="w-[96px] flex-none text-right">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink3">Down</p>
+      <div className="min-w-[96px] flex-none text-right">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink2">Down</p>
         <p className="text-[17px] font-semibold leading-tight text-warn">
           <Num
             n={countNum(
@@ -226,7 +231,7 @@ function TimeBar({ sim }: { sim: AttackSim }) {
       </div>
       <button
         type="button"
-        onClick={sim.replay}
+        onClick={onReplay}
         className="rounded-r2 border border-line2 px-3 py-1.5 text-[12.5px] font-medium hover:bg-hover"
       >
         Replay
@@ -247,6 +252,10 @@ export function CityPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const [defence, setDefence] = useState<Defence | null>(null)
 
+  const replay = () => {
+    setDefence(null)
+    sim.replay()
+  }
   const assets = useMemo(() => assetsQ.data ?? [], [assetsQ.data])
   const byId = useMemo(() => new Map(assets.map((a) => [a.asset_id, a])), [assets])
 
@@ -264,6 +273,26 @@ export function CityPage() {
     () => assets.find((a) => a.zone.startsWith('ot_'))?.asset_id ?? assets[0]?.asset_id ?? null,
     [assets],
   )
+
+  // Deep links from the Start screen: `?simulate=default|<asset>` and `?layer=supply|network|risk`.
+  const params = useHashParams()
+  const handled = useRef('')
+  useEffect(() => {
+    const key = params.toString()
+    if (!key || handled.current === key) return
+    const lay = params.get('layer')
+    const target = params.get('simulate')
+    if (target) {
+      const id = target === 'default' ? defaultTarget : byId.has(target) ? target : null
+      if (!id) return // wait for the asset list
+      setSelected(null)
+      setDefence(null)
+      sim.start(id)
+    }
+    if (lay === 'risk' || lay === 'supply' || lay === 'network') setLayer(lay)
+    handled.current = key
+    clearHashParams()
+  }, [params, defaultTarget, byId, sim])
 
   // ---- what the map shows for the current moment of the story ----
   const hops = useMemo(() => sim.path?.hops.map((h) => h.asset_id) ?? [], [sim.path])
@@ -315,14 +344,14 @@ export function CityPage() {
     return (
       <div>
         <p className="font-semibold">{a.name}</p>
-        <p className="text-[12px] text-ink3">{SECTOR_LABEL[a.sector]}</p>
+        <p className="text-[12px] text-ink2">{SECTOR_LABEL[a.sector]}</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <div>
-            <p className="text-[11.5px] text-ink3">Chance of compromise</p>
+            <p className="text-[11.5px] text-ink2">Chance of compromise</p>
             <Num n={a.P} format={fmtProb} />
           </div>
           <div>
-            <p className="text-[11.5px] text-ink3">Risk removed if secured</p>
+            <p className="text-[11.5px] text-ink2">Risk removed if secured</p>
             <Num n={a.G_share} format={(v) => fmtPct(v, 1)} />
           </div>
         </div>
@@ -331,9 +360,9 @@ export function CityPage() {
   }
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)_384px] grid-rows-[minmax(0,1fr)]">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)_384px] grid-rows-[minmax(0,1fr)] max-[1360px]:grid-cols-[minmax(0,1fr)_340px]">
       <div className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)]">
-        <Headline layer={layer} onLayer={setLayer} sim={sim} />
+        <Headline sim={sim} onReplay={replay} />
         <div className="relative min-h-0">
           {city.error || assetsQ.isError ? (
             <div className="flex h-full items-center justify-center text-ink2">
@@ -361,12 +390,17 @@ export function CityPage() {
                 setSelected(id)
               }}
               renderTip={tip}
+              insetLeft={COLUMN + 28}
             >
-              <div className="pointer-events-none absolute bottom-4 left-4">
+              <div
+                className="pointer-events-none absolute left-4 top-4 flex flex-col gap-3"
+                style={{ width: COLUMN }}
+              >
+                <Layers layer={layer} onLayer={setLayer} />
                 <Legend layer={layer} sim={sim} sectors={sectors} />
               </div>
               {assetsQ.isLoading || city.loading ? (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink3">
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink2">
                   Loading the city…
                 </div>
               ) : null}

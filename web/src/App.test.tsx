@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
+import { setRole } from './state/role'
 
 function renderApp(hash = '') {
   window.location.hash = hash
@@ -28,6 +29,7 @@ const everyNumberMarked = (root: ParentNode = document) => {
 
 afterEach(() => {
   window.location.hash = ''
+  setRole(null)
 })
 
 describe('dashboard against the recorded engine snapshot', () => {
@@ -154,6 +156,31 @@ describe('dashboard against the recorded engine snapshot', () => {
     )
     await waitFor(() => expect(screen.queryByText('OT rule: WTR-004 is not patchable')).toBeNull())
   })
+
+  it('lays the plan out as ordered work with hours and risk removed', async () => {
+    renderApp('#/priorities')
+    const plan = await screen.findByTestId('work-plan')
+    await waitFor(() => expect(plan.querySelectorAll('li').length).toBe(6))
+    expect(plan).toHaveTextContent(/Do this/)
+    expect(everyNumberMarked(plan)).toBeGreaterThan(10)
+    fireEvent.click(within(plan).getByRole('button', { name: /Show all \d+ steps/ }))
+    await waitFor(() => expect(plan.querySelectorAll('li').length).toBeGreaterThan(6))
+  })
+
+  it('lets a user pick a role and launch its shortcut straight into the simulation', async () => {
+    renderApp('#/start')
+    fireEvent.click(await screen.findByRole('radio', { name: /ICCC operator/ }))
+    const shortcuts = await screen.findByTestId('role-shortcuts')
+    expect(screen.getByRole('link', { name: /ICCC operator/ })).toBeInTheDocument()
+    fireEvent.click(
+      within(shortcuts).getByRole('button', {
+        name: /See what fails if the control centre is hit/,
+      }),
+    )
+    act(() => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    expect(await screen.findByTestId('sim-story', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/')
+  }, 15000)
 
   it('names the asset each live dataset feeds before anything starts', async () => {
     renderApp('#/live')
