@@ -10,9 +10,9 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
 | P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; D-519 resolved in P8-0) |
-| P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; light theme added 2026-11-01; explain and compliance panels wait for P7 |
+| P6 Dashboard | `phase-6-dashboard` | DONE 2026-11-01 for every route, including P7 explain and compliance; light theme; rework (P6-R) merged 2026-11-01 (PR #3) |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
-| P8 Ship | `phase-8-ship` | IN PROGRESS 2026-11-01: P8-0..P8-7 done; live at https://dvd1906-cityrisk.hf.space (Gradio Space, D-802; e2e 13/14 live, the 14th asserts a localhost host); merge, tag and handoff next |
+| P8 Ship | `phase-8-ship` | DONE 2026-11-01: merged to `main` (PR #4); live at https://dvd1906-cityrisk.hf.space (Gradio Space, D-802); tag `v1.0-demo`. Owner item left: `docs/demo.mp4` (P8-8) |
 
 ## Blocked
 
@@ -389,7 +389,8 @@ run and a drop is verified, **no `MODEL` badge may appear anywhere** — the com
 - Deviations from research.md / the P8 guide: Hugging Face instead of Render + Vercel, one image instead of api + web images (D-801); Gradio Space host because Docker Spaces now need a paid plan (D-802); image 201 MB compressed, not < 400 MB unpacked (D-034, accepted); DEMO_SCRIPT numbers read through the API in-process, not from a `city.json` cache file.
 - Defects: opened D-801, D-802, D-803; resolved D-519 (option e), D-801, D-802; D-034 accepted; D-514 follow-up done. D-803 (spec text vs code, documentation only) stays OPEN.
 - Dependencies: none added to `pyproject.toml`. The Space pins its own: `uv==0.13.4` (build) and `runtime-requirements.txt` (the project pins plus `gradio==6.31.0`, `spaces==0.51.3`).
-- Owner items: record `docs/demo.mp4` (P8-8); merge `phase-6-dashboard` then `phase-8-ship` into `main` through pull requests once CI is green; tag `v1.0-demo` on `main`; then set the Space variable `REF` to `main` (or `v1.0-demo`) and restart it; revoke the GitHub token after the demo window (the Space clones on every restart, so not before).
+- Merged: PR #3 (P6-R, c994b53) and PR #4 (P8, 48d764b), both after green CI; tagged `v1.0-demo`.
+- Owner items: record `docs/demo.mp4` (P8-8); optionally set the Space variable `REF` to `main` (or `v1.0-demo`) and restart it; revoke the GitHub token after the demo window (the Space clones on every restart, so not before).
 
 ## Demo-ready — 2026-11-01
 - Primary: local compose (`docker compose up --build`, http://localhost:8000), no network needed. Shared: https://dvd1906-cityrisk.hf.space. Fallback: `docs/demo.mp4` once recorded.
