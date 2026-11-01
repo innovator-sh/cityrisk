@@ -13,7 +13,7 @@ from api.main import create_app
 
 pytestmark = pytest.mark.smoke
 
-HEADERS = {"x-data-provenance": "synthetic", "x-cityrisk-profile": "demo", "x-cityrisk-seed": "42"}
+HEADERS = {"x-data-provenance": "synthetic", "x-chakra-profile": "demo", "x-chakra-seed": "42"}
 UI = "http://localhost:5173"
 
 

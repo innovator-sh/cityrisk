@@ -171,7 +171,7 @@ export function Nav({ route }: { route: Route }) {
       <a
         href="#/start"
         className="mt-auto flex items-center gap-2.5 rounded-r2 px-3 pb-1 pt-6 text-[13.5px] font-medium text-ink2 hover:text-ink max-[1360px]:justify-center max-[1360px]:px-0"
-        title="How CityRisk works, and the words it uses"
+        title="How CHAKRA works, and the words it uses"
       >
         <Icon name="info" />
         <span className="max-[1360px]:hidden">How it works and glossary</span>

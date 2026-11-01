@@ -1,3 +1,3 @@
-# The Space image runs Python 3.10; CityRisk needs 3.11. The build installs only uv, and app.py
+# The Space image runs Python 3.10; CHAKRA needs 3.11. The build installs only uv, and app.py
 # uses it at start-up to fetch Python 3.11 and runtime-requirements.txt (D-802).
 uv==0.13.4

@@ -22,8 +22,8 @@ from cityrisk.config import Assumptions, load_assumption_notes
 
 LOCKED = frozenset(
     {
-        "seed",  # fixes every random stream; reported in X-CityRisk-Seed
-        "profile",  # fixes the city size and trial count; reported in X-CityRisk-Profile
+        "seed",  # fixes every random stream; reported in X-CHAKRA-Seed
+        "profile",  # fixes the city size and trial count; reported in X-CHAKRA-Profile
         "horizon_hours",
         "cascade_step_hours",
         "mc_trials",

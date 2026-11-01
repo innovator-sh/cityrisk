@@ -54,7 +54,7 @@ export const ROLES: Role[] = [
     icon: 'shield',
     tasks: [
       {
-        title: 'Compare the CityRisk plan with patching by CVSS',
+        title: 'Compare the CHAKRA plan with patching by CVSS',
         body: 'The same 40 hours of work, two orders of work, and the risk each leaves behind.',
         href: '#/priorities',
       },

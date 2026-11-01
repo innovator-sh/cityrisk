@@ -122,11 +122,11 @@ matches the screen.
 - **Click:**
   1. Tab 2: click "Start the replay" at the moment your T-10 lead time says, then come back to tab 1.
   2. Left navigation: "Priorities". The first card compares two strategies.
-- **On screen:** Today 17.9 M PHE [GRAPH]. Patching by CVSS score 10.5 M PHE [GRAPH]. CityRisk plan
+- **On screen:** Today 17.9 M PHE [GRAPH]. Patching by CVSS score 10.5 M PHE [GRAPH]. CHAKRA plan
   9.1 k PHE [GRAPH].
 - **Say:** "Same team, same 40 h [ASSUMPTION] of work. Patching by CVSS starts with that mail server. It
   runs out of patchable flaws after 28 h [ASSUMPTION], because the rest are refused by the OT patching
-  rule or have no vendor fix, and it leaves 10.5 M PHE [GRAPH] at risk. The CityRisk plan orders the work
+  rule or have no vendor fix, and it leaves 10.5 M PHE [GRAPH] at risk. The CHAKRA plan orders the work
   by risk removed per hour. It leaves 9.1 k PHE [GRAPH] after 35 h [ASSUMPTION]."
 
 ## 3:00-3:30 Threat level
@@ -247,8 +247,8 @@ Every placeholder the script filled, with the value before rounding and the full
 | `segment_se` | paired standard error of the segment delta | 176 k PHE | 175,580.103879 | GRAPH | paired standard error over trials | `POST /api/whatif` |
 | `budget` | planner budget | 40 h | 40 | ASSUMPTION | planner.budget_hours | `POST /api/plan` |
 | `plan_before` | city risk before any work | 17.9 M PHE | 17,874,513.456792 | GRAPH | engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor | `POST /api/plan` |
-| `ours_left` | risk left after the CityRisk plan | 9.1 k PHE | 9,102.4796 | GRAPH | engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor | `POST /api/plan` |
-| `ours_hours` | hours the CityRisk plan uses | 35 h | 35 | ASSUMPTION | config/actions.json: sum of effort_hours | `POST /api/plan` |
+| `ours_left` | risk left after the CHAKRA plan | 9.1 k PHE | 9,102.4796 | GRAPH | engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor | `POST /api/plan` |
+| `ours_hours` | hours the CHAKRA plan uses | 35 h | 35 | ASSUMPTION | config/actions.json: sum of effort_hours | `POST /api/plan` |
 | `base_left` | risk left after patching by CVSS | 10.5 M PHE | 10,481,066.806232 | GRAPH | engine; assumptions: cascade_step_hours, econ_weight, edr_factor, entry_weight, horizon_hours, icu_weight, kev_floor, life_safety_multiplier, max_hops, mc_trials, mfa_factor, monitored_factor, seed, seg_base, weakness_floor | `POST /api/plan` |
 | `base_hours` | hours patching by CVSS uses | 28 h | 28 | ASSUMPTION | config/actions.json: sum of effort_hours | `POST /api/plan` |
 | `hai_metric` | hai_if held-out PR-AUC | PR-AUC 0.22 on test4-5 | 0.217184 | MODEL | hai_if: PR-AUC 0.217184 on test4-5 | `GET /api/model-card` |

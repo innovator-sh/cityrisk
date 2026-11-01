@@ -433,7 +433,7 @@ def beat_whatif(c: TestClient, city: City, f: Fill) -> tuple[Json, str]:
 
 
 def beat_plan(c: TestClient, city: City, f: Fill, patch: Json, decoy_target: str) -> None:
-    """2:40: CVSS-first vs CityRisk at the configured budget."""
+    """2:40: CVSS-first vs CHAKRA at the configured budget."""
     budget = city.assumptions["planner.budget_hours"]
     p = post(c, "/api/plan", {"budget_hours": budget["value"]})
     check(p["budget_hours"]["value"] == budget["value"], "the plan used the configured budget")
@@ -444,7 +444,7 @@ def beat_plan(c: TestClient, city: City, f: Fill, patch: Json, decoy_target: str
     f.number("plan_before", "city risk before any work", p["before"], phe(p["before"]), route)
     ours, base = p["ours_curve"][-1], p["baseline_curve"][-1]
     for key, what, point in (
-        ("ours", "the CityRisk plan", ours),
+        ("ours", "the CHAKRA plan", ours),
         ("base", "patching by CVSS", base),
     ):
         risk, hours = point["city_risk"], point["hours"]

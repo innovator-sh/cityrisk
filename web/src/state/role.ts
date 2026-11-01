@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** Who is using CityRisk. Kept per browser so the shortcuts and the top-bar chip follow the user. */
+/** Who is using CHAKRA. Kept per browser so the shortcuts and the top-bar chip follow the user. */
 export type RoleId = 'iccc' | 'ciso' | 'ot' | 'cert' | 'cdac' | 'leader'
 
 const KEY = 'cityrisk.role'

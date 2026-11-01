@@ -1,6 +1,6 @@
-# CLAUDE.md — CityRisk repository rules
+# CLAUDE.md — CHAKRA repository rules
 
-You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at the repo root is the specification of record. `docs/phases/` holds one implementation guide per phase. `docs/PHASE_STATUS.md` records what is done. `docs/phases/defects.md` logs every spec discrepancy (`D-<phase><nn>`) and how it was resolved. ML (P3) comes from an external collaborator as a drop that must pass `make ml-verify`; until then use `tests/fixtures/ml_stub/`.
+You are working in the CHAKRA repository (D3COY 1.0, PS 03). `research.md` at the repo root is the specification of record. `docs/phases/` holds one implementation guide per phase. `docs/PHASE_STATUS.md` records what is done. `docs/phases/defects.md` logs every spec discrepancy (`D-<phase><nn>`) and how it was resolved. ML (P3) comes from an external collaborator as a drop that must pass `make ml-verify`; until then use `tests/fixtures/ml_stub/`.
 
 ## Before doing anything
 1. Read `docs/PHASE_STATUS.md`. Identify the first phase not marked DONE whose prerequisites are DONE.
@@ -21,7 +21,7 @@ You are working in the CityRisk repository (D3COY 1.0, PS 03). `research.md` at 
 ## Architecture invariants (§4)
 - `engine/` is pure Python and imports nothing from `api/`, `web/`, `llm/` or `ml/`. Engine functions operate on a `CityState`.
 - Data enters through adapters: `AssetSource`, `VulnSource`, `TelemetrySource` (§4.2). Adding a source is one adapter class, never an engine change.
-- Risk ranking uses gateway value `G(a) = CityRisk − CityRisk(a uncompromisable)` with common random numbers. Per-asset `R(a) = P(a) × Impact({a})` is a drawer view and is never summed (§10.7).
+- Risk ranking uses gateway value `G(a) = CHAKRA − CHAKRA(a uncompromisable)` with common random numbers. Per-asset `R(a) = P(a) × Impact({a})` is a drawer view and is never summed (§10.7).
 - Exploit probability is sampled once per node: `P(v) = p_local(v) × Reach(v)`. Never put `p_local` in both the entry prior and the edge transition (errata E1).
 - All edge and node factors are ≤ 1. There is no ×1.5 "unmonitored" multiplier (E19).
 - Impact is a time-stepped 24 h cascade (§10.5), not `pop × (restore − backup)` (E2). A consumer fails when a group has been lost for `>=` its tolerance (D-016).

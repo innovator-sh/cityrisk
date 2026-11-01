@@ -1,8 +1,8 @@
-# CityRisk
+# CHAKRA
 
 AI-based cyber-risk prediction and prioritisation for a simulated Mumbai (D3COY 1.0, PS 03).
 
-CityRisk ranks fixes by how much **city-wide** risk they remove, not by CVSS. It scores a seeded
+CHAKRA ranks fixes by how much **city-wide** risk they remove, not by CVSS. It scores a seeded
 synthetic city: power, water, telecom, hospitals, transport and the ICCC with its IoT, plus the IT
 that supports them. It joins cached threat-intelligence feeds (CISA KEV, FIRST EPSS, NVD, MITRE
 ATT&CK for ICS) to the city's assets, simulates thousands of attack campaigns over the network, and

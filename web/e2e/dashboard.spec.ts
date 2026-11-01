@@ -86,7 +86,7 @@ test.describe('priorities', () => {
   test('ranks by risk removed, shows the decoy, and draws both plan curves', async ({ page }) => {
     await expect(page.locator('tr[data-asset]').last()).toContainText('Corporate Mail Server 1')
     await expect(page.locator('path.recharts-line-curve')).toHaveCount(2)
-    await expect(page.getByTestId('plan-outcome')).toContainText('CityRisk plan')
+    await expect(page.getByTestId('plan-outcome')).toContainText('CHAKRA plan')
     await expect(page.getByTestId('work-plan').locator('li')).toHaveCount(6)
     expect(await bareNumbers(page)).toEqual([])
   })

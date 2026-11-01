@@ -1,4 +1,4 @@
-# CityRisk assumptions — research.md §11. Every value is an ASSUMPTION unless noted.
+# CHAKRA assumptions — research.md §11. Every value is an ASSUMPTION unless noted.
 # The trailing comment on each key is its ASSUMPTION badge text (read by cityrisk.config.load_assumption_notes).
 # Shown read-only in the UI; PUT /api/assumptions changes values for the session only, never this file.
 seed: 42                   # Single RNG seed for every stochastic step; same seed -> byte-identical outputs (§0.2)

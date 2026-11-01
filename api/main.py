@@ -1,4 +1,4 @@
-"""CityRisk API: app factory, startup precompute and middleware (P4-1, P4-2; research.md §13).
+"""CHAKRA API: app factory, startup precompute and middleware (P4-1, P4-2; research.md §13).
 
 ``uvicorn api.main:app`` serves the profile and scenario named by the environment
 (``api.settings``). At startup the lifespan builds one ``CityState`` per scenario directory and runs
@@ -88,8 +88,8 @@ RATE_EXEMPT = frozenset({"/api/health"})  # uptime checks are never throttled
 GZIP_MIN_BYTES = 1024  # graph and cascade payloads repeat badge text and compress about 10x
 EXPOSED_HEADERS = [
     "X-Data-Provenance",
-    "X-CityRisk-Profile",
-    "X-CityRisk-Seed",
+    "X-CHAKRA-Profile",
+    "X-CHAKRA-Seed",
     "X-Request-ID",
     "Retry-After",
 ]
@@ -218,7 +218,7 @@ def create_app(
         await app.state.replays.shutdown()
 
     app = FastAPI(
-        title="CityRisk API",
+        title="CHAKRA API",
         version=health.app_version(),
         description=DESCRIPTION,
         docs_url="/api/docs",

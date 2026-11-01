@@ -1,4 +1,4 @@
-# Performance: what CityRisk can and cannot claim
+# Performance: what CHAKRA can and cannot claim
 
 Measured 2026-10-31 on an Apple M3 (8 cores), 24 GB RAM, Python 3.11.0, numpy 2.4.6, one process,
 cold caches. Reproduce with `make bench` (demo; checks both §10.10 targets) and `make bench-city`

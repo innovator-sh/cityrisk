@@ -58,7 +58,7 @@ export function pathSegmentOf(action: ActionRef, path: PathOut | null): number |
   return i >= 0 ? i : null
 }
 
-/** The CityRisk plan's first step that hardens this attack path, if any. */
+/** The CHAKRA plan's first step that hardens this attack path, if any. */
 export function planStepOnPath(steps: PlanStep[], path: PathOut | null): PlanStep | null {
   return steps.find((s) => pathSegmentOf(s.action, path) !== null) ?? null
 }

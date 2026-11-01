@@ -1,5 +1,5 @@
 ---
-title: CityRisk
+title: CHAKRA
 emoji: 🏙️
 colorFrom: indigo
 colorTo: red
@@ -11,7 +11,7 @@ pinned: false
 short_description: Cyber-risk digital twin of a synthetic Mumbai (D3COY 1.0)
 ---
 
-# CityRisk
+# CHAKRA
 
 AI-based cyber-risk prediction and prioritisation for a simulated city: which assets an attacker
 can reach, what fails when they do, and which fixes remove the most risk.

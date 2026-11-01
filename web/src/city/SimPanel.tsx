@@ -306,7 +306,7 @@ function Defend({
     <div className="mt-3 space-y-3 pl-9">
       {recommended ? (
         <div className="rounded-r2 border border-line2 bg-surface2 p-3.5">
-          <p className="text-[12px] font-medium text-good">Recommended by the CityRisk plan</p>
+          <p className="text-[12px] font-medium text-good">Recommended by the CHAKRA plan</p>
           <p className="mt-1 text-[14px] font-medium leading-snug">
             {describeAction(recommended.action, nameOf)}
           </p>

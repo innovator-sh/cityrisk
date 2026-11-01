@@ -92,13 +92,13 @@ export function StartPage() {
           See how a cyberattack on the city would unfold, and what to fix first
         </h1>
         <p className="mt-3 max-w-[72ch] text-[15.5px] leading-relaxed text-ink2">
-          CityRisk is a digital twin of a Mumbai-like city’s critical services. Tell us who you are
+          CHAKRA is a digital twin of a Mumbai-like city’s critical services. Tell us who you are
           and we will take you straight to the parts that matter for your work.
         </p>
       </header>
 
       <section aria-label="Choose your role" className="mb-6">
-        <h2 className="mb-3 text-[18px] font-semibold">Who is using CityRisk today?</h2>
+        <h2 className="mb-3 text-[18px] font-semibold">Who is using CHAKRA today?</h2>
         <div className="grid grid-cols-3 gap-3" role="radiogroup">
           {ROLES.map((r) => {
             const on = r.id === role
@@ -150,7 +150,7 @@ export function StartPage() {
 
       <div className="grid grid-cols-2 gap-6">
         <section className="rounded-r3 border border-line bg-surface p-6">
-          <h2 className="text-[18px] font-semibold">How CityRisk works</h2>
+          <h2 className="text-[18px] font-semibold">How CHAKRA works</h2>
           <ol className="mt-4 space-y-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-3">
