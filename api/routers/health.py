@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tomllib
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
+from pathlib import Path
 
 from fastapi import APIRouter, Request
 
@@ -16,11 +18,19 @@ from engine.provenance import MANIFEST, METRICS
 router = APIRouter(tags=["health"])
 
 
+PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
+
+
 def app_version() -> str:
+    """The installed package version, else pyproject.toml's (a source checkout run without
+    `pip install`, as on the Gradio Space, D-802), else a marker."""
     try:
         return pkg_version("cityrisk")
     except PackageNotFoundError:
-        return "0.0.0+unknown"
+        try:
+            return str(tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]["version"])
+        except (OSError, KeyError, tomllib.TOMLDecodeError):
+            return "0.0.0+unknown"
 
 
 def models_loaded() -> list[str]:
