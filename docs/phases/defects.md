@@ -48,7 +48,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-031 | P7 | breaks-test | Validator would strip sentences containing CVE/ATT&CK IDs | RESOLVED | no | validator unit tests |
 | D-032 | P8 | build | Docker-based test inside `make test` | RESOLVED | no | CI green without Docker |
 | D-033 | P5, P8 | minor | Licence of dataset-derived replay series (repo, Render) | RESOLVED (HAI D-528, MSU D-529; MSU permission pending) | no | decision recorded before P8-3 |
-| D-034 | P8 | build | API image < 400 MB at risk with pandas + scipy + pyarrow | OPEN | no | measured size in P8 handoff |
+| D-034 | P8 | build | API image < 400 MB at risk with pandas + scipy + pyarrow | ACCEPTED P8-2 (measured: 201 MB compressed, about 710 MB unpacked; the Python dependency layer alone is 535 MB) | no | `docker image inspect cityrisk:demo`; no size limit on Spaces or compose (D-801) |
 | D-035 | all | blocks-demo | Organiser questions (§21) unanswered | OPEN | no | answers recorded here |
 | D-036 | P3 | minor | NVD bulk-feed source for CVE training data unverified | OPEN | no | collaborator names the source |
 | D-037 | P0 | minor | Repo rules file moved to the root instead of copied | VERIFIED be70138 | no | single copy at root |
@@ -115,7 +115,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-511 | P5 | minor | Planner tests never exercised a chosen tolerance step; runtime test ran warm; bad-request test accepted any 4xx | VERIFIED c2a04b2 | no | `test_evaluator_matches_full_whatifs_with_tolerance_steps` |
 | D-512 | P5 | minor | Crash paths: malformed cache file, duplicate CVE rows, a city with no assets, duplicate refusal alternatives | VERIFIED c2a04b2 | no | `test_malformed_cache_is_ignored`, `test_duplicate_vuln_rows_do_not_crash_the_baseline` |
 | D-513 | P2, P4, P5 | minor | `patch_cve` "patched" CVEs that have no fix (`fix_available = false`) | VERIFIED c2a04b2 | yes (adds a refusal rule) | `test_patch_without_a_fix_is_refused` |
-| D-514 | P5, P8 | minor | Plan precompute covers the served scenario's default only; other scenarios and sessions compute on first request | VERIFIED c2a04b2 (deviation, P8 follow-up) | no | `/plan` smoke tests; handoff |
+| D-514 | P5, P8 | minor | Plan precompute covers the served scenario's default only; other scenarios and sessions compute on first request | VERIFIED c2a04b2; P8 follow-up done (`CITYRISK_WARM_ALL=1` in the image warms every scenario's default plan in the background) | no | `/plan` smoke tests; handoff |
 | D-515 | P5, P6 | should-fix | Plan steps lacked the guide's "cumulative risk removed"; the dashboard's plan chart crashed on the real API | VERIFIED b50b299 | no | `test_plan_steps_report_cumulative_removed`, dashboard renders on the real API |
 | D-516 | P4, P5, P6 | should-fix | 60 requests/minute per IP throttled one normal dashboard session (D-614) | VERIFIED 34466bf | yes (§13: 60 req/min) | `test_rate_limit_settings` |
 | D-517 | P4, P6 | minor | Asset detail lacked `reach`, `entry_weight` and `impact_by_sector`, so the dashboard's Why tab stopped early (D-610) | VERIFIED 88a8a63 | no | `test_why_chain_on_asset_detail`, `test_reach_is_p_over_p_local`, `test_impact_by_sector_sums_to_single_impact` |
@@ -167,6 +167,7 @@ One entry for every discrepancy between a phase guide, `research.md`, and realit
 | D-302 | P3 | minor | §9.4 "10 quantile bin edges" vs the contract's 9 | VERIFIED 56604e3 | no | `test_edges_and_bins`, `test_lr_table.py` rebuild |
 | D-303 | P3 | breaks-test | HAI mirror reports 79 process tags; E14 checks hard-failed a good drop | VERIFIED (this commit) | no | `test_hai_tag_count_is_2103`; `ml-verify` 12/12 on the drop |
 | D-304 | P4 (found in P3) | minor | `/health` startup budget (20 s) misses on a loaded dev machine | VERIFIED ecbb339 | no | P4/P8 decide; reproduced on `main` unchanged |
+| D-801 | P8 | minor | Deploy as one container (dashboard + API on one port) on Hugging Face Spaces instead of Render + Vercel; compose runs the same image | RESOLVED (owner's decision) | no (P8-2/P8-3 wording) | `tests/test_web_static.py`, `tests/test_offline_boot.py` (docker) |
 
 ---
 
@@ -534,3 +535,5 @@ Verified this phase (index updated): D-022, D-023, D-024, D-301, D-302, D-303. O
 
 
 ### P8 — Ship
+
+**D-801 — one container, deployed on Hugging Face Spaces.** *Where:* P8-2 (`api/Dockerfile` + `web/Dockerfile` with nginx, compose with two services), P8-3 (Render for the API, Vercel for the dashboard). *Owner's decision (2026-11-01):* the demo must run for about 12 hours from a public URL, the source repository stays private, and MSU replays are included (D-529). *Resolution:* one image built from the root `Dockerfile`. A node stage builds the dashboard (`vite build --mode deploy`: real API, same origin). The Python stage serves it at `/` through `CITYRISK_WEB_DIR` (off unless set, so `make run` and the tests are unchanged) and the API at `/api`. One origin means no CORS, one port and one process, and Render's 15-minute sleep goes away (Spaces sleep after 48 h idle). `docker compose up` runs the same image on a laptop with no network (`test_offline_boot.py`, marker `docker`). `make precompute` runs during the build, so the uncertainty bands are in the image. *Hugging Face:* the Space holds only `deploy/hf-space/Dockerfile` and its `README.md`. The build clones the private repository with a fine-grained, read-only token stored as the Space secret `GITHUB_TOKEN` (BuildKit secret mount, never in a layer; `.git` is deleted in the same step). Images of public Spaces can be pulled from `registry.hf.space`, so the Space image keeps compiled bytecode only (`compileall -b`, `.py` removed). The dashboard bundle is public by nature. uvicorn runs with `--proxy-headers`, so the 300/minute limit applies per visitor, not to the proxy. The session cookie is `SameSite=None; Secure`, so settings changes work inside the Space's iframe (browsers that block third-party cookies still work on the direct `*.hf.space` URL). No runtime network calls: feeds are cached and the LLM explainer stays off (D-702).

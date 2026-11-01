@@ -9,10 +9,10 @@ Read this first in every session (see `CLAUDE.md`). Pick the first phase that is
 | P2 Engine core | `phase-2-engine-core` | DONE 2026-10-31 |
 | P3 ML drop / P3-INT | `phase-3-ml-integration` | DONE 2026-11-01 (drop verified 12/12; see the P3 block) |
 | P4 API | `phase-4-api` | DONE 2026-10-31 |
-| P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; threat-level decision D-519 open) |
+| P5 Dynamics + planner | `phase-5-dynamics-planner` | DONE 2026-11-01 (all steps on the real ML drop; D-519 resolved in P8-0) |
 | P6 Dashboard | `phase-6-dashboard` | DONE for every route that exists (P4, P5) 2026-11-01; light theme added 2026-11-01; explain and compliance panels wait for P7 |
 | P7 Explainer + compliance | `phase-7-explainer-compliance` | DONE 2026-11-01 (template-only by default; LLM optional, D-708) |
-| P8 Ship | `phase-8-ship` | not started |
+| P8 Ship | `phase-8-ship` | IN PROGRESS 2026-11-01: P8-0 (D-519), P8-1 precompute, P8-2 one-container image + compose (D-801) done; Hugging Face Space and docs next |
 
 ## Blocked
 

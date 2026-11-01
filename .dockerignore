@@ -1,0 +1,34 @@
+# Build context for the root Dockerfile (D-801): source, config and data only.
+.git
+.github
+.venv
+.venv-ml
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# The image computes its own cache (make precompute in the build).
+data/city/cache
+data/external
+**/*.joblib
+
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report
+web/.pw-*
+
+docs
+tests
+ml/notebooks
+ml_playbook
+claude_usage_docs
+deploy
+*.md
+!README.md
+!models/*.md
+!data/city/replay/README.md
