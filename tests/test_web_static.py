@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from api.main import create_app
 
-INDEX = "<!doctype html><title>CityRisk</title><div id=root></div>"
+INDEX = "<!doctype html><title>CHAKRA</title><div id=root></div>"
 
 
 @pytest.fixture()
@@ -31,7 +31,7 @@ def test_dashboard_served_on_the_same_origin(
     monkeypatch.setenv("CITYRISK_WEB_DIR", str(web_dir))
     with TestClient(create_app(rate_limit="off")) as c:
         page = c.get("/")
-        assert page.status_code == 200 and "CityRisk" in page.text
+        assert page.status_code == 200 and "CHAKRA" in page.text
         assert page.headers["content-type"].startswith("text/html")
         assert c.get("/assets/app.js").status_code == 200
         health = c.get("/api/health")  # the API keeps its routes under the mount

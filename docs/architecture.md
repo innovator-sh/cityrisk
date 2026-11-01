@@ -1,6 +1,6 @@
 # Architecture
 
-CityRisk is an offline-first pipeline. Feeds are fetched once at development time; a seeded
+CHAKRA is an offline-first pipeline. Feeds are fetched once at development time; a seeded
 generator builds the city; a pure-Python engine scores it; a FastAPI layer serves every number with
 a provenance badge; a React dashboard only displays what the API returns. The full design is
 [`research.md` §4](../research.md#4-architecture); this page maps it onto the code.

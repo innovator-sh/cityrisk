@@ -1,4 +1,4 @@
-# CityRisk demo stack (P8-2, D-801): one container serves the dashboard at / and the API at /api.
+# CHAKRA demo stack (P8-2, D-801): one container serves the dashboard at / and the API at /api.
 #
 #   docker compose up --build     -> http://localhost:8000
 #

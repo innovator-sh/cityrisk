@@ -1,7 +1,7 @@
 """Provenance headers, request IDs, access logging and the rate limit (P4-2).
 
-Every response carries ``X-Data-Provenance: synthetic``, ``X-CityRisk-Profile``,
-``X-CityRisk-Seed`` and ``X-Request-ID``, including 4xx/5xx, 429 and CORS preflights. One log line
+Every response carries ``X-Data-Provenance: synthetic``, ``X-CHAKRA-Profile``,
+``X-CHAKRA-Seed`` and ``X-Request-ID``, including 4xx/5xx, 429 and CORS preflights. One log line
 per request: id, method, raw path (percent-encoded, control characters escaped, D-413), status,
 duration. Query strings and bodies are never logged.
 """
@@ -44,8 +44,8 @@ class ProvenanceMiddleware:
         self.app = app
         self.static = {
             "X-Data-Provenance": "synthetic",
-            "X-CityRisk-Profile": profile,
-            "X-CityRisk-Seed": str(seed),
+            "X-CHAKRA-Profile": profile,
+            "X-CHAKRA-Seed": str(seed),
         }
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

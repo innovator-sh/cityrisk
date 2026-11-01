@@ -87,7 +87,7 @@ describe('dashboard against the recorded engine snapshot', () => {
     expect(decoy).toHaveTextContent('Corporate Mail Server 1')
     expect(decoy).toHaveTextContent('10.0')
     expect(decoy).toHaveTextContent('0.0%')
-    expect(await screen.findByTestId('plan-outcome')).toHaveTextContent('CityRisk plan')
+    expect(await screen.findByTestId('plan-outcome')).toHaveTextContent('CHAKRA plan')
     expect(everyNumberMarked()).toBeGreaterThan(10)
   })
 

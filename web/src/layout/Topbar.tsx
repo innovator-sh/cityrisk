@@ -107,7 +107,7 @@ export function Topbar() {
           <Icon name="bars" className="h-[18px] w-[18px]" />
         </span>
         <span className="leading-tight max-[1360px]:hidden">
-          <span className="block text-[15px] font-semibold tracking-tight text-ink">CityRisk</span>
+          <span className="block text-[15px] font-semibold tracking-tight text-ink">CHAKRA</span>
           <span className="block text-[11.5px] text-ink2">Synthetic Mumbai digital twin</span>
         </span>
       </a>

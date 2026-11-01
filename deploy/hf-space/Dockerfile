@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# CityRisk on a Hugging Face Docker Space (D-801). The Space holds only this file and README.md;
+# CHAKRA on a Hugging Face Docker Space (D-801). The Space holds only this file and README.md;
 # the source stays in the private GitHub repository and is cloned at build time.
 #
 # Space settings -> Variables and secrets:

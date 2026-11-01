@@ -1,4 +1,4 @@
-# CityRisk — one readable line per target. Targets for later phases print
+# CHAKRA — one readable line per target. Targets for later phases print
 # "not implemented until P<n>" and exit 2 until that phase lands.
 PYTHON   ?= python3.11
 VENV     ?= .venv

@@ -1,4 +1,4 @@
-# CityRisk ML drop — file manifest
+# CHAKRA ML drop — file manifest
 
 Produced on Kaggle, 2026-10-31, seed 42. HAI and MSU ran in one session,
 the CVE model in another; this manifest covers the merged drop as swapped in.

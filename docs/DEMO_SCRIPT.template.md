@@ -122,11 +122,11 @@ matches the screen.
 - **Click:**
   1. Tab 2: click "Start the replay" at the moment your T-10 lead time says, then come back to tab 1.
   2. Left navigation: "Priorities". The first card compares two strategies.
-- **On screen:** Today {{plan_before}}. Patching by CVSS score {{base_left}}. CityRisk plan
+- **On screen:** Today {{plan_before}}. Patching by CVSS score {{base_left}}. CHAKRA plan
   {{ours_left}}.
 - **Say:** "Same team, same {{budget}} of work. Patching by CVSS starts with that mail server. It
   runs out of patchable flaws after {{base_hours}}, because the rest are refused by the OT patching
-  rule or have no vendor fix, and it leaves {{base_left}} at risk. The CityRisk plan orders the work
+  rule or have no vendor fix, and it leaves {{base_left}} at risk. The CHAKRA plan orders the work
   by risk removed per hour. It leaves {{ours_left}} after {{ours_hours}}."
 
 ## 3:00-3:30 Threat level

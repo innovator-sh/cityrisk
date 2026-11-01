@@ -14,7 +14,7 @@
 ## Open defects
 
 Every entry in [`phases/defects.md`](phases/defects.md) whose status is OPEN, and what it means for
-someone using CityRisk.
+someone using CHAKRA.
 
 | ID | What it means for a user |
 |---|---|

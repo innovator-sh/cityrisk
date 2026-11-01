@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# CityRisk in one container: the dashboard at / and the API at /api on one port (D-801).
+# CHAKRA in one container: the dashboard at / and the API at /api on one port (D-801).
 #
 #   docker compose up --build          -> http://localhost:8000  (works with no network)
 #   docker build -t cityrisk . && docker run --rm -p 8000:8000 cityrisk

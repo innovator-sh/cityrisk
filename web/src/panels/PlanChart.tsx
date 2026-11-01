@@ -21,7 +21,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
     <div className="rounded-r2 border border-line2 bg-surface2 px-3 py-2 text-[13px] shadow-lg">
       <div className="mb-1 text-ink2">After {fmtHours(row.hours)} of work</div>
       <div className="text-accent">
-        CityRisk plan <Num n={row.oursNum} format={fmtPhe} unit="PHE" />
+        CHAKRA plan <Num n={row.oursNum} format={fmtPhe} unit="PHE" />
       </div>
       <div className="text-ink2">
         CVSS-first <Num n={row.baselineNum} format={fmtPhe} unit="PHE" />
@@ -31,7 +31,7 @@ function Tip({ active, payload }: TooltipProps<number, string>) {
 }
 
 /**
- * City risk against hours of fixing work for two orders of work (P6-4 PlanChart): the CityRisk
+ * City risk against hours of fixing work for two orders of work (P6-4 PlanChart): the CHAKRA
  * plan (greedy by risk removed per hour) and the CVSS-first baseline. Both curves come from
  * POST /api/plan; the lines are labelled directly, not in a legend.
  */
@@ -95,7 +95,7 @@ export function PlanChart() {
               label={({ x, y, index }: { x: number; y: number; index: number }) =>
                 index === rows.length - 1 ? (
                   <text x={x + 10} y={y + 4} fill={tokens.accent} fontSize={13} fontWeight={500}>
-                    CityRisk plan
+                    CHAKRA plan
                   </text>
                 ) : (
                   <g />
@@ -106,7 +106,7 @@ export function PlanChart() {
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-[13px] text-ink2">
-        Devices that cannot be patched in place are skipped in both plans; the CityRisk plan
+        Devices that cannot be patched in place are skipped in both plans; the CHAKRA plan
         compensates with segmentation or monitoring instead.
       </p>
     </div>

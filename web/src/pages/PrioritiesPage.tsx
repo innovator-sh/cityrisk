@@ -62,7 +62,7 @@ export function Card({
   )
 }
 
-/** Three bars on one scale: risk today, after patching by CVSS, after the CityRisk plan. */
+/** Three bars on one scale: risk today, after patching by CVSS, after the CHAKRA plan. */
 function Strategies() {
   const plan = usePlan(40)
   const p = plan.data
@@ -78,7 +78,7 @@ function Strategies() {
     { label: 'Today', note: 'before any work', n: p.before, tone: 'bg-ink3' },
     { label: 'Patching by CVSS score', note: 'highest score first', n: baseEnd, tone: 'bg-warn' },
     {
-      label: 'CityRisk plan',
+      label: 'CHAKRA plan',
       note: 'most risk removed per hour first',
       n: oursEnd,
       tone: 'bg-accent',
@@ -172,7 +172,7 @@ function StepRow({
   )
 }
 
-/** The CityRisk plan as a work order: what to do, in order, with hours and risk removed. */
+/** The CHAKRA plan as a work order: what to do, in order, with hours and risk removed. */
 function WorkPlan() {
   const plan = usePlan(40)
   const assets = useAssets()

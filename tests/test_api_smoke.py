@@ -302,7 +302,7 @@ def test_route_ok(client: TestClient, url: str, model: type[BaseModel] | None) -
 def test_docs_and_openapi_render(client: TestClient) -> None:
     docs = client.get("/api/docs")
     assert docs.status_code == 200 and "swagger-ui" in docs.text.lower()
-    assert client.get("/api/openapi.json").json()["info"]["title"] == "CityRisk API"
+    assert client.get("/api/openapi.json").json()["info"]["title"] == "CHAKRA API"
 
 
 @pytest.mark.parametrize(

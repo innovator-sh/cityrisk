@@ -1,4 +1,4 @@
-# Model card — CityRisk ML components
+# Model card — CHAKRA ML components
 
 **Status: delivered and verified 2026-11-01.** All three models were produced on Kaggle
 (2026-10-31, seed 42) and the drop passes `make ml-verify` with **12/12 checks**. Every gate

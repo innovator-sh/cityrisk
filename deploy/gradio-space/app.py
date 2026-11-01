@@ -1,13 +1,13 @@
-"""CityRisk on a Hugging Face Gradio Space (ZeroGPU, free tier; defects.md D-802).
+"""CHAKRA on a Hugging Face Gradio Space (ZeroGPU, free tier; defects.md D-802).
 
 The Space is only a host. At start-up this file:
 0. if it runs on the Space's Python 3.10, uses uv to fetch Python 3.11, installs
-   runtime-requirements.txt into a virtual environment and restarts itself there (CityRisk needs
+   runtime-requirements.txt into a virtual environment and restarts itself there (CHAKRA needs
    Python 3.11 and the exact pinned versions its tests pass with);
-1. clones the private CityRisk repository with the Space secret GITHUB_TOKEN (the token is removed
+1. clones the private CHAKRA repository with the Space secret GITHUB_TOKEN (the token is removed
    from the environment first and `.git` is deleted, so nothing downstream can read it);
 2. precomputes the uncertainty bands (`make precompute`);
-3. builds the CityRisk FastAPI app, mounts a small Gradio page at /gradio and serves the prebuilt
+3. builds the CHAKRA FastAPI app, mounts a small Gradio page at /gradio and serves the prebuilt
    dashboard (deploy/dashboard-build) at /;
 4. serves everything with uvicorn on port 7860.
 
@@ -78,7 +78,7 @@ def source() -> Path:
     token = os.environ.pop("GITHUB_TOKEN", "").strip()
     if not token:
         raise SystemExit(
-            "Set the Space secret GITHUB_TOKEN (read-only access to the CityRisk repository)."
+            "Set the Space secret GITHUB_TOKEN (read-only access to the CHAKRA repository)."
         )
     return fetch_source(token)
 
@@ -109,9 +109,9 @@ def gradio_page(api_base: str) -> Any:
             )
         return "\n".join(lines)
 
-    with gr.Blocks(title="CityRisk") as demo:
+    with gr.Blocks(title="CHAKRA") as demo:
         gr.Markdown(
-            "# CityRisk\nCyber-risk digital twin of a synthetic Mumbai. "
+            "# CHAKRA\nCyber-risk digital twin of a synthetic Mumbai. "
             "**[Open the full dashboard](/)** for the city map, attack simulation, priorities "
             "and live replay. This page shows the top assets from the same API."
         )
@@ -125,7 +125,7 @@ def zerogpu_startup() -> bool:
 
     ZeroGPU marks a Space "No @spaces.GPU function detected during startup" unless the app reports
     at least one GPU function. Gradio's launch() normally sends the report; this app starts uvicorn
-    itself, so it sends it here, before the port opens. CityRisk runs on CPU: the one declared
+    itself, so it sends it here, before the port opens. CHAKRA runs on CPU: the one declared
     function is never called, so no GPU quota is used. Outside ZeroGPU this does nothing.
     """
     try:
@@ -134,7 +134,7 @@ def zerogpu_startup() -> bool:
         return False
 
     @spaces.GPU
-    def _never_called() -> None:  # pragma: no cover - CityRisk needs no GPU
+    def _never_called() -> None:  # pragma: no cover - CHAKRA needs no GPU
         return None
 
     startup = getattr(getattr(spaces, "zero", None), "startup", None)
@@ -145,7 +145,7 @@ def zerogpu_startup() -> bool:
 
 
 def build_app(src: Path) -> Any:
-    """The CityRisk API with the Gradio page at /gradio and the dashboard at /."""
+    """The CHAKRA API with the Gradio page at /gradio and the dashboard at /."""
     if zerogpu_startup():
         print("ZeroGPU start-up report sent (no GPU function is ever called)", flush=True)
     os.chdir(src)

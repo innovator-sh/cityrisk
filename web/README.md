@@ -1,4 +1,4 @@
-# CityRisk dashboard (phase 6)
+# CHAKRA dashboard (phase 6)
 
 React 18, Vite 5, TypeScript strict, Tailwind 3, TanStack Query 5, Recharts. The city map is hand-drawn SVG (no map library, no tiles).
 Spec: `docs/phases/phase_6_dashboard.md`, `research.md` §13 and §14. Decisions and deviations are
@@ -44,7 +44,7 @@ E2E_BASE_URL=http://localhost:5173 E2E_API=real npm run e2e   # same specs again
 - **City** (`#/`): the 90 assets of the synthetic city on a map, with risk, supply and network layers. **Run the attack** plays the
   engine's most likely path in from the internet (`/paths`), the 24 h outage that follows (`/cascade`), and the recommended defence
   (`/plan`, `/whatif`).
-- **Priorities** (`#/priorities`): what to fix first, the CityRisk plan against CVSS-first, and a free what-if builder.
+- **Priorities** (`#/priorities`): what to fix first, the CHAKRA plan against CVSS-first, and a free what-if builder.
 - **Live detection** (`#/live`): recorded HAI and MSU attack data streamed through the anomaly model (`/replay/*`).
 - **Model** (`#/model`): what each provenance mark means, the trained models and their gates, and the settings in plain words.
 - **Activity** (`#/activity`): what happened in this session.
